@@ -19,13 +19,8 @@ export function SweepCampaignBar({
   isConnected: boolean;
   onOpen: () => void;
 }) {
-  if (isLoading && !status) {
-    return (
-      <div className="sweep-skel mb-3 h-[1.2cm] w-full rounded-[16px] border border-slate-200/80 bg-white/70 dark:border-white/10 dark:bg-white/[0.04]" />
-    );
-  }
-
   const campaign = status?.campaign;
+  if (isLoading && !campaign) return null;
   if (!status || !campaign) return null;
 
   const phase = status.phase ?? "closed";
@@ -71,13 +66,12 @@ export function SweepCampaignBar({
     <button
       type="button"
       onClick={onOpen}
-      className="group mb-3 flex min-h-[1.2cm] w-full items-center gap-3 rounded-[16px] border border-[#0052ff]/25 bg-gradient-to-r from-blue-50/90 via-white to-sky-50/90 px-3.5 py-2 text-left transition hover:border-[#0052ff]/50 dark:border-[#3b82f6]/30 dark:from-[#0b1220] dark:via-[#0d1526] dark:to-[#0b1220] dark:hover:border-[#3b82f6]/60 sm:px-4"
-      style={{ boxShadow: "0 10px 30px -12px rgba(0,82,255,0.25)" }}
+      className="group mb-4 flex min-h-[1.2cm] w-full items-center gap-3 rounded-2xl border border-[var(--ds-border-soft)] bg-[var(--ds-bg-elevated)] px-4 py-2.5 text-left shadow-[var(--ds-shadow-card)] transition hover:border-[#1B4BFF]/50"
       aria-label="Open the Sweep $500 rewards campaign"
     >
       <span className="flex min-w-0 flex-col gap-1">
         <span className="flex items-center gap-1.5">
-          <span className="truncate text-[10px] font-black uppercase tracking-[0.18em] text-[#0052ff] dark:text-[#60a5fa] sm:tracking-[0.24em]">
+          <span className="truncate text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#1B4BFF] dark:text-[#9BB6FF] sm:tracking-[0.22em]">
             Sweep $500, earn $10 USDC
           </span>
         </span>
@@ -94,13 +88,13 @@ export function SweepCampaignBar({
             return (
               <span
                 key={index}
-                className="h-[5px] flex-1 overflow-hidden rounded-full bg-slate-200/90 dark:bg-white/10"
+                className="h-[5px] flex-1 overflow-hidden rounded-full bg-[var(--ds-bg-muted)]"
               >
                 <span
                   className={`block h-full rounded-full transition-all duration-500 ${
                     claimableUsdc > 0
-                      ? "bg-gradient-to-r from-emerald-500 to-emerald-400"
-                      : "bg-gradient-to-r from-[#0052ff] to-[#38bdf8]"
+                      ? "bg-[#157347] dark:bg-[#4ADE80]"
+                      : "bg-[#1B4BFF] dark:bg-[#4F7BFF]"
                   }`}
                   style={{ width: `${segmentFill * 100}%` }}
                 />
@@ -112,18 +106,18 @@ export function SweepCampaignBar({
 
       <span className="ml-auto flex shrink-0 items-center gap-2">
         {isUpcoming ? null : phase === "grace" ? (
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
+          <span className="rounded-full bg-[#E8EEFF] px-2 py-0.5 text-[10px] font-bold text-[#102A7A] dark:bg-[#172554] dark:text-[#BFD1FF]">
             Claim window
           </span>
         ) : (
-          <span className="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-white/10 dark:text-slate-300 sm:inline-flex">
+          <span className="hidden rounded-full bg-[#EFE9DC] px-2 py-0.5 text-[10px] font-bold text-[#57524A] dark:bg-[#23201B] dark:text-[#BFB8AC] sm:inline-flex">
             {daysLeft}d left
           </span>
         )}
         {rightSlot}
         <span
           aria-hidden="true"
-          className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#0052ff] dark:text-slate-600 dark:group-hover:text-[#60a5fa]"
+          className="text-[#7C756B] transition group-hover:translate-x-0.5 group-hover:text-[#1B4BFF] dark:text-[#8D8579] dark:group-hover:text-[#7FA2FF]"
         >
           ›
         </span>

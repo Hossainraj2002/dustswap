@@ -76,22 +76,22 @@ export default function ScanDemoPage() {
         <div className="rounded-[16px] border border-blue-100 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:border-blue-400/20 dark:bg-white/[0.04]">
           <div className="flex items-center gap-3">
             <span className="sweep-radar flex h-10 w-10 shrink-0 items-center justify-center">
-              <span className="relative z-[1] h-1.5 w-1.5 rounded-full bg-[#0052ff] dark:bg-blue-300" />
+              <span className="relative z-[1] h-1.5 w-1.5 rounded-full bg-[#1B4BFF] dark:bg-[#4F7BFF]" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-3">
-                <p className="truncate text-sm font-bold text-slate-900 dark:text-white">Scanning your wallet</p>
-                <span className="shrink-0 text-xs font-bold tabular-nums text-[#0052ff] dark:text-blue-300">{progress}%</span>
+                <p className="truncate text-sm font-bold text-[#161513] dark:text-[#F4EFE6]">Scanning your wallet</p>
+                <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-[#1B4BFF] dark:text-[#7FA2FF]">{progress}%</span>
               </div>
-              <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">Checking prices and sweep routes...</p>
+              <p className="mt-0.5 truncate text-xs text-[#57524A] dark:text-[#BFB8AC]">Checking prices and sweep routes...</p>
             </div>
           </div>
           <div className="mt-3">
             <ScanPhaseStepper stage={stage} />
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-blue-100 dark:bg-white/10">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#E8EEFF] dark:bg-[#23201B]">
             <div
-              className="sweep-bar-shimmer h-full rounded-full bg-gradient-to-r from-blue-600 to-[#0052ff] transition-[width] duration-200 ease-out"
+              className="sweep-bar-shimmer h-full rounded-full bg-[#1B4BFF] transition-[width] duration-200 ease-out dark:bg-[#4F7BFF]"
               style={{ width: `${progress}%` }}
             />
           </div>

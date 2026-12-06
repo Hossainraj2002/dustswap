@@ -31,7 +31,7 @@ export async function generateMetadata({
         name: "Dustswap Referral",
         url: referralUrl,
         splashImageUrl: referralSplashImage,
-        splashBackgroundColor: "#030305",
+        splashBackgroundColor: "#F4EFE6",
       },
     },
   });

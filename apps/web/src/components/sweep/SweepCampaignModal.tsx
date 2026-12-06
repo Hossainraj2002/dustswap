@@ -103,19 +103,19 @@ function TierRow({
     <div
       className={`flex items-center gap-3 rounded-[14px] border px-3 py-2.5 transition ${
         isPaid
-          ? "border-emerald-200 bg-emerald-50/70 dark:border-emerald-400/25 dark:bg-emerald-400/[0.07]"
+          ? "border-[#B6E2CA] bg-[#DFF2E8]/70 dark:border-[#157347]/40 dark:bg-[#157347]/15"
           : isClaimable
-            ? "border-[#0052ff]/35 bg-blue-50/60 dark:border-[#3b82f6]/40 dark:bg-[#3b82f6]/[0.08]"
-            : "border-slate-200 bg-white dark:border-white/10 dark:bg-white/[0.03]"
+            ? "border-[#1B4BFF]/40 bg-[#E8EEFF]/70 dark:border-[#4F7BFF]/45 dark:bg-[#172554]/50"
+            : "border-[#DDD5C7] bg-[#FCFBF8] dark:border-[#2E2A24] dark:bg-[#23201B]"
       }`}
     >
       <span
-        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-black ${
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${
           isPaid
-            ? "bg-emerald-500 text-white"
+            ? "bg-[#157347] text-white"
             : isClaimable
-              ? "bg-[#0052ff] text-white"
-              : "bg-slate-100 text-slate-400 dark:bg-white/10 dark:text-slate-500"
+              ? "bg-[#1B4BFF] text-white dark:bg-[#4F7BFF]"
+              : "bg-[#EFE9DC] text-[#7C756B] dark:bg-[#1A1815] dark:text-[#8D8579]"
         }`}
       >
         {isPaid ? <CheckIcon /> : tier.tier}
@@ -148,7 +148,7 @@ function TierRow({
             {isClaiming ? "Signing" : `Claim $${tier.rewardUsdc}`}
           </button>
         ) : isProcessing ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-2.5 py-1 text-[11px] font-bold text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8EEFF] px-2.5 py-1 text-[11px] font-bold text-[#1B4BFF] dark:bg-[#172554]/60 dark:text-[#7FA2FF]">
             {payoutsAvailable ? <Spinner /> : null}
             {payoutsAvailable ? "Sending" : "Queued"}
           </span>
@@ -279,32 +279,32 @@ export function SweepCampaignModal({
 
   return (
     <SweepModal onClose={onClose} layer={85} className="bg-slate-950/25" labelledBy="sweep-campaign-title">
-      <div className="relative max-h-[calc(100dvh_-_1.5rem_-_env(safe-area-inset-top)_-_var(--safe-area-bottom))] w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-[24px] bg-white px-4 pb-4 pt-6 shadow-[0_26px_90px_rgba(15,23,42,0.28)] dark:bg-[#0b1220] sm:max-h-[calc(100dvh_-_3rem)] sm:max-w-[480px] sm:px-6 sm:pb-6">
-        {/* Gradient top rail */}
+      <div className="relative max-h-[calc(100dvh_-_1.5rem_-_env(safe-area-inset-top)_-_var(--safe-area-bottom))] w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 pb-4 pt-6 shadow-[0_3px_0_#DDD5C7,0_26px_70px_rgba(22,21,19,0.22)] dark:border-[#2E2A24] dark:bg-[#1A1815] sm:max-h-[calc(100dvh_-_3rem)] sm:max-w-[480px] sm:px-6 sm:pb-6">
+        {/* Solid Editorial Cobalt top rail */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-[3px] rounded-t-[24px] bg-[linear-gradient(90deg,#0052ff,#0ea5e9,#38bdf8)]"
+          className="absolute inset-x-0 top-0 h-[3px] rounded-t-[24px] bg-[#1B4BFF] dark:bg-[#4F7BFF]"
         />
 
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-[8px] text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10"
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-[8px] text-[#7C756B] transition hover:bg-[#EFE9DC] hover:text-[#161513] dark:hover:bg-[#23201B]"
           aria-label="Close campaign details"
         >
           <CloseIcon />
         </button>
 
-        <p className="text-[10px] font-black uppercase tracking-[0.24em] text-[#0052ff] dark:text-[#60a5fa]">
+        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#1B4BFF] dark:text-[#7FA2FF]">
           Limited-time campaign
         </p>
         <h2
           id="sweep-campaign-title"
-          className="mt-1 text-xl font-bold tracking-[-0.01em] text-slate-950 dark:text-white sm:text-2xl"
+          className="font-editorial mt-1 text-2xl font-medium tracking-[-0.02em] text-[#161513] dark:text-[#F4EFE6] sm:text-[26px]"
         >
           Sweep $500, earn ${totalReward} USDC
         </h2>
-        <p className="mt-1.5 text-[13px] font-medium leading-snug text-slate-500 dark:text-slate-400">
+        <p className="mt-1.5 text-[13px] font-medium leading-snug text-[#57524A] dark:text-[#BFB8AC]">
           {phase === "upcoming"
             ? `Opens ${formatUtc(campaign.startsAt)}. Sweeps before this time do not count.`
             : phase === "grace"
@@ -313,25 +313,25 @@ export function SweepCampaignModal({
         </p>
 
         {/* Progress hero */}
-        <div className="mt-4 rounded-[16px] border border-slate-200 bg-slate-50/70 p-3.5 dark:border-white/10 dark:bg-white/[0.04]">
+        <div className="mt-4 rounded-[16px] border border-[#DDD5C7] bg-[#F4EFE6] p-3.5 dark:border-[#2E2A24] dark:bg-[#23201B]">
           <div className="flex items-end justify-between">
-            <p className="font-mono text-[26px] font-bold leading-none tabular-nums text-slate-950 dark:text-white">
+            <p className="font-mono text-[26px] font-bold leading-none tabular-nums text-[#161513] dark:text-[#F4EFE6]">
               {formatCampaignUsd(cappedVolume)}
             </p>
-            <p className="text-[12px] font-semibold text-slate-400 dark:text-slate-500">
+            <p className="text-[12px] font-semibold text-[#7C756B] dark:text-[#8D8579]">
               of {formatCampaignUsd(capUsd)} swept
             </p>
           </div>
-          <div className="relative mt-2.5 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+          <div className="relative mt-2.5 h-2 overflow-hidden rounded-full bg-[#DDD5C7] dark:bg-[#1A1815]">
             <div
-              className="h-full rounded-full bg-[linear-gradient(90deg,#0052ff,#38bdf8)] transition-all duration-700"
+              className="h-full rounded-full bg-[#1B4BFF] transition-all duration-700 dark:bg-[#4F7BFF]"
               style={{ width: `${progressPercent}%` }}
             />
             {/* Tier tick marks */}
             {campaign.tiers.slice(0, -1).map((tier) => (
               <span
                 key={tier.tier}
-                className="absolute top-0 h-full w-[2px] bg-white/80 dark:bg-[#0b1220]/80"
+                className="absolute top-0 h-full w-[2px] bg-[#FCFBF8]/90 dark:bg-[#1A1815]/90"
                 style={{ left: `${(tier.thresholdUsd / capUsd) * 100}%` }}
               />
             ))}
@@ -364,8 +364,8 @@ export function SweepCampaignModal({
         ) : null}
 
         {prize ? (
-          <div className="mt-4 rounded-[16px] border border-amber-300/70 bg-gradient-to-br from-amber-50 to-orange-50 p-4 dark:border-amber-400/30 dark:from-amber-400/[0.10] dark:to-orange-400/[0.06]">
-            <p className="text-[10px] font-black uppercase tracking-[0.24em] text-amber-700 dark:text-amber-400">
+          <div className="mt-4 rounded-[16px] border border-[#C9D6FF] bg-[#E8EEFF] p-4 dark:border-[#4F7BFF]/35 dark:bg-[#172554]/50">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#1B4BFF] dark:text-[#7FA2FF]">
               Leaderboard prize
             </p>
             <div className="mt-1.5 flex items-end justify-between gap-3">
@@ -410,7 +410,7 @@ export function SweepCampaignModal({
                     : "Opens soon"}
                 </span>
               ) : (
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1.5 text-[12px] font-bold text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#E8EEFF] px-3 py-1.5 text-[12px] font-bold text-[#1B4BFF] dark:bg-[#172554]/60 dark:text-[#7FA2FF]">
                   <Spinner />
                   Sending
                 </span>
@@ -437,8 +437,8 @@ export function SweepCampaignModal({
 
         {/* Leaderboard prize teaser */}
         {campaign.prizes.length > 0 ? (
-          <div className="mt-4 rounded-[14px] border border-amber-200/80 bg-amber-50/60 px-3 py-2.5 dark:border-amber-400/20 dark:bg-amber-400/[0.06]">
-            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-700 dark:text-amber-400">
+          <div className="mt-4 rounded-[14px] border border-[#C9D6FF] bg-[#E8EEFF]/70 px-3 py-2.5 dark:border-[#4F7BFF]/30 dark:bg-[#172554]/40">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#1B4BFF] dark:text-[#7FA2FF]">
               Leaderboard bonus
             </p>
             <p className="mt-1 text-[12px] font-medium leading-snug text-slate-600 dark:text-slate-300">

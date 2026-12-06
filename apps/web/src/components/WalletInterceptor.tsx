@@ -97,16 +97,26 @@ function isGasEstimationFailure(error: unknown): boolean {
   );
 }
 
+const interceptedEthereumProviders = new WeakSet<object>();
+
 export function WalletInterceptor() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     const setupInterceptor = () => {
       const ethereum = (window as any).ethereum;
-      if (!ethereum || ethereum.__dustswapIntercepted) return;
+      if (
+        !ethereum ||
+        typeof ethereum !== "object" ||
+        typeof ethereum.request !== "function" ||
+        interceptedEthereumProviders.has(ethereum) ||
+        ethereum.__dustswapIntercepted
+      ) {
+        return;
+      }
 
       const originalRequest = ethereum.request;
-      ethereum.request = async (args: any) => {
+      const wrappedRequest = async (args: any) => {
         try {
           return await originalRequest.call(ethereum, args);
         } catch (error: any) {
@@ -166,7 +176,17 @@ export function WalletInterceptor() {
         }
       };
 
-      ethereum.__dustswapIntercepted = true;
+      try {
+        ethereum.request = wrappedRequest;
+        interceptedEthereumProviders.add(ethereum);
+        if (Object.isExtensible(ethereum)) {
+          ethereum.__dustswapIntercepted = true;
+        }
+      } catch {
+        // Hardened wallet extensions freeze window.ethereum or expose a
+        // getter-only `request` property — skip silently rather than throwing.
+        interceptedEthereumProviders.add(ethereum);
+      }
     };
 
     setupInterceptor();

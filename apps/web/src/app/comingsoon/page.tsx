@@ -12,47 +12,31 @@ const statusCards = [
 export default function ComingSoonPage() {
   return (
     <main
-      className="theme-page relative overflow-hidden px-4 py-8 sm:px-6 lg:px-10"
+      className="theme-page relative overflow-hidden bg-[#F4EFE6] px-4 py-8 sm:px-6 lg:px-10 dark:bg-[#12110F]"
       style={{ minHeight: "100dvh" }}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.18),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(14,165,233,0.16),transparent_30%)]"
-      />
-
       <div
         className="mx-auto flex max-w-5xl items-center justify-center"
         style={{ minHeight: "calc(100dvh - 6rem)" }}
       >
-        <section className="relative w-full overflow-hidden rounded-[32px] border border-white/70 bg-white/80 p-8 shadow-[0_28px_80px_rgba(148,163,184,0.22)] backdrop-blur-xl sm:p-12">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.8),rgba(239,246,255,0.55),rgba(224,242,254,0.7))]"
-          />
-
+        <section className="relative w-full overflow-hidden rounded-[28px] border border-[#DDD5C7] bg-[#FCFBF8] p-8 shadow-[0_3px_0_#DDD5C7,0_20px_50px_rgba(22,21,19,0.06)] sm:p-12 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
           <div className="relative grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
             <div className="space-y-6">
-              <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-4 py-1.5 text-sm font-semibold uppercase tracking-[0.18em] text-sky-700">
+              <span className="inline-flex items-center rounded-full border border-[#C9D6FF] bg-[#E8EEFF] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#1B4BFF] dark:border-[#4F7BFF]/35 dark:bg-[#172554]/55 dark:text-[#7FA2FF]">
                 Coming Soon
               </span>
 
               <div className="space-y-5">
-                <span className="flex h-16 w-16 items-center justify-center rounded-[22px] border border-sky-200 bg-white text-sky-600 shadow-[0_16px_30px_rgba(59,130,246,0.16)]">
+                <span className="flex h-16 w-16 items-center justify-center rounded-[20px] border border-[#C9D6FF] bg-[#E8EEFF] text-[#1B4BFF] dark:border-[#4F7BFF]/35 dark:bg-[#172554]/55 dark:text-[#7FA2FF]">
                   <DustSweepIcon className="h-8 w-8" aria-hidden="true" />
                 </span>
 
                 <div className="space-y-4">
-                  <h1
-                    className="text-4xl font-bold tracking-[-0.06em] text-slate-950 sm:text-5xl"
-                    style={{ fontFamily: "Syne, sans-serif" }}
-                  >
+                  <h1 className="font-editorial text-4xl font-medium tracking-[-0.025em] text-[#161513] sm:text-5xl dark:text-[#F4EFE6]">
                     Dust Sweep is still under build.
                   </h1>
 
-                  <p
-                    className="max-w-2xl text-lg leading-8 text-slate-600"
-                    style={{ fontFamily: "DM Sans, sans-serif" }}
-                  >
+                  <p className="max-w-2xl text-base leading-7 text-[#57524A] sm:text-lg sm:leading-8 dark:text-[#BFB8AC]">
                     This feature is coming soon. We are keeping the live launch focused,
                     and Dust Sweep will come back once the experience is ready.
                   </p>
@@ -62,7 +46,7 @@ export default function ComingSoonPage() {
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/swap"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-sky-500"
+                  className="inline-flex items-center gap-2 rounded-[14px] bg-[#1B4BFF] px-5 py-3 text-sm font-semibold text-white shadow-[0_2px_0_#102A7A] transition hover:-translate-y-0.5 hover:bg-[#153ED9] dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
                 >
                   <SwapIcon className="h-4 w-4" aria-hidden="true" />
                   Open Swap
@@ -70,7 +54,7 @@ export default function ComingSoonPage() {
 
                 <Link
                   href="/quests"
-                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition-colors duration-200 hover:bg-slate-50"
+                  className="inline-flex items-center gap-2 rounded-[14px] border border-[#DDD5C7] bg-[#EFE9DC] px-5 py-3 text-sm font-semibold text-[#161513] transition hover:border-[#1B4BFF] hover:text-[#1B4BFF] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#F4EFE6]"
                 >
                   <QuestsIcon className="h-4 w-4" aria-hidden="true" />
                   Explore Quests
@@ -78,8 +62,8 @@ export default function ComingSoonPage() {
               </div>
             </div>
 
-            <div className="rounded-[28px] border border-slate-200/80 bg-white/85 p-6 shadow-[0_16px_36px_rgba(148,163,184,0.16)]">
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+            <div className="rounded-[22px] border border-[#DDD5C7] bg-[#F4EFE6] p-6 dark:border-[#2E2A24] dark:bg-[#23201B]">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#7C756B] dark:text-[#8D8579]">
                 Status Update
               </p>
 
@@ -87,10 +71,10 @@ export default function ComingSoonPage() {
                 {statusCards.map((card) => (
                   <article
                     key={card.title}
-                    className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4"
+                    className="rounded-[16px] border border-[#DDD5C7] bg-[#FCFBF8] p-4 dark:border-[#2E2A24] dark:bg-[#1A1815]"
                   >
-                    <h2 className="text-base font-semibold text-slate-900">{card.title}</h2>
-                    <p className="mt-2 text-sm leading-6 text-slate-600">{card.description}</p>
+                    <h2 className="text-base font-semibold text-[#161513] dark:text-[#F4EFE6]">{card.title}</h2>
+                    <p className="mt-2 text-sm leading-6 text-[#57524A] dark:text-[#BFB8AC]">{card.description}</p>
                   </article>
                 ))}
               </div>

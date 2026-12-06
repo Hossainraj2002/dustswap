@@ -4,8 +4,8 @@
   "description": "Sweep your dust tokens into value",
   "start_url": "/profile",
   "display": "standalone",
-  "background_color": "#0a0a0f",
-  "theme_color": "#3b82f6",
+  "background_color": "#F4EFE6",
+  "theme_color": "#1B4BFF",
   "icons": [
     {
       "src": "/logo.png",

@@ -53,7 +53,7 @@ export function TokenLogo({
   const chainBadge = badge ? (
     <span
       title={`${badge.label} network`}
-      className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-white dark:ring-slate-900"
+      className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-[#FCFBF8] dark:bg-white dark:ring-[#1A1815]"
     >
       <SweepNetworkIcon chainId={chainId} className="h-full w-full" />
     </span>

@@ -37,7 +37,8 @@ export function SweepNetworkSelect({
     if (disabled) setOpen(false);
   }, [disabled]);
 
-  if (chains.length < 2 || !activeChain) return null;
+  if (chains.length === 0 || !activeChain) return null;
+  const canSwitch = chains.length > 1;
 
   const closeAndFocus = () => {
     setOpen(false);
@@ -47,9 +48,14 @@ export function SweepNetworkSelect({
   return (
     <div
       ref={rootRef}
-      className="shrink-0 sm:relative"
+      className="relative inline-flex flex-col items-center"
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
+        if (
+          event.relatedTarget &&
+          !event.currentTarget.contains(event.relatedTarget as Node)
+        ) {
+          setOpen(false);
+        }
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
@@ -63,20 +69,47 @@ export function SweepNetworkSelect({
         type="button"
         title={activeChain.label}
         aria-label={`Select network, current network: ${activeChain.label}`}
-        aria-haspopup="menu"
-        aria-expanded={open}
+        aria-haspopup={canSwitch ? "menu" : undefined}
+        aria-expanded={canSwitch ? open : undefined}
         aria-controls={open ? menuId : undefined}
-        disabled={disabled}
-        onClick={() => setOpen((current) => !current)}
+        disabled={disabled || !canSwitch}
+        onClick={() => {
+          if (canSwitch) setOpen((current) => !current);
+        }}
         onKeyDown={(event) => {
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          if (canSwitch && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
             event.preventDefault();
             setOpen(true);
           }
         }}
-        className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-slate-200/80 bg-white/80 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.06] dark:hover:bg-white/10 dark:focus-visible:ring-offset-slate-900"
+        className={`inline-flex min-h-[44px] min-w-[200px] items-center justify-between gap-3 rounded-[16px] border px-3.5 py-2 text-[14px] font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4BFF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-offset-[#12110F] ${
+          open
+            ? "border-[#1B4BFF] bg-[#FCFBF8] text-[#161513] shadow-[0_2px_0_#1B4BFF] dark:border-[#4F7BFF] dark:bg-[#1A1815] dark:text-[#F4EFE6] dark:shadow-[0_2px_0_#4F7BFF]"
+            : "border-[#DDD5C7] bg-[#FCFBF8] text-[#161513] shadow-[0_2px_0_#DDD5C7] hover:border-[#1B4BFF] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#F4EFE6] dark:shadow-[0_2px_0_#2E2A24] dark:hover:border-[#4F7BFF]"
+        }`}
       >
-        <SweepNetworkIcon chainId={activeChain.id} decorative />
+        <span className="flex items-center gap-2.5">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EFE9DC] p-1 dark:bg-[#FCFBF8]">
+            <SweepNetworkIcon chainId={activeChain.id} className="h-5 w-5 rounded-full" decorative />
+          </span>
+          <span className="whitespace-nowrap">{activeChain.label}</span>
+        </span>
+        {canSwitch ? (
+          <svg
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={`h-4 w-4 shrink-0 text-[#7C756B] transition-transform duration-150 dark:text-[#8D8579] ${
+              open ? "rotate-180 text-[#1B4BFF] dark:text-[#7FA2FF]" : ""
+            }`}
+          >
+            <path d="m5 7.5 5 5 5-5" />
+          </svg>
+        ) : null}
       </button>
 
       {open ? (
@@ -84,7 +117,7 @@ export function SweepNetworkSelect({
           id={menuId}
           role="menu"
           aria-label="Select sweep network"
-          className="absolute right-0 top-[calc(100%+0.5rem)] z-[80] w-52 rounded-[16px] border border-slate-200 bg-white p-1.5 shadow-[0_18px_48px_rgba(15,23,42,0.18)] dark:border-white/10 dark:bg-[#0b1220]"
+          className="animate-fade-in absolute left-1/2 top-[calc(100%+0.5rem)] z-[40] flex w-[236px] -translate-x-1/2 flex-col gap-1 rounded-[18px] border border-[#DDD5C7] bg-[#FCFBF8] p-1.5 shadow-[0_3px_0_#DDD5C7,0_18px_40px_rgba(22,21,19,0.14)] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-[0_3px_0_#2E2A24,0_18px_48px_rgba(0,0,0,0.48)]"
         >
           {chains.map((chain, index) => {
             const active = chain.id === chainId;
@@ -112,11 +145,21 @@ export function SweepNetworkSelect({
                   if (!active) onChainChange(chain.id);
                   closeAndFocus();
                 }}
-                className={`flex min-h-11 w-full items-center gap-3 rounded-[11px] px-3 py-2 text-left text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${active
-                  ? "bg-blue-50 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300"
-                  : "text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-white/[0.06]"}`}
+                className={`flex min-h-[42px] w-full items-center gap-2.5 rounded-[12px] px-3 py-2 text-left text-[13.5px] font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1B4BFF] ${
+                  active
+                    ? "bg-[#1B4BFF] text-white shadow-[0_2px_0_#102A7A] dark:bg-[#4F7BFF] dark:text-white"
+                    : "text-[#57524A] hover:bg-[#EFE9DC] hover:text-[#161513] dark:text-[#BFB8AC] dark:hover:bg-[#23201B] dark:hover:text-[#F4EFE6]"
+                }`}
               >
-                <SweepNetworkIcon chainId={chain.id} className="h-5 w-5" decorative />
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full p-0.5 ${
+                    active
+                      ? "bg-[#FCFBF8] shadow-[0_1px_2px_rgba(16,42,122,0.22)]"
+                      : "bg-[#EFE9DC] dark:bg-[#FCFBF8]"
+                  }`}
+                >
+                  <SweepNetworkIcon chainId={chain.id} className="h-4 w-4 rounded-full" decorative />
+                </span>
                 <span className="flex-1 whitespace-nowrap">{chain.label}</span>
                 {active ? (
                   <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

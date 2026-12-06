@@ -64,8 +64,8 @@ function StepRow({
   description: string;
 }) {
   return (
-    <div className="flex items-start gap-2 rounded-[14px] border border-slate-100 bg-slate-50 px-2.5 py-2 text-left dark:border-white/10 dark:bg-white/[0.03] sm:gap-3 sm:px-3.5 sm:py-3">
-      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[11px] bg-blue-600/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-300 sm:h-9 sm:w-9">
+    <div className="flex items-start gap-2 rounded-[14px] border border-[#DDD5C7] bg-[#F4EFE6] px-2.5 py-2 text-left dark:border-[#2E2A24] dark:bg-[#23201B] sm:gap-3 sm:px-3.5 sm:py-3">
+      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] bg-[#E8EEFF] text-[#1B4BFF] dark:bg-[#172554] dark:text-[#7FA2FF] sm:h-9 sm:w-9">
         {icon}
       </span>
       <div className="min-w-0">
@@ -178,7 +178,7 @@ export function SweepGuideModal() {
     <SweepModal onClose={close} className="z-[90] bg-slate-950/25" label="DustSweep guide">
       <div
         id="dustsweep-guide-title"
-        className="max-h-[calc(100dvh_-_1.5rem_-_env(safe-area-inset-top)_-_var(--safe-area-bottom))] w-full max-w-[340px] overflow-y-auto overscroll-contain rounded-[24px] bg-white px-3.5 pb-3.5 pt-4 shadow-[0_26px_90px_rgba(15,23,42,0.28)] dark:bg-[#0b1220] sm:max-h-[calc(100dvh_-_3rem)] sm:max-w-[420px] sm:px-6 sm:pb-6 sm:pt-6"
+        className="max-h-[calc(100dvh_-_1.5rem_-_env(safe-area-inset-top)_-_var(--safe-area-bottom))] w-full max-w-[340px] overflow-y-auto overscroll-contain rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] px-3.5 pb-3.5 pt-4 shadow-[0_3px_0_#DDD5C7,0_26px_70px_rgba(22,21,19,0.22)] dark:border-[#2E2A24] dark:bg-[#1A1815] sm:max-h-[calc(100dvh_-_3rem)] sm:max-w-[420px] sm:px-6 sm:pb-6 sm:pt-6"
       >
         {/* Progress dots + counter */}
         <div className="mb-3.5 flex items-center justify-between sm:mb-5">
@@ -188,8 +188,8 @@ export function SweepGuideModal() {
                 key={index}
                 className={
                   index === step
-                    ? "h-1.5 w-6 rounded-full bg-[#0052ff] transition-all"
-                    : "h-1.5 w-1.5 rounded-full bg-slate-200 transition-all dark:bg-white/15"
+                    ? "h-1.5 w-6 rounded-full bg-[#1B4BFF] transition-all dark:bg-[#4F7BFF]"
+                    : "h-1.5 w-1.5 rounded-full bg-[#DDD5C7] transition-all dark:bg-[#2E2A24]"
                 }
               />
             ))}

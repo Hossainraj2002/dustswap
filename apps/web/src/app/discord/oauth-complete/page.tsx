@@ -44,9 +44,9 @@ export default function DiscordOAuthCompletePage() {
   }, []);
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-6 text-center">
-      <div className="max-w-sm rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
-        <p className="text-sm font-semibold text-slate-900">{message}</p>
+    <main className="flex min-h-dvh items-center justify-center bg-[#F4EFE6] px-6 text-center dark:bg-[#12110F]">
+      <div className="max-w-sm rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] px-6 py-5 shadow-[0_2px_0_#DDD5C7] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
+        <p className="text-sm font-semibold text-[#161513] dark:text-[#F4EFE6]">{message}</p>
       </div>
     </main>
   );

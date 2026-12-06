@@ -161,7 +161,7 @@ function buildReferralApplyGuardKey(address: Address, referralCode: string) {
 
 function SectionKicker({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-sky-200/80 bg-white/92 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-sky-700 shadow-[0_6px_18px_rgba(37,99,235,0.08)]">
+    <span className="inline-flex items-center rounded-full border border-sky-200/80 bg-white/95 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-sky-700 shadow-[0_6px_18px_rgba(37,99,235,0.08)]">
       {children}
     </span>
   );
@@ -467,7 +467,7 @@ function LandingHeader({
   return (
     <>
       <header
-        className="fixed inset-x-0 top-0 z-50 border-b border-white/70 bg-white/82 backdrop-blur-xl"
+        className="fixed inset-x-0 top-0 z-50 border-b border-white/70 bg-white/85 backdrop-blur-xl"
         style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
@@ -481,7 +481,7 @@ function LandingHeader({
             />
           </Link>
 
-          <nav className="hidden items-center gap-1 rounded-full border border-white/80 bg-white/88 p-1 shadow-[0_10px_24px_rgba(148,163,184,0.08)] md:flex">
+          <nav className="hidden items-center gap-1 rounded-full border border-white/80 bg-white/90 p-1 shadow-[0_10px_24px_rgba(148,163,184,0.08)] md:flex">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
@@ -533,7 +533,7 @@ function LandingHeader({
 
       <div
         className={cx(
-          "fixed inset-0 z-40 bg-slate-950/18 backdrop-blur-sm transition-opacity duration-200 md:hidden",
+          "fixed inset-0 z-40 bg-slate-950/20 backdrop-blur-sm transition-opacity duration-200 md:hidden",
           mobileMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         )}
         onClick={() => setMobileMenuOpen(false)}
@@ -542,7 +542,7 @@ function LandingHeader({
 
       <div
         className={cx(
-          "fixed inset-x-4 z-50 rounded-[26px] border border-white/75 bg-white/96 p-4 shadow-[0_26px_54px_rgba(15,23,42,0.14)] backdrop-blur-xl transition-all duration-200 md:hidden",
+          "fixed inset-x-4 z-50 rounded-[26px] border border-white/75 bg-white/95 p-4 shadow-[0_26px_54px_rgba(15,23,42,0.14)] backdrop-blur-xl transition-all duration-200 md:hidden",
           mobileMenuOpen
             ? "translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-4 opacity-0"
@@ -697,7 +697,7 @@ function FootprintDropEndTrimBar({
             </p>
           </div>
 
-          <div className="shrink-0 rounded-full border border-white/12 bg-black/35 px-3 py-1.5 font-mono text-[12px] font-semibold tracking-[0.08em] text-white sm:text-[13px]">
+          <div className="shrink-0 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 font-mono text-[12px] font-semibold tracking-[0.08em] text-white sm:text-[13px]">
             {countdownLabel}
           </div>
         </div>
@@ -780,7 +780,7 @@ function ClaimFollowGate({
             return (
               <div
                 key={task.key}
-                className="flex items-center gap-2 rounded-[16px] border border-white/90 bg-white/94 px-2.5 py-2 shadow-[0_10px_24px_rgba(148,163,184,0.08)]"
+                className="flex items-center gap-2 rounded-[16px] border border-white/90 bg-white/95 px-2.5 py-2 shadow-[0_10px_24px_rgba(148,163,184,0.08)]"
               >
                 <span
                   className={cx(
@@ -850,7 +850,7 @@ function ClaimFollowGate({
           })}
         </div>
 
-        <div className="mt-2.5 flex items-center gap-2 rounded-[16px] border border-white/90 bg-white/94 px-2.5 py-2.5 shadow-[0_10px_24px_rgba(148,163,184,0.08)]">
+        <div className="mt-2.5 flex items-center gap-2 rounded-[16px] border border-white/90 bg-white/95 px-2.5 py-2.5 shadow-[0_10px_24px_rgba(148,163,184,0.08)]">
           <div className="min-w-0 flex-1">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Status</p>
             <p className="mt-0.5 truncate text-[12px] font-medium leading-4 text-slate-700">
@@ -894,7 +894,7 @@ function ClaimFollowGate({
             return (
               <div
                 key={task.key}
-                className="rounded-[20px] border border-white/90 bg-white/94 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.06)]"
+                className="rounded-[20px] border border-white/90 bg-white/95 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.06)]"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
@@ -2097,7 +2097,7 @@ export default function FootprintDropLanding({
     authState === "verifying";
 
   return (
-    <div className="theme-page relative min-h-screen w-full overflow-x-clip bg-[#f4f8fc] text-slate-900 selection:bg-sky-200">
+    <div className="theme-page relative min-h-screen w-full overflow-x-clip bg-[#F4EFE6] text-[#161513] selection:bg-[#C9D6FF] dark:bg-[#12110F] dark:text-[#F4EFE6]">
       <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(circle_at_top,rgba(191,219,254,0.55),transparent_42%),radial-gradient(circle_at_bottom_left,rgba(125,211,252,0.18),transparent_32%)]" />
       <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[440px] bg-[linear-gradient(180deg,rgba(255,255,255,0.68)_0%,rgba(255,255,255,0)_100%)]" />
 

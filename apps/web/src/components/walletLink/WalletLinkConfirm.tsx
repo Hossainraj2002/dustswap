@@ -275,23 +275,23 @@ export function WalletLinkConfirm({ token }: { token: string | null }) {
   );
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-6 py-10">
+    <main className="flex min-h-dvh items-center justify-center bg-[#F4EFE6] px-6 py-10 dark:bg-[#12110F]">
       <meta name="referrer" content="no-referrer" />
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-lg font-bold text-slate-900">Link your Base Account</h1>
+      <div className="w-full max-w-md rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] p-6 shadow-[0_2px_0_#DDD5C7,0_12px_30px_rgba(22,21,19,0.05)] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
+        <h1 className="font-editorial text-2xl font-medium text-[#161513] dark:text-[#F4EFE6]">Link your Base Account</h1>
 
         {state.kind === "loading" && (
-          <p className="mt-3 text-sm text-slate-500">Loading link…</p>
+          <p className="mt-3 text-sm text-[#57524A] dark:text-[#BFB8AC]">Loading link…</p>
         )}
 
         {state.kind === "disabled" && (
-          <p className="mt-3 text-sm text-slate-500">
+          <p className="mt-3 text-sm text-[#57524A] dark:text-[#BFB8AC]">
             Wallet linking is not available right now.
           </p>
         )}
 
         {state.kind === "linking" && (
-          <p className="mt-3 text-sm text-slate-500">
+          <p className="mt-3 text-sm text-[#57524A] dark:text-[#BFB8AC]">
             Confirming your payment on-chain and finishing your link… this can
             take a few seconds.
           </p>
@@ -299,8 +299,8 @@ export function WalletLinkConfirm({ token }: { token: string | null }) {
 
         {state.kind === "invalid" && (
           <div className="mt-3">
-            <p className="text-sm text-red-600">{state.message}</p>
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="text-sm text-[#B42318] dark:text-[#FCA5A5]">{state.message}</p>
+            <p className="mt-2 text-xs text-[#57524A] dark:text-[#BFB8AC]">
               Ask for a fresh link from your DustSwap profile and open it again
               inside Base App within 30 minutes.
             </p>
@@ -310,7 +310,7 @@ export function WalletLinkConfirm({ token }: { token: string | null }) {
         {state.kind === "ready" && (
           <>
             {preview && (
-              <div className="mt-4 flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3">
+              <div className="mt-4 flex items-center gap-3 rounded-[16px] border border-[#DDD5C7] bg-[#EFE9DC] p-3 dark:border-[#2E2A24] dark:bg-[#23201B]">
                 {preview.pfpUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -319,14 +319,14 @@ export function WalletLinkConfirm({ token }: { token: string | null }) {
                     className="h-10 w-10 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="h-10 w-10 rounded-full bg-slate-200" />
+                  <div className="h-10 w-10 rounded-full bg-[#DDD5C7] dark:bg-[#2E2A24]" />
                 )}
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-900">
+                  <p className="truncate text-sm font-semibold text-[#161513] dark:text-[#F4EFE6]">
                     {preview.displayName ||
                       (preview.username ? `@${preview.username}` : preview.shortAddress)}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#57524A] dark:text-[#BFB8AC]">
                     {formatPp(preview.totalPoints)} PP · {preview.currentStreak}d streak ·{" "}
                     {preview.shortAddress}
                   </p>
@@ -334,18 +334,18 @@ export function WalletLinkConfirm({ token }: { token: string | null }) {
               </div>
             )}
 
-            <p className="mt-4 text-sm leading-relaxed text-slate-600">{headerCopy}</p>
+            <p className="mt-4 text-sm leading-relaxed text-[#57524A] dark:text-[#BFB8AC]">{headerCopy}</p>
 
             {bonusPp > 0 && (
-              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center">
-                <p className="text-sm font-semibold text-emerald-700">
+              <div className="mt-4 rounded-[16px] border border-[#B6E2CA] bg-[#DFF2E8] px-4 py-3 text-center dark:border-[#157347]/40 dark:bg-[#157347]/20">
+                <p className="text-sm font-semibold text-[#157347] dark:text-[#4ADE80]">
                   Earn {formatPp(bonusPp)} PP for linking
                 </p>
-                <p className="text-xs text-emerald-600">One-time reward · added to your profile</p>
+                <p className="text-xs text-[#157347]/80 dark:text-[#86EFAC]">One-time reward · added to your profile</p>
               </div>
             )}
 
-            {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+            {error && <p className="mt-3 text-sm text-[#B42318] dark:text-[#FCA5A5]">{error}</p>}
 
             <div className="mt-5 space-y-2">
               {hasPending ? (
@@ -353,18 +353,18 @@ export function WalletLinkConfirm({ token }: { token: string | null }) {
                   <button
                     type="button"
                     onClick={handleResume}
-                    className="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-700"
+                    className="w-full rounded-[14px] bg-[#157347] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#115e3a]"
                   >
                     Finish linking
                   </button>
-                  <p className="text-center text-[11px] text-slate-400">
+                  <p className="text-center text-[11px] text-[#7C756B] dark:text-[#8D8579]">
                     You already paid — this finishes linking without another
                     transaction.
                   </p>
                   <button
                     type="button"
                     onClick={handleStartOver}
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2 text-xs font-medium text-slate-500 hover:bg-slate-50"
+                    className="w-full rounded-[12px] border border-[#DDD5C7] bg-[#EFE9DC] px-4 py-2 text-xs font-medium text-[#57524A] hover:text-[#161513] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
                   >
                     Start over
                   </button>
@@ -373,7 +373,7 @@ export function WalletLinkConfirm({ token }: { token: string | null }) {
                 <button
                   type="button"
                   onClick={handleConnect}
-                  className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+                  className="w-full rounded-[14px] bg-[#1B4BFF] px-4 py-3 text-sm font-semibold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
                 >
                   Connect Base Account
                 </button>
@@ -382,18 +382,18 @@ export function WalletLinkConfirm({ token }: { token: string | null }) {
                   <button
                     type="button"
                     onClick={handleConfirm}
-                    className="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-700"
+                    className="w-full rounded-[14px] bg-[#157347] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#115e3a]"
                   >
                     Confirm link
                   </button>
-                  <p className="text-center text-[11px] text-slate-400">
+                  <p className="text-center text-[11px] text-[#7C756B] dark:text-[#8D8579]">
                     Confirms with a free (0 ETH) transaction from this wallet to
                     verify ownership — you only pay network gas.
                   </p>
                   <button
                     type="button"
                     onClick={() => void disconnectWallet()}
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2 text-xs font-medium text-slate-500 hover:bg-slate-50"
+                    className="w-full rounded-[12px] border border-[#DDD5C7] bg-[#EFE9DC] px-4 py-2 text-xs font-medium text-[#57524A] hover:text-[#161513] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
                   >
                     Use a different wallet
                   </button>
@@ -402,7 +402,7 @@ export function WalletLinkConfirm({ token }: { token: string | null }) {
             </div>
 
             {!hasPending && Boolean(connectedAddress) && !supportsBaseAccountFeatures && (
-              <p className="mt-3 text-xs text-amber-600">
+              <p className="mt-3 text-xs text-[#8A5A00] dark:text-[#FCD34D]">
                 The connected wallet isn’t a Base Account. Open this link inside Base
                 App and connect your Base Account to continue.
               </p>
@@ -412,14 +412,14 @@ export function WalletLinkConfirm({ token }: { token: string | null }) {
 
         {state.kind === "success" && (
           <div className="mt-4 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-2xl">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#DFF2E8] text-2xl text-[#157347] dark:bg-[#157347]/20 dark:text-[#4ADE80]">
               ✓
             </div>
-            <p className="mt-3 text-base font-semibold text-slate-900">
+            <p className="mt-3 text-base font-semibold text-[#161513] dark:text-[#F4EFE6]">
               {state.alreadyLinked ? "Wallet already linked" : "Wallets linked!"}
             </p>
             {state.awardedPp > 0 && (
-              <p className="mt-1 text-sm font-semibold text-emerald-600">
+              <p className="mt-1 text-sm font-semibold text-[#157347] dark:text-[#4ADE80]">
                 +{formatPp(state.awardedPp)} PP added to your profile
               </p>
             )}

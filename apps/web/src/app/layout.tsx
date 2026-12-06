@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 import { Providers } from "./providers";
 import { AppShell } from "@/components/AppShell";
 import "./globals.css";
@@ -10,10 +10,24 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-editorial",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-mono",
+});
+
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://app.dustswap.wtf";
-const siteTitle = "DustSwap | Swap, quests, and progress on Base";
+const siteTitle = "DustSwap | Sweep dust, swap, and earn on Base";
 const siteDescription =
-  "DustSwap combines swapping, quests, streaks, referrals, and leaderboard progress into one Base-first app.";
+  "DustSwap combines one-click DustSweep, swapping, daily check-ins, quests, referrals, and leaderboard progress into one Base-first app.";
 const siteOgImage = `${siteUrl}/og.png`;
 const siteLogo = `${siteUrl}/logo.png`;
 const themeStartupScript = `
@@ -22,7 +36,7 @@ const themeStartupScript = `
     var key = "dustswap-theme";
     var preference = window.localStorage.getItem(key);
     if (preference !== "light" && preference !== "dark" && preference !== "system") {
-      preference = "system";
+      preference = "light";
     }
     var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     var resolvedTheme = preference === "system" ? (systemDark ? "dark" : "light") : preference;
@@ -41,33 +55,33 @@ const baseEmbed = JSON.stringify({
   version: "1",
   imageUrl: siteOgImage,
   button: {
-    title: "Open Dustswap",
+    title: "Open DustSwap",
     action: {
       type: "launch_frame",
-      name: "Dustswap",
+      name: "DustSwap",
       url: siteUrl,
       splashImageUrl: siteLogo,
-      splashBackgroundColor: "#030305",
+      splashBackgroundColor: "#F4EFE6",
     },
   },
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  applicationName: "Dustswap",
+  applicationName: "DustSwap",
   title: siteTitle,
   description: siteDescription,
-  keywords: ["DustSwap", "Swap", "Bridge", "Cross-chain", "Base"],
+  keywords: ["DustSwap", "DustSweep", "Swap", "Bridge", "Cross-chain", "Base"],
   authors: [{ name: "DustSwap Team" }],
   openGraph: {
     title: siteTitle,
     description: siteDescription,
     url: siteUrl,
-    siteName: "Dustswap",
+    siteName: "DustSwap",
     images: [
       {
         url: "/og.png",
-        alt: "Dustswap - Made defi fun",
+        alt: "DustSwap - Sweep dust and swap on Base",
         width: 1200,
         height: 628,
       },
@@ -97,12 +111,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef4fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#07111f" },
+    { media: "(prefers-color-scheme: light)", color: "#F4EFE6" },
+    { media: "(prefers-color-scheme: dark)", color: "#12110F" },
   ],
   colorScheme: "light dark",
 };
@@ -113,7 +125,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeStartupScript }} />
       </head>

@@ -12,7 +12,11 @@ function getCookieFromHeader(cookieHeader: string | null, name: string): string 
     if (eq <= 0) continue;
     const k = p.slice(0, eq).trim();
     if (k !== name) continue;
-    return decodeURIComponent(p.slice(eq + 1).trim());
+    try {
+      return decodeURIComponent(p.slice(eq + 1).trim());
+    } catch {
+      return undefined;
+    }
   }
   return undefined;
 }

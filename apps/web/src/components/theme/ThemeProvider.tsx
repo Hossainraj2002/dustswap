@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -40,14 +41,14 @@ function getSystemTheme(): ResolvedTheme {
 
 function readStoredPreference(): ThemePreference {
   if (typeof window === "undefined") {
-    return "system";
+    return "light";
   }
 
   try {
     const storedPreference = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return isThemePreference(storedPreference) ? storedPreference : "system";
+    return isThemePreference(storedPreference) ? storedPreference : "light";
   } catch {
-    return "system";
+    return "light";
   }
 }
 
@@ -68,32 +69,30 @@ function applyTheme(resolvedTheme: ResolvedTheme, preference: ThemePreference) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [preference, setPreferenceState] = useState<ThemePreference>("system");
+  const [preference, setPreferenceState] = useState<ThemePreference>("light");
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("light");
+  const hydratedRef = useRef(false);
 
   useEffect(() => {
     const initialPreference = readStoredPreference();
     const initialResolvedTheme = resolveTheme(initialPreference);
+    hydratedRef.current = true;
     setPreferenceState(initialPreference);
     setResolvedTheme(initialResolvedTheme);
     applyTheme(initialResolvedTheme, initialPreference);
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined") {
+    if (typeof window === "undefined" || !hydratedRef.current) {
       return;
     }
 
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
     function syncSystemTheme() {
-      setResolvedTheme((currentResolvedTheme) => {
-        const nextResolvedTheme = resolveTheme(preference);
-        if (nextResolvedTheme !== currentResolvedTheme) {
-          applyTheme(nextResolvedTheme, preference);
-        }
-        return nextResolvedTheme;
-      });
+      const nextResolvedTheme = resolveTheme(preference);
+      setResolvedTheme(nextResolvedTheme);
+      applyTheme(nextResolvedTheme, preference);
     }
 
     syncSystemTheme();

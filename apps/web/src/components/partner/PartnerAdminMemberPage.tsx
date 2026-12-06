@@ -198,7 +198,7 @@ export function PartnerAdminMemberPage({
 
   return (
     <div className="theme-page mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6">
-      <section className="rounded-[32px] border border-white/80 bg-white/88 p-6 shadow-[0_24px_80px_rgba(15,23,42,0.08)]">
+      <section className="rounded-[32px] border border-white/80 bg-white/90 p-6 shadow-[0_24px_80px_rgba(15,23,42,0.08)]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-start gap-4">
             {profileDisplay.avatarUrl ? (
@@ -209,7 +209,7 @@ export function PartnerAdminMemberPage({
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-[20px] border border-sky-200 bg-[linear-gradient(135deg,#0ea5e9,#2563eb)] text-xl font-black text-white shadow-[0_12px_30px_rgba(37,99,235,0.2)]">
+              <div className="flex h-16 w-16 items-center justify-center rounded-[18px] border border-[#102A7A] bg-[#1B4BFF] font-mono text-xl font-bold text-white shadow-[0_2px_0_#102A7A]">
                 {profileDisplay.initials}
               </div>
             )}

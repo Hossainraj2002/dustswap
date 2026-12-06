@@ -6,7 +6,6 @@ import { useAccount, usePublicClient, useWalletClient } from "wagmi";
 import { encodeFunctionData } from "viem";
 import { HistoryIcon } from "@/components/NavIcons";
 import { SpinWheel } from "@/components/spin/SpinWheel";
-import { ThemeLongLogo } from "@/components/ThemeLongLogo";
 import { WalletConnectButton } from "@/components/wallet/WalletConnectButton";
 import { useBaseChainSwitch } from "@/hooks/useBaseChainSwitch";
 import { useWalletConnection } from "@/hooks/useWalletConnection";
@@ -136,7 +135,7 @@ function SpinHistoryDrawer({
   }
 
   return (
-    <div className="fixed inset-0 z-[70] flex justify-end bg-slate-950/35 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[70] flex justify-end bg-[#161513]/40 backdrop-blur-sm">
       <button
         type="button"
         aria-label="Close history"
@@ -144,13 +143,13 @@ function SpinHistoryDrawer({
         onClick={onClose}
       />
 
-      <aside className="relative flex h-full w-full max-w-md flex-col border-l border-white/70 bg-[linear-gradient(180deg,#f8fbff,#eef6ff)] shadow-[-24px_0_60px_rgba(15,23,42,0.16)]">
-        <div className="flex items-center justify-between border-b border-sky-100 px-5 py-4">
+      <aside className="relative flex h-full w-full max-w-md flex-col border-l border-[#DDD5C7] bg-[#F4EFE6] shadow-[-20px_0_48px_rgba(22,21,19,0.14)] dark:border-[#2E2A24] dark:bg-[#12110F]">
+        <div className="flex items-center justify-between border-b border-[#DDD5C7] bg-[#FCFBF8] px-5 py-4 dark:border-[#2E2A24] dark:bg-[#1A1815]">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-sky-600">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#1B4BFF] dark:text-[#7FA2FF]">
               Spin History
             </p>
-            <h2 className="mt-1 text-xl font-black tracking-tight text-slate-950">
+            <h2 className="font-editorial mt-1 text-2xl font-medium tracking-[-0.02em] text-[#161513] dark:text-[#F4EFE6]">
               Your spin earnings
             </h2>
           </div>
@@ -158,7 +157,7 @@ function SpinHistoryDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-sky-100 bg-white/90 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-slate-950"
+            className="rounded-full border border-[#DDD5C7] bg-[#EFE9DC] px-3.5 py-1.5 text-sm font-semibold text-[#57524A] transition hover:border-[#C5BBAE] hover:text-[#161513] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC] dark:hover:text-[#F4EFE6]"
           >
             Close
           </button>
@@ -170,7 +169,7 @@ function SpinHistoryDrawer({
               {Array.from({ length: 4 }).map((_, index) => (
                 <div
                   key={index}
-                  className="h-24 animate-pulse rounded-[24px] border border-white/70 bg-white/85"
+                  className="h-24 animate-pulse rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] dark:border-[#2E2A24] dark:bg-[#1A1815]"
                 />
               ))}
             </div>
@@ -179,30 +178,30 @@ function SpinHistoryDrawer({
               {history.map((entry) => (
                 <article
                   key={entry.id}
-                  className="rounded-[24px] border border-white/80 bg-white/92 p-4 shadow-[0_18px_40px_rgba(148,163,184,0.12)]"
+                  className="rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] p-4 shadow-[0_2px_0_#DDD5C7] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-[0.24em] text-sky-600">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#1B4BFF] dark:text-[#7FA2FF]">
                         {entry.reward.type === "usdc" ? "USDC Reward" : "PP Reward"}
                       </p>
-                      <h3 className="mt-1 text-lg font-black tracking-tight text-slate-950">
+                      <h3 className="mt-1 font-mono text-lg font-bold tracking-tight tabular-nums text-[#161513] dark:text-[#F4EFE6]">
                         {entry.reward.label}
                       </h3>
                     </div>
 
-                    <div className="rounded-full border border-sky-100 bg-sky-50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.22em] text-sky-700">
+                    <div className="rounded-full border border-[#C9D6FF] bg-[#E8EEFF] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#102A7A] dark:border-[#4F7BFF]/35 dark:bg-[#4F7BFF]/15 dark:text-[#BFD1FF]">
                       {entry.executionType === "smart_wallet" ? "Smart Wallet" : "Wallet"}
                     </div>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-3 text-sm text-slate-500">
+                  <div className="mt-3 flex items-center justify-between gap-3 text-xs text-[#7C756B] dark:text-[#8D8579]">
                     <span>{entry.createdAt ? new Date(entry.createdAt).toLocaleString() : "--"}</span>
-                    <span>{shortTxHash(entry.txHash)}</span>
+                    <span className="font-mono">{shortTxHash(entry.txHash)}</span>
                   </div>
 
                   <div className="mt-4 flex items-center justify-between gap-3">
-                    <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-600">
+                    <span className="rounded-full border border-[#DDD5C7] bg-[#EFE9DC] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#57524A] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]">
                       {entry.ticketCost} Ticket
                     </span>
 
@@ -210,7 +209,7 @@ function SpinHistoryDrawer({
                       href={explorerTxUrl(entry.txHash)}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-full border border-sky-100 bg-white px-3 py-1.5 text-sm font-semibold text-sky-700 transition hover:border-sky-200 hover:text-sky-900"
+                      className="rounded-full border border-[#DDD5C7] bg-[#FCFBF8] px-3 py-1.5 text-xs font-semibold text-[#1B4BFF] transition hover:border-[#1B4BFF] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#7FA2FF]"
                     >
                       View tx
                     </a>
@@ -219,9 +218,9 @@ function SpinHistoryDrawer({
               ))}
             </div>
           ) : (
-            <div className="rounded-[28px] border border-dashed border-sky-200 bg-white/88 px-5 py-8 text-center">
-              <p className="text-lg font-black tracking-tight text-slate-950">No spin history yet</p>
-              <p className="mt-2 text-sm leading-6 text-slate-500">
+            <div className="rounded-[22px] border border-dashed border-[#C5BBAE] bg-[#FCFBF8] px-5 py-8 text-center dark:border-[#433E35] dark:bg-[#1A1815]">
+              <p className="font-editorial text-xl font-medium text-[#161513] dark:text-[#F4EFE6]">No spin history yet</p>
+              <p className="mt-2 text-sm leading-6 text-[#57524A] dark:text-[#BFB8AC]">
                 Your confirmed wheel rewards will appear here after each successful spin.
               </p>
             </div>
@@ -610,11 +609,11 @@ export default function SpinPage() {
   }
 
   const messageTone = hasTicket
-    ? "border-sky-200 bg-[linear-gradient(135deg,#f8fbff,#dbeafe)] text-slate-800"
-    : "border-slate-200 bg-[linear-gradient(135deg,#ffffff,#f8fafc)] text-slate-700";
+    ? "border-[#C9D6FF] bg-[#E8EEFF]/70 text-[#161513] dark:border-[#4F7BFF]/35 dark:bg-[#4F7BFF]/10 dark:text-[#F4EFE6]"
+    : "border-[#DDD5C7] bg-[#EFE9DC]/70 text-[#57524A] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]";
 
   const actionButtonClass =
-    "flex w-full items-center justify-center rounded-[20px] border border-transparent px-5 py-3.5 text-base font-black tracking-tight transition duration-200";
+    "flex w-full items-center justify-center rounded-[16px] border px-5 py-3.5 text-base font-bold tracking-tight transition duration-150";
   const showInlineReward = latestReward && flowStage === "idle";
 
   const renderActionButton = () =>
@@ -623,7 +622,7 @@ export default function SpinPage() {
         type="button"
         onClick={() => void handleSpin()}
         disabled={spinDisabled}
-        className={`${actionButtonClass} bg-[linear-gradient(135deg,#2563eb_0%,#0ea5e9_52%,#ffffff_180%)] text-white shadow-[0_20px_40px_rgba(37,99,235,0.28)] hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55`}
+        className={`${actionButtonClass} border-transparent bg-[#1B4BFF] text-white shadow-[0_2px_0_#102A7A] hover:-translate-y-0.5 hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0 dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]`}
       >
         {flowStage === "wallet"
           ? "Confirm Spin in Wallet..."
@@ -636,7 +635,7 @@ export default function SpinPage() {
     ) : (
       <Link
         href="/profile"
-        className={`${actionButtonClass} bg-white text-sky-700 shadow-[0_18px_34px_rgba(148,163,184,0.16)] hover:-translate-y-0.5`}
+        className={`${actionButtonClass} border-[#DDD5C7] bg-[#FCFBF8] text-[#1B4BFF] shadow-[0_2px_0_#DDD5C7] hover:-translate-y-0.5 hover:border-[#1B4BFF] dark:border-[#433E35] dark:bg-[#23201B] dark:text-[#7FA2FF] dark:shadow-none`}
       >
         Get ticket by check in
       </Link>
@@ -645,16 +644,16 @@ export default function SpinPage() {
   return (
     <>
       <div
-        className="theme-page bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.16),transparent_26%),radial-gradient(circle_at_top_right,rgba(191,219,254,0.52),transparent_30%),linear-gradient(180deg,#f7fbff,#eef5ff_48%,#f8fbff)] px-3 py-4 pb-24 sm:px-6 sm:py-8 sm:pb-28"
+        className="theme-page bg-[#F4EFE6] px-3 py-4 pb-24 sm:px-6 sm:py-8 sm:pb-28 dark:bg-[#12110F]"
         style={{ minHeight: "calc(100dvh - 4rem)" }}
       >
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 sm:gap-5">
           {toast ? (
             <div
-              className={`rounded-[20px] border px-4 py-3 text-sm shadow-[0_16px_36px_rgba(15,23,42,0.08)] ${
+              className={`rounded-[16px] border px-4 py-3 text-sm font-medium ${
                 toast.kind === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                  : "border-rose-200 bg-rose-50 text-rose-700"
+                  ? "border-[#B6E2CA] bg-[#DFF2E8] text-[#157347] dark:border-[#157347]/40 dark:bg-[#157347]/20 dark:text-[#4ADE80]"
+                  : "border-[#F5C2C7] bg-[#FFF5F5] text-[#B42318] dark:border-[#5C2329] dark:bg-[#2A1517] dark:text-[#F87171]"
               }`}
             >
               {toast.message}
@@ -662,13 +661,13 @@ export default function SpinPage() {
           ) : null}
 
           {isConnected && !isOnBase ? (
-            <section className="rounded-[22px] border border-amber-200 bg-amber-50/95 px-4 py-3 shadow-[0_16px_36px_rgba(245,158,11,0.12)]">
+            <section className="rounded-[20px] border border-[#C9D6FF] bg-[#E8EEFF] px-4 py-3.5 dark:border-[#4F7BFF]/35 dark:bg-[#172554]/50">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.24em] text-amber-700">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#1B4BFF] dark:text-[#7FA2FF]">
                     Base Network Required
                   </p>
-                  <p className="mt-1 text-sm leading-6 text-amber-900">
+                  <p className="mt-1 text-sm leading-6 text-[#102A7A] dark:text-[#E8EEFF]">
                     Spinning only works on Base. Switch your wallet to Base before using the wheel on this page.
                   </p>
                 </div>
@@ -679,7 +678,7 @@ export default function SpinPage() {
                     void promptSwitchToBase("Wallet switched to Base. You can continue now.")
                   }
                   disabled={isSwitchingToBase}
-                  className="inline-flex shrink-0 items-center justify-center rounded-[14px] bg-[linear-gradient(135deg,#f59e0b,#f97316)] px-4 py-2.5 text-sm font-black text-white shadow-[0_12px_28px_rgba(249,115,22,0.22)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex shrink-0 items-center justify-center rounded-[12px] bg-[#1B4BFF] px-4 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
                 >
                   {isSwitchingToBase ? "Switching..." : "Switch to Base"}
                 </button>
@@ -687,63 +686,58 @@ export default function SpinPage() {
             </section>
           ) : null}
 
-          <section className="spin-page-panel overflow-hidden rounded-[30px] border border-sky-100/80 bg-white/82 px-4 py-4 shadow-[0_24px_80px_rgba(148,163,184,0.16)] backdrop-blur-xl sm:px-6 sm:py-6">
-            <div className="flex items-start justify-between gap-3">
-              <ThemeLongLogo
-                alt="DustSwap"
-                width={178}
-                height={42}
-                priority
-                className="h-auto w-[136px] sm:w-[178px]"
-              />
+          <section className="spin-page-panel overflow-hidden rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-4 shadow-[0_2px_0_#DDD5C7,0_10px_28px_rgba(22,21,19,0.04)] sm:px-6 sm:py-6 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#1B4BFF] dark:text-[#7FA2FF]">
+                  Daily Ticket Flow
+                </p>
+              </div>
 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setHistoryOpen(true)}
                   aria-label="Open spin history"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-sky-100 bg-white/92 text-sky-700 shadow-[0_12px_24px_rgba(148,163,184,0.12)] transition hover:-translate-y-0.5 hover:text-sky-900"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#EFE9DC] text-[#161513] transition hover:border-[#1B4BFF] hover:text-[#1B4BFF] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#F4EFE6] dark:hover:border-[#4F7BFF] dark:hover:text-[#7FA2FF]"
                 >
                   <HistoryIcon className="h-4 w-4" />
                 </button>
 
-                <div className="spin-ticket-pill rounded-full border border-sky-100 bg-[linear-gradient(135deg,#eff6ff,#dbeafe)] px-4 py-2 text-right shadow-[0_12px_26px_rgba(59,130,246,0.12)]">
-                  <p className="text-[10px] font-black uppercase tracking-[0.24em] text-sky-600">
+                <div className="spin-ticket-pill rounded-full border border-[#102A7A] bg-[#102A7A] px-4 py-2 text-right dark:border-[#4F7BFF]/40 dark:bg-[#172554]">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#BFD1FF]">
                     Tickets
                   </p>
-                  <p className="mt-1 text-sm font-black tracking-tight text-slate-950">
+                  <p className="mt-0.5 font-mono text-sm font-bold tracking-tight tabular-nums text-white">
                     {isLoading ? "Loading..." : formatTicketLabel(ticketCount)}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className={`spin-message-panel mt-5 rounded-[28px] border px-4 py-4 sm:px-5 sm:py-5 ${messageTone}`}>
-              <p className="text-[10px] font-black uppercase tracking-[0.28em] text-sky-600">
-                Daily Ticket Flow
-              </p>
-              <h1 className="mt-2 text-[1.9rem] font-black tracking-tight text-slate-950 sm:text-[2.4rem]">
+            <div className={`spin-message-panel mt-5 rounded-[20px] border px-4 py-4 sm:px-5 sm:py-5 ${messageTone}`}>
+              <h1 className="font-editorial text-[2rem] font-medium leading-tight tracking-[-0.02em] text-[#161513] sm:text-[2.5rem] dark:text-[#F4EFE6]">
                 Spin the reward wheel
               </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#57524A] sm:text-base dark:text-[#BFB8AC]">
                 {getTicketMessage(isConnected, ticketCount)}
               </p>
 
               {!SPIN_CONTRACT_ADDRESS && isConnected ? (
-                <div className="mt-4 rounded-[18px] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                <div className="mt-4 rounded-[14px] border border-[#DDD5C7] bg-[#EFE9DC] px-4 py-3 text-sm text-[#57524A] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]">
                   Spin contract address is not configured yet. Add it to the env to enable spins.
                 </div>
               ) : null}
 
               {!isConnected ? (
-                <div className="mt-5 rounded-[22px] border border-dashed border-sky-200 bg-white/78 px-4 py-5 text-center">
-                  <p className="text-sm font-semibold text-slate-600">
+                <div className="mt-5 rounded-[18px] border border-dashed border-[#C5BBAE] bg-[#FCFBF8] px-4 py-5 text-center dark:border-[#433E35] dark:bg-[#1A1815]">
+                  <p className="text-sm font-medium text-[#57524A] dark:text-[#BFB8AC]">
                     Connect your wallet to see your tickets and start spinning.
                   </p>
                   <div className="mt-4 flex justify-center">
                     <WalletConnectButton
                       showDisconnect
-                      className="bg-[linear-gradient(135deg,#2563eb_0%,#0ea5e9_52%,#ffffff_180%)] text-white shadow-[0_20px_40px_rgba(37,99,235,0.28)] hover:border-transparent hover:text-white"
+                      className="border-transparent bg-[#1B4BFF] text-white shadow-[0_2px_0_#102A7A] hover:bg-[#153ED9] hover:text-white"
                       description="Connect your wallet to view tickets and spin."
                     />
                   </div>
@@ -752,7 +746,7 @@ export default function SpinPage() {
             </div>
           </section>
 
-          <section className="spin-page-panel rounded-[30px] border border-sky-100/80 bg-white/78 px-4 py-6 shadow-[0_24px_80px_rgba(148,163,184,0.14)] backdrop-blur-xl sm:px-6 sm:py-8">
+          <section className="spin-page-panel rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-6 shadow-[0_2px_0_#DDD5C7,0_10px_28px_rgba(22,21,19,0.04)] sm:px-6 sm:py-8 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
             <div className="mx-auto max-w-[480px]">
               <SpinWheel
                 rotation={wheelRotation}
@@ -761,14 +755,14 @@ export default function SpinPage() {
               />
 
               {showInlineReward ? (
-                <div className="mx-auto mt-6 max-w-sm rounded-[22px] border border-sky-100 bg-white px-4 py-4 text-center shadow-[0_16px_34px_rgba(37,99,235,0.10)]">
-                  <p className="text-[10px] font-black uppercase tracking-[0.24em] text-sky-600">
+                <div className="mx-auto mt-6 max-w-sm rounded-[20px] border border-[#B6E2CA] bg-[#DFF2E8] px-4 py-4 text-center dark:border-[#157347]/40 dark:bg-[#157347]/20">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#157347] dark:text-[#4ADE80]">
                     Reward confirmed
                   </p>
-                  <p className="mt-2 text-xl font-black tracking-tight text-slate-950">
+                  <p className="font-editorial mt-1.5 text-2xl font-medium tracking-[-0.02em] text-[#161513] dark:text-[#F4EFE6]">
                     {getInlineRewardTitle(latestReward)}
                   </p>
-                  <p className="mt-1 text-sm font-semibold leading-5 text-slate-500">
+                  <p className="mt-1 text-sm font-medium leading-5 text-[#157347] dark:text-[#86EFAC]">
                     {getInlineRewardDescription(latestReward)}
                   </p>
                 </div>
@@ -779,7 +773,7 @@ export default function SpinPage() {
               </div>
 
               {flowStage === "wallet" || flowStage === "verifying" || flowStage === "spinning" ? (
-                <p className="mt-4 text-center text-sm font-semibold text-sky-700">
+                <p className="mt-4 text-center text-sm font-semibold text-[#1B4BFF] dark:text-[#7FA2FF]">
                   {flowStage === "wallet"
                     ? "Confirm spin in wallet."
                     : flowStage === "verifying"

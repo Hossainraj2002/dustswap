@@ -33,6 +33,8 @@ const APPROVAL_RECEIPT_MAX_ATTEMPTS = 20;
 const CONNECTOR_PROVIDER_KEY = "connector";
 const WINDOW_PROVIDER_KEY = "window";
 const SWAP_CAPTURE_PROVIDER_STATE_KEY = "__dustswapSwapCaptureState";
+const swapCaptureProviderStates = new WeakMap<object, SwapCaptureProviderState>();
+const unwrappableSwapCaptureProviders = new WeakSet<object>();
 
 type CaptureQueueItem = {
   address: string;
@@ -1012,11 +1014,17 @@ export function useSwapCapture() {
     };
 
     const wrapProvider = (providerKey: string, provider: RequestCapableProvider) => {
-      if (!provider || typeof provider.request !== "function") {
+      if (
+        !provider ||
+        typeof provider.request !== "function" ||
+        unwrappableSwapCaptureProviders.has(provider)
+      ) {
         return;
       }
 
-      const existingState = provider[SWAP_CAPTURE_PROVIDER_STATE_KEY];
+      const existingState =
+        swapCaptureProviderStates.get(provider) ??
+        provider[SWAP_CAPTURE_PROVIDER_STATE_KEY];
       if (existingState?.wrappedRequest === provider.request) {
         providerRecords.set(providerKey, {
           key: providerKey,
@@ -1187,11 +1195,30 @@ export function useSwapCapture() {
         return result;
       };
 
-      provider.request = wrappedRequest;
-      provider[SWAP_CAPTURE_PROVIDER_STATE_KEY] = {
+      try {
+        provider.request = wrappedRequest;
+      } catch {
+        // Hardened wallet extensions (e.g. Zerion, Phantom, MetaMask, Rabby)
+        // freeze window.ethereum or expose a getter-only `request` property.
+        unwrappableSwapCaptureProviders.add(provider);
+        return;
+      }
+
+      if (provider.request !== wrappedRequest) {
+        unwrappableSwapCaptureProviders.add(provider);
+        return;
+      }
+
+      const nextState: SwapCaptureProviderState = {
         originalRequest,
         wrappedRequest,
       };
+      swapCaptureProviderStates.set(provider, nextState);
+      try {
+        provider[SWAP_CAPTURE_PROVIDER_STATE_KEY] = nextState;
+      } catch {
+        // Non-extensible provider object — WeakMap already holds the state.
+      }
       providerRecords.set(providerKey, {
         key: providerKey,
         provider,
@@ -1199,12 +1226,24 @@ export function useSwapCapture() {
       });
 
       providerRestorers.push(() => {
+        const currentState =
+          swapCaptureProviderStates.get(provider) ??
+          provider[SWAP_CAPTURE_PROVIDER_STATE_KEY];
         if (
           provider.request === wrappedRequest &&
-          provider[SWAP_CAPTURE_PROVIDER_STATE_KEY]?.wrappedRequest === wrappedRequest
+          currentState?.wrappedRequest === wrappedRequest
         ) {
-          provider.request = originalRequest;
-          delete provider[SWAP_CAPTURE_PROVIDER_STATE_KEY];
+          try {
+            provider.request = originalRequest;
+          } catch {
+            // Ignore read-only provider cleanup errors.
+          }
+          swapCaptureProviderStates.delete(provider);
+          try {
+            delete provider[SWAP_CAPTURE_PROVIDER_STATE_KEY];
+          } catch {
+            // Ignore non-configurable property cleanup errors.
+          }
         }
       });
     };
@@ -1234,6 +1273,8 @@ export function useSwapCapture() {
         for (const candidate of getProviderCandidates(windowProvider, connectorProvider)) {
           wrapProvider(candidate.key, candidate.provider);
         }
+      } catch {
+        // Keep provider setup resilient against extension/connector errors.
       } finally {
         isSettingUpProviders = false;
       }

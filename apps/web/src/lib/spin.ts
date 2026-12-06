@@ -42,8 +42,8 @@ export const SPIN_WHEEL_SEGMENTS: readonly SpinWheelSegment[] = [
     probability: 10,
     type: "pp",
     amount: 500,
-    fill: "#93c5fd",
-    accent: "#0f172a",
+    fill: "#1B4BFF",
+    accent: "#FCFBF8",
   },
   {
     key: "400_pp",
@@ -51,8 +51,8 @@ export const SPIN_WHEEL_SEGMENTS: readonly SpinWheelSegment[] = [
     probability: 15,
     type: "pp",
     amount: 400,
-    fill: "#e0f2fe",
-    accent: "#0f766e",
+    fill: "#FCFBF8",
+    accent: "#161513",
   },
   {
     key: "300_pp",
@@ -60,8 +60,8 @@ export const SPIN_WHEEL_SEGMENTS: readonly SpinWheelSegment[] = [
     probability: 15,
     type: "pp",
     amount: 300,
-    fill: "#bae6fd",
-    accent: "#075985",
+    fill: "#102A7A",
+    accent: "#FCFBF8",
   },
   {
     key: "250_pp",
@@ -69,8 +69,8 @@ export const SPIN_WHEEL_SEGMENTS: readonly SpinWheelSegment[] = [
     probability: 20,
     type: "pp",
     amount: 250,
-    fill: "#f0f9ff",
-    accent: "#0f766e",
+    fill: "#DFF2E8",
+    accent: "#157347",
   },
   {
     key: "200_pp",
@@ -78,8 +78,8 @@ export const SPIN_WHEEL_SEGMENTS: readonly SpinWheelSegment[] = [
     probability: 20,
     type: "pp",
     amount: 200,
-    fill: "#bfdbfe",
-    accent: "#1d4ed8",
+    fill: "#EFE9DC",
+    accent: "#161513",
   },
   {
     key: "100_pp",
@@ -87,8 +87,8 @@ export const SPIN_WHEEL_SEGMENTS: readonly SpinWheelSegment[] = [
     probability: 20,
     type: "pp",
     amount: 100,
-    fill: "#dbeafe",
-    accent: "#1e40af",
+    fill: "#DCE5FF",
+    accent: "#102A7A",
   },
   {
     key: "50_pp",
@@ -96,8 +96,8 @@ export const SPIN_WHEEL_SEGMENTS: readonly SpinWheelSegment[] = [
     probability: 5,
     type: "pp",
     amount: 50,
-    fill: "#f8fbff",
-    accent: "#1d4ed8",
+    fill: "#F4EFE6",
+    accent: "#57524A",
   },
 ] as const;
 

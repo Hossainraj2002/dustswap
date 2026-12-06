@@ -15,15 +15,15 @@ function Toggle({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <div className="grid h-10 w-[150px] grid-cols-2 rounded-[12px] bg-slate-100 p-1 dark:bg-white/[0.06]">
+    <div className="grid h-10 w-[150px] grid-cols-2 rounded-[12px] border border-[#DDD5C7] bg-[#EFE9DC] p-1 dark:border-[#2E2A24] dark:bg-[#23201B]">
       <button
         type="button"
         onClick={() => onChange(false)}
         className={cx(
           "min-h-0 rounded-[9px] text-sm font-semibold transition",
           !value
-            ? "bg-white text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.08)] dark:bg-white/15 dark:text-white"
-            : "text-slate-500 hover:text-slate-800 dark:text-slate-400",
+            ? "bg-[#FCFBF8] text-[#161513] shadow-[0_1px_2px_rgba(22,21,19,0.08)] dark:bg-[#1A1815] dark:text-[#F4EFE6]"
+            : "text-[#57524A] hover:text-[#161513] dark:text-[#BFB8AC]",
         )}
       >
         Off
@@ -34,8 +34,8 @@ function Toggle({
         className={cx(
           "min-h-0 rounded-[9px] text-sm font-semibold transition",
           value
-            ? "bg-[#0052ff] text-white shadow-[0_4px_10px_-2px_rgba(0,82,255,0.5)]"
-            : "text-slate-500 hover:text-slate-800 dark:text-slate-400",
+            ? "bg-[#1B4BFF] text-white dark:bg-[#4F7BFF]"
+            : "text-[#57524A] hover:text-[#161513] dark:text-[#BFB8AC]",
         )}
       >
         On
@@ -120,13 +120,13 @@ export function SlippageSettings({
 
   return (
     <SweepModal onClose={onClose} label="Sweep settings" layer={95}>
-      <div className="max-h-[86dvh] w-full max-w-[400px] overflow-y-auto overscroll-contain rounded-[24px] bg-white p-5 shadow-[0_30px_90px_rgba(15,23,42,0.28)] dark:bg-[#0b1220]">
+      <div className="max-h-[86dvh] w-full max-w-[400px] overflow-y-auto overscroll-contain rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] p-5 shadow-[0_3px_0_#DDD5C7,0_26px_70px_rgba(22,21,19,0.22)] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-[0_30px_90px_rgba(0,0,0,0.5)]">
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-xl font-bold tracking-[-0.01em] text-slate-950 dark:text-white">Settings</h2>
+          <h2 className="font-editorial text-2xl font-medium tracking-[-0.02em] text-[#161513] dark:text-[#F4EFE6]">Settings</h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-[11px] text-slate-400 transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-[11px] text-[#7C756B] transition hover:bg-[#EFE9DC] hover:text-[#161513] dark:hover:bg-[#23201B] dark:hover:text-[#F4EFE6]"
             aria-label="Close settings"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -137,15 +137,15 @@ export function SlippageSettings({
 
         <div className="space-y-3.5">
           <SettingRow label="Slippage" info="Maximum accepted price movement before the sweep reverts.">
-            <div className="flex h-10 w-[150px] items-center rounded-[12px] bg-slate-100 p-1 dark:bg-white/[0.06]">
+            <div className="flex h-10 w-[150px] items-center rounded-[12px] border border-[#DDD5C7] bg-[#EFE9DC] p-1 dark:border-[#2E2A24] dark:bg-[#23201B]">
               <button
                 type="button"
                 onClick={() => onChange(50)}
                 className={cx(
                   "min-h-0 h-8 rounded-[9px] px-3 text-sm font-semibold transition",
                   slippageBps === 50
-                    ? "bg-[#0052ff] text-white shadow-[0_4px_10px_-2px_rgba(0,82,255,0.5)]"
-                    : "text-slate-600 dark:text-slate-300",
+                    ? "bg-[#1B4BFF] text-white dark:bg-[#4F7BFF]"
+                    : "text-[#57524A] dark:text-[#BFB8AC]",
                 )}
               >
                 Auto
@@ -154,18 +154,29 @@ export function SlippageSettings({
                 value={customValue}
                 onChange={(event) => {
                   const next = event.target.value.replace(/[^\d.]/g, "");
-                  setCustomValue(next);
                   const parsed = Number(next);
+                  if (Number.isFinite(parsed) && parsed > 50) {
+                    setCustomValue("50");
+                    onChange(5000);
+                    return;
+                  }
+                  setCustomValue(next);
                   if (Number.isFinite(parsed) && parsed >= 0) {
-                    onChange(Math.round(parsed * 100));
+                    onChange(Math.min(5000, Math.round(parsed * 100)));
                   }
                 }}
                 inputMode="decimal"
-                className="h-8 min-w-0 flex-1 bg-transparent px-2 text-center text-sm font-semibold text-slate-950 outline-none dark:text-white"
+                aria-label="Custom slippage percentage"
+                className="h-8 min-w-0 flex-1 bg-transparent px-2 text-center text-sm font-semibold text-[#161513] outline-none dark:text-[#F4EFE6]"
               />
-              <span className="px-1 text-sm text-slate-500 dark:text-slate-400">%</span>
+              <span className="px-1 text-sm text-[#7C756B] dark:text-[#8D8579]">%</span>
             </div>
           </SettingRow>
+          {slippageBps > 500 ? (
+            <p className="rounded-[12px] border border-[#E6C775] bg-[#FBF3DC] px-3 py-2 text-xs font-medium text-[#8A5A00] dark:border-[#D99B00]/35 dark:bg-[#D99B00]/15 dark:text-[#FCD34D]">
+              High slippage ({(slippageBps / 100).toFixed(2)}%) may result in an unfavorable swap rate.
+            </p>
+          ) : null}
 
           <SettingRow label="Batch mode" info="When available, approvals and the sweep are sent together through wallet batch calls.">
             <Toggle value={batchMode} onChange={onBatchModeChange} />
@@ -198,7 +209,7 @@ export function SlippageSettings({
                   onAutoSelectionUsdChange(parsed);
                 }
               }}
-              className="h-10 w-[150px] rounded-[12px] bg-slate-100 px-3 text-center text-sm font-semibold text-slate-950 outline-none ring-1 ring-transparent transition focus:bg-white focus:ring-blue-400 dark:bg-white/[0.06] dark:text-white"
+              className="h-10 w-[150px] rounded-[12px] border border-[#DDD5C7] bg-[#EFE9DC] px-3 text-center text-sm font-semibold text-[#161513] outline-none transition placeholder:text-[#7C756B] focus:border-[#1B4BFF] focus:bg-[#FCFBF8] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#F4EFE6] dark:placeholder:text-[#8D8579] dark:focus:border-[#4F7BFF] dark:focus:bg-[#1A1815]"
             />
           </SettingRow>
 

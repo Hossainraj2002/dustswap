@@ -16,9 +16,9 @@ function shortAddress(address: string) {
 }
 
 const MEDAL_RANK_CLASSES: Record<number, string> = {
-  1: "bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-400",
-  2: "bg-slate-200 text-slate-600 dark:bg-white/10 dark:text-slate-300",
-  3: "bg-orange-100 text-orange-700 dark:bg-orange-400/15 dark:text-orange-400",
+  1: "bg-[#102A7A] text-white dark:bg-[#4F7BFF] dark:text-white",
+  2: "bg-[#EFE9DC] text-[#161513] dark:bg-[#2E2A24] dark:text-[#F4EFE6]",
+  3: "bg-[#DFF2E8] text-[#157347] dark:bg-[#157347]/30 dark:text-[#4ADE80]",
 };
 
 function LeaderboardRow({
@@ -32,17 +32,17 @@ function LeaderboardRow({
 
   return (
     <div
-      className={`grid h-[38px] items-center gap-2 border-b border-slate-100 px-3 text-[12px] last:border-b-0 dark:border-white/[0.06] ${
+      className={`grid h-[38px] items-center gap-2 border-b border-[#EFE9DC] px-3 text-[12px] last:border-b-0 dark:border-[#2E2A24] ${
         isViewer
-          ? "bg-sky-50/80 dark:bg-sky-400/[0.08]"
-          : "bg-white dark:bg-transparent"
+          ? "bg-[#E8EEFF]/75 dark:bg-[#172554]/50"
+          : "bg-[#FCFBF8] dark:bg-transparent"
       }`}
       style={{ gridTemplateColumns: "44px minmax(0,1fr) 76px 92px" }}
     >
-      <span className="font-mono font-bold tabular-nums text-slate-500 dark:text-slate-400">
+      <span className="font-mono font-bold tabular-nums text-[#7C756B] dark:text-[#8D8579]">
         {medalClass ? (
           <span
-            className={`inline-flex h-[22px] w-[22px] items-center justify-center rounded-full text-[11px] font-black ${medalClass}`}
+            className={`inline-flex h-[22px] w-[22px] items-center justify-center rounded-full text-[11px] font-bold ${medalClass}`}
           >
             {entry.rank}
           </span>
@@ -51,32 +51,32 @@ function LeaderboardRow({
         )}
       </span>
       <span className="flex min-w-0 items-center gap-1.5">
-        <span className="truncate font-mono font-semibold text-slate-800 dark:text-slate-200">
+        <span className="truncate font-mono font-semibold text-[#161513] dark:text-[#F4EFE6]">
           {shortAddress(entry.address)}
         </span>
         {isViewer ? (
-          <span className="shrink-0 rounded-full bg-[#0052ff] px-1.5 py-0.5 text-[9px] font-black uppercase text-white">
+          <span className="shrink-0 rounded-full bg-[#1B4BFF] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white dark:bg-[#4F7BFF]">
             You
           </span>
         ) : null}
       </span>
-      <span className="text-right font-mono font-bold tabular-nums text-slate-900 dark:text-white">
+      <span className="text-right font-mono font-bold tabular-nums text-[#161513] dark:text-[#F4EFE6]">
         {formatCampaignUsd(entry.volumeUsd)}
       </span>
       <span className="text-right">
         {entry.prizeUsdc ? (
           <span className="inline-flex flex-col items-end leading-tight">
-            <span className="font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="font-bold text-[#157347] dark:text-[#4ADE80]">
               {formatCampaignUsd(entry.prizeUsdc)}
             </span>
             {entry.prizePp ? (
-              <span className="text-[9px] font-semibold text-amber-600 dark:text-amber-400">
+              <span className="text-[9px] font-semibold text-[#1B4BFF] dark:text-[#7FA2FF]">
                 +{formatCampaignPp(entry.prizePp)}
               </span>
             ) : null}
           </span>
         ) : (
-          <span className="text-slate-300 dark:text-slate-600">&nbsp;</span>
+          <span className="text-[#C5BBAE] dark:text-[#433E35]">&nbsp;</span>
         )}
       </span>
     </div>
@@ -92,17 +92,11 @@ export function SweepCampaignLeaderboard({
 }) {
   const [expanded, setExpanded] = useState(false);
 
-  if (isLoading && !leaderboard) {
-    return (
-      <div className="sweep-skel mt-4 h-[180px] w-full rounded-[16px] border border-slate-200/80 bg-white/70 dark:border-white/10 dark:bg-white/[0.04]" />
-    );
-  }
-
   // The board only exists once the campaign is running. Before the start date
-  // there is no volume to rank, so showing an empty board would misrepresent
-  // the challenge as already live.
+  // there is no volume to rank, so showing an empty board or skeleton would
+  // misrepresent the challenge as already live.
   const phase = leaderboard?.phase ?? "closed";
-  if (!leaderboard?.campaign || phase === "closed" || phase === "upcoming") {
+  if ((isLoading && !leaderboard?.campaign) || !leaderboard?.campaign || phase === "closed" || phase === "upcoming") {
     return null;
   }
 
@@ -119,24 +113,23 @@ export function SweepCampaignLeaderboard({
 
   return (
     <div
-      className="mt-4 overflow-hidden rounded-[16px] border border-sky-200/80 bg-white dark:border-white/10 dark:bg-[#0b1220]"
-      style={{ boxShadow: "0 18px 48px rgba(0,82,255,0.08)" }}
+      className="mt-4 overflow-hidden rounded-[18px] border border-[#DDD5C7] bg-[#FCFBF8] shadow-[0_2px_0_#DDD5C7] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none"
     >
-      {/* Gradient header */}
-      <div className="bg-[linear-gradient(135deg,#0052ff,#0ea5e9,#38bdf8)] px-4 py-3">
+      {/* Deep Indigo Editorial header */}
+      <div className="bg-[#102A7A] px-4 py-3.5 dark:bg-[#172554]">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.24em] text-white/70">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#BFD1FF]">
               2-week challenge
             </p>
-            <h3 className="text-[15px] font-bold text-white">Sweep Challenge Top 50</h3>
+            <h3 className="font-editorial text-[18px] font-medium text-white">Sweep Challenge Top 50</h3>
           </div>
-          <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">
+          <span className="shrink-0 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-bold text-white">
             {isLive ? `${daysLeft}d left` : "Final results"}
           </span>
         </div>
         {topPrize ? (
-          <p className="mt-1.5 text-[11px] font-semibold text-white/85">
+          <p className="mt-1.5 text-[11px] font-medium text-[#E8EEFF]">
             1st place {formatCampaignUsd(topPrize.prizeUsdc)} + {formatCampaignPp(topPrize.prizePp)}.
             Every rank in the top 50 earns USDC and PP, paid out once the challenge ends.
           </p>
@@ -145,7 +138,7 @@ export function SweepCampaignLeaderboard({
 
       {/* Column header */}
       <div
-        className="grid h-[30px] items-center gap-2 border-b border-slate-100 bg-[linear-gradient(90deg,#eff6ff,#f0f9ff)] px-3 text-[10px] font-black uppercase tracking-[0.12em] text-slate-400 dark:border-white/[0.06] dark:bg-white/[0.03] dark:text-slate-500"
+        className="grid h-[32px] items-center gap-2 border-b border-[#DDD5C7] bg-[#EFE9DC] px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#57524A] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
         style={{ gridTemplateColumns: "44px minmax(0,1fr) 76px 92px" }}
       >
         <span>Rank</span>
@@ -157,7 +150,7 @@ export function SweepCampaignLeaderboard({
       {viewerPinned ? <LeaderboardRow entry={viewerPinned} isViewer /> : null}
 
       {visibleEntries.length === 0 ? (
-        <p className="px-4 py-6 text-center text-[12px] font-semibold text-slate-400 dark:text-slate-500">
+        <p className="px-4 py-6 text-center text-[12px] font-semibold text-[#7C756B] dark:text-[#8D8579]">
           No verified sweeps yet. The first sweep of the challenge takes rank 1.
         </p>
       ) : (
@@ -174,7 +167,7 @@ export function SweepCampaignLeaderboard({
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
-          className="flex h-[38px] w-full items-center justify-center gap-1 border-t border-slate-100 text-[12px] font-bold text-[#0052ff] transition hover:bg-blue-50/60 dark:border-white/[0.06] dark:text-[#60a5fa] dark:hover:bg-white/[0.04]"
+          className="flex h-[38px] w-full items-center justify-center gap-1 border-t border-[#DDD5C7] text-[12px] font-bold text-[#1B4BFF] transition hover:bg-[#E8EEFF]/60 dark:border-[#2E2A24] dark:text-[#7FA2FF] dark:hover:bg-[#23201B]"
         >
           {expanded ? "Show top 10" : `Show all ${entries.length}`}
           <svg

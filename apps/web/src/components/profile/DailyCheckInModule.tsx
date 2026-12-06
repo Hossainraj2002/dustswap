@@ -89,12 +89,12 @@ function CompactProgress({ balance }: { balance: PointsBalance }) {
       : balance.rawStreak) >= balance.streakLength;
 
   return (
-    <div className="profile-checkin-progress rounded-[20px] border border-white/70 bg-white/78 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] sm:rounded-[22px] sm:p-3">
-      <div className="mb-1.5 flex items-center justify-between sm:mb-2">
-        <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-500">
+    <div className="profile-checkin-progress rounded-[18px] border border-[#DDD5C7] bg-[#F4EFE6]/70 p-2.5 sm:rounded-[20px] sm:p-3 dark:border-[#2E2A24] dark:bg-[#23201B]">
+      <div className="mb-2 flex items-center justify-between">
+        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#7C756B] dark:text-[#8D8579]">
           30 Day Track
         </p>
-        <p className="text-xs font-semibold text-slate-500">
+        <p className="font-mono text-xs font-semibold tabular-nums text-[#57524A] dark:text-[#BFB8AC]">
           {balance.streakStatus === "broken"
             ? `Frozen at Day ${balance.recoverableStreak}`
             : inInfiniteMode
@@ -114,16 +114,16 @@ function CompactProgress({ balance }: { balance: PointsBalance }) {
               className={`profile-checkin-dot relative h-2.5 rounded-full ${
                 balance.streakStatus === "broken"
                   ? isFilled
-                    ? "bg-orange-300"
-                    : "bg-orange-100"
+                    ? "bg-[#B42318] dark:bg-[#EF4444]"
+                    : "bg-[#F5C2C7] dark:bg-[#5C2329]"
                   : inInfiniteMode
                     ? isFilled
-                      ? "bg-amber-400"
-                      : "bg-amber-100"
+                      ? "bg-[#102A7A] dark:bg-[#648BFF]"
+                      : "bg-[#DCE5FF] dark:bg-[#172554]"
                     : isFilled
-                      ? "bg-sky-400"
-                      : "bg-sky-100"
-              } ${isFilled ? "profile-checkin-dot-filled" : "profile-checkin-dot-empty"} ${isHighlight ? "profile-checkin-dot-highlight ring-2 ring-white shadow-[0_0_0_2px_rgba(56,189,248,0.28)]" : ""}`}
+                      ? "bg-[#1B4BFF] dark:bg-[#4F7BFF]"
+                      : "bg-[#DDD5C7] dark:bg-[#2E2A24]"
+              } ${isFilled ? "profile-checkin-dot-filled" : "profile-checkin-dot-empty"} ${isHighlight ? "profile-checkin-dot-highlight ring-2 ring-[#FCFBF8] shadow-[0_0_0_2px_rgba(27,75,255,0.3)] dark:ring-[#1A1815]" : ""}`}
             />
           );
         })}
@@ -138,22 +138,22 @@ function CompactProgress({ balance }: { balance: PointsBalance }) {
           return (
             <div
               key={day}
-              className={`profile-checkin-day relative rounded-2xl border px-2 py-2 text-center ${
+              className={`profile-checkin-day relative rounded-[14px] border px-2 py-2 text-center transition ${
                 balance.streakStatus === "broken"
                   ? isFilled
-                    ? "border-orange-300/60 bg-[linear-gradient(180deg,#fff2e2,#ffd8b8)] text-orange-800"
-                    : "border-orange-200/50 bg-white/60 text-orange-300"
+                    ? "border-[#B42318] bg-[#B42318] text-white dark:border-[#EF4444] dark:bg-[#7F1D1D]"
+                    : "border-[#F5C2C7] bg-[#FFF5F5] text-[#B42318]/60 dark:border-[#5C2329] dark:bg-[#2A1517] dark:text-[#F87171]/60"
                   : inInfiniteMode
                     ? isFilled
-                      ? "border-amber-300/70 bg-[linear-gradient(180deg,#fff3c4,#ffd54f)] text-amber-900"
-                      : "border-amber-100/80 bg-[#fff8df] text-amber-300"
+                      ? "border-[#102A7A] bg-[#102A7A] text-white dark:border-[#4F7BFF] dark:bg-[#172554]"
+                      : "border-[#C9D6FF] bg-[#E8EEFF] text-[#102A7A]/60 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#8D8579]"
                     : isFilled
-                      ? "border-sky-300/70 bg-[linear-gradient(180deg,#dff6ff,#b8e6ff)] text-sky-900"
-                      : "border-[#d8e9f5] bg-[#f6fbff] text-[#9fb2c6]"
-              } ${isFilled ? "profile-checkin-day-filled" : "profile-checkin-day-empty"} ${isHighlight ? "profile-checkin-day-highlight shadow-[0_8px_18px_rgba(56,189,248,0.18)]" : ""}`}
+                      ? "border-[#1B4BFF] bg-[#1B4BFF] text-white dark:border-[#4F7BFF] dark:bg-[#4F7BFF]"
+                      : "border-[#DDD5C7] bg-[#FCFBF8] text-[#7C756B] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#8D8579]"
+              } ${isFilled ? "profile-checkin-day-filled" : "profile-checkin-day-empty"} ${isHighlight ? "profile-checkin-day-highlight ring-2 ring-[#1B4BFF]/35 dark:ring-[#4F7BFF]/45" : ""}`}
             >
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em]">Day</p>
-              <p className="mt-1 text-sm font-black">{day}</p>
+              <p className="text-[9px] font-semibold uppercase tracking-[0.2em] opacity-80">Day</p>
+              <p className="mt-0.5 font-mono text-sm font-bold tabular-nums">{day}</p>
             </div>
           );
         })}
@@ -171,23 +171,23 @@ function MiniInfo({
   label: string;
   value: string;
   subtext: string;
-  tone: "sky" | "emerald" | "orange";
+  tone: "cobalt" | "forest" | "crimson";
 }) {
   const tones = {
-    sky: "text-sky-600",
-    emerald: "text-emerald-600",
-    orange: "text-orange-500",
+    cobalt: "text-[#1B4BFF] dark:text-[#7FA2FF]",
+    forest: "text-[#157347] dark:text-[#4ADE80]",
+    crimson: "text-[#B42318] dark:text-[#F87171]",
   };
 
   return (
-    <div className="profile-checkin-info rounded-[18px] border border-white/70 bg-white/78 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] sm:rounded-[20px] sm:p-3">
-      <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-500">
+    <div className="profile-checkin-info rounded-[16px] border border-[#DDD5C7] bg-[#F4EFE6]/70 p-2.5 sm:rounded-[18px] sm:p-3 dark:border-[#2E2A24] dark:bg-[#23201B]">
+      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7C756B] dark:text-[#8D8579]">
         {label}
       </p>
-      <p className={`mt-1.5 text-[1.65rem] font-black tracking-tight sm:mt-2 sm:text-2xl ${tones[tone]}`}>
+      <p className={`mt-1.5 font-mono text-[1.55rem] font-bold tracking-tight tabular-nums sm:mt-2 sm:text-2xl ${tones[tone]}`}>
         {value}
       </p>
-      <p className="mt-1 text-[11px] leading-4 text-slate-500 sm:text-xs sm:leading-5">
+      <p className="mt-1 text-[11px] leading-4 text-[#57524A] sm:text-xs sm:leading-5 dark:text-[#BFB8AC]">
         {subtext}
       </p>
     </div>
@@ -219,12 +219,12 @@ export function DailyCheckInModule({
 
   if (!balance) {
     return (
-      <section className="rounded-[28px] border border-white/60 bg-[#fbfaf6] p-4 shadow-[0_20px_70px_rgba(15,23,42,0.08)]">
+      <section className="rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] p-4 shadow-[0_2px_0_#DDD5C7] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
         <div className="animate-pulse space-y-3">
-          <div className="h-4 w-28 rounded-full bg-slate-200" />
-          <div className="h-10 w-40 rounded-2xl bg-slate-200" />
-          <div className="h-16 rounded-[20px] bg-slate-100" />
-          <div className="h-24 rounded-[20px] bg-slate-100" />
+          <div className="h-4 w-28 rounded-full bg-[#EFE9DC] dark:bg-[#23201B]" />
+          <div className="h-10 w-40 rounded-2xl bg-[#EFE9DC] dark:bg-[#23201B]" />
+          <div className="h-16 rounded-[18px] bg-[#F4EFE6] dark:bg-[#23201B]" />
+          <div className="h-24 rounded-[18px] bg-[#F4EFE6] dark:bg-[#23201B]" />
         </div>
       </section>
     );
@@ -258,17 +258,12 @@ export function DailyCheckInModule({
 
   return (
     <section
-      className={`profile-checkin-card relative overflow-hidden rounded-[24px] border p-3.5 shadow-[0_20px_70px_rgba(15,23,42,0.1)] sm:rounded-[28px] sm:p-6 ${
+      className={`profile-checkin-card relative overflow-hidden rounded-[22px] border p-4 shadow-[0_2px_0_#DDD5C7,0_10px_28px_rgba(22,21,19,0.04)] sm:rounded-[24px] sm:p-6 dark:shadow-none ${
         isBrokenStreak
-          ? "profile-checkin-card-broken border-orange-300/60 bg-[radial-gradient(circle_at_top_left,rgba(251,146,60,0.2),transparent_32%),linear-gradient(180deg,#fff5ef,#ffe5d3)]"
-          : "border-white/70 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.18),transparent_34%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.14),transparent_30%),linear-gradient(180deg,#fffdf7,#f3fbff)]"
+          ? "profile-checkin-card-broken border-[#F5C2C7] bg-[#FFF8F8] dark:border-[#5C2329] dark:bg-[#1F1416]"
+          : "border-[#DDD5C7] bg-[#FCFBF8] dark:border-[#2E2A24] dark:bg-[#1A1815]"
       }`}
     >
-      <div className="pointer-events-none absolute inset-0 opacity-80">
-        <div className="absolute -left-10 top-0 h-32 w-32 rounded-full bg-white/40 blur-3xl" />
-        <div className="absolute right-0 top-8 h-28 w-28 rounded-full bg-white/25 blur-3xl" />
-      </div>
-
       {celebration ? (
         <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
           {Array.from({ length: 10 }).map((_, index) => (
@@ -280,20 +275,20 @@ export function DailyCheckInModule({
                 background:
                   celebration.kind === "save"
                     ? index % 2 === 0
-                      ? "#f59e0b"
-                      : "#60a5fa"
+                      ? "#102A7A"
+                      : "#1B4BFF"
                     : index % 2 === 0
-                      ? "#34d399"
-                      : "#fbbf24",
+                      ? "#157347"
+                      : "#1B4BFF",
                 animationDelay: `${index * 35}ms`,
               }}
             />
           ))}
 
           <div className="absolute inset-x-0 top-10 text-center">
-            <div className="inline-flex animate-float-up items-center gap-2 rounded-full border border-white/80 bg-white/88 px-4 py-2 shadow-[0_16px_34px_rgba(15,23,42,0.12)]">
+            <div className="inline-flex animate-float-up items-center gap-2 rounded-full border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-2 shadow-[0_2px_0_#DDD5C7,0_12px_24px_rgba(22,21,19,0.1)] dark:border-[#433E35] dark:bg-[#23201B]">
               <span className="text-base">{celebration.kind === "save" ? "🔓" : "✨"}</span>
-              <span className="text-xs font-black uppercase tracking-[0.24em] text-slate-800">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#161513] dark:text-[#F4EFE6]">
                 {celebration.kind === "save" ? "Streak Saved!" : "+10% Boost"}
               </span>
             </div>
@@ -302,19 +297,19 @@ export function DailyCheckInModule({
       ) : null}
 
       {isVerifying ? (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-[linear-gradient(180deg,rgba(255,249,240,0.92),rgba(255,236,214,0.96))] backdrop-blur-sm">
-          <div className="rounded-[24px] border border-orange-200/80 bg-white/90 p-6 text-center shadow-[0_18px_50px_rgba(249,115,22,0.12)]">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-orange-200/80 bg-[radial-gradient(circle,rgba(251,191,36,0.28),transparent_60%)]">
-              <div className="relative h-12 w-12">
-                <div className="absolute inset-0 rounded-full border border-sky-300/70 animate-radar-ring" />
-                <div className="absolute inset-1.5 rounded-full border border-orange-300/70 animate-radar-ring [animation-delay:220ms]" />
-                <div className="absolute inset-0 animate-radar-spin bg-[conic-gradient(from_0deg,transparent_0_300deg,rgba(56,189,248,0.9)_300deg_360deg)] opacity-75 [mask-image:radial-gradient(circle,transparent_0_34%,black_34%_100%)]" />
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#F4EFE6]/95 backdrop-blur-sm dark:bg-[#12110F]/95">
+          <div className="rounded-[22px] border border-[#DDD5C7] bg-[#FCFBF8] p-6 text-center shadow-[0_2px_0_#DDD5C7,0_16px_36px_rgba(22,21,19,0.08)] dark:border-[#2E2A24] dark:bg-[#1A1815]">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-[#C9D6FF] bg-[#E8EEFF] dark:border-[#4F7BFF]/35 dark:bg-[#172554]">
+              <div className="relative h-11 w-11">
+                <div className="absolute inset-0 rounded-full border border-[#1B4BFF]/50 animate-radar-ring" />
+                <div className="absolute inset-1.5 rounded-full border border-[#102A7A]/50 animate-radar-ring [animation-delay:220ms]" />
+                <div className="absolute inset-0 animate-radar-spin bg-[conic-gradient(from_0deg,transparent_0_290deg,#1B4BFF_290deg_360deg)] opacity-85 [mask-image:radial-gradient(circle,transparent_0_34%,black_34%_100%)]" />
               </div>
             </div>
-            <p className="mt-4 text-[10px] font-black uppercase tracking-[0.32em] text-orange-500">
+            <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.26em] text-[#1B4BFF] dark:text-[#7FA2FF]">
               Onchain Verify
             </p>
-            <p className="mt-2 text-lg font-black text-slate-900">{verifyingCopy}</p>
+            <p className="font-editorial mt-1.5 text-xl font-medium text-[#161513] dark:text-[#F4EFE6]">{verifyingCopy}</p>
           </div>
         </div>
       ) : null}
@@ -322,15 +317,15 @@ export function DailyCheckInModule({
       <div className="relative z-10">
         <div className="flex items-start justify-between gap-2.5 sm:gap-3">
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.32em] text-slate-500">
+            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#7C756B] dark:text-[#8D8579]">
               Daily Check-In
             </p>
-            <h2 className="mt-1.5 text-[1.85rem] font-black leading-none tracking-tight text-slate-950 sm:mt-2 sm:text-[2rem]">
+            <h2 className="font-editorial mt-1.5 text-[2rem] font-medium leading-none tracking-[-0.02em] text-[#161513] sm:mt-2 sm:text-[2.25rem] dark:text-[#F4EFE6]">
               {isBrokenStreak
                 ? "Missed the streak"
                 : `Day ${displayDay}`}
             </h2>
-            <p className="mt-1 text-[13px] leading-5 text-slate-600 sm:mt-1.5 sm:text-sm sm:leading-6">
+            <p className="mt-1.5 text-[13px] leading-5 text-[#57524A] sm:text-sm sm:leading-6 dark:text-[#BFB8AC]">
               {isBrokenStreak
                 ? canRecoverStreak
                   ? "Pay to continue from here or reset to zero."
@@ -341,48 +336,48 @@ export function DailyCheckInModule({
             </p>
           </div>
 
-          <div className="min-w-[96px] rounded-full border border-white/70 bg-white/78 px-2.5 py-2 text-right shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] sm:min-w-[110px] sm:px-3">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500">
+          <div className="min-w-[98px] rounded-[14px] border border-[#DDD5C7] bg-[#EFE9DC] px-3 py-2 text-right sm:min-w-[116px] dark:border-[#2E2A24] dark:bg-[#23201B]">
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7C756B] dark:text-[#8D8579]">
               Timer
             </p>
-            <p className="mt-1 text-xs font-black text-slate-900 sm:text-sm">{timerLabel}</p>
+            <p className="mt-1 font-mono text-xs font-bold tabular-nums text-[#161513] sm:text-sm dark:text-[#F4EFE6]">{timerLabel}</p>
           </div>
         </div>
 
-        <div className="mt-2.5 grid grid-cols-2 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
           <MiniInfo
             label="Current Boost"
             value={`+${displayBoost}%`}
             subtext="Referral points excluded"
-            tone={isBrokenStreak ? "orange" : "sky"}
+            tone={isBrokenStreak ? "crimson" : "cobalt"}
           />
           <MiniInfo
             label="Daily Reward"
             value={`${balance.checkInRewardPoints} PP`}
             subtext={`Next target: +${nextTargetBoost}%`}
-            tone="emerald"
+            tone="forest"
           />
         </div>
 
-        <div className="mt-2.5">
+        <div className="mt-3">
           <CompactProgress balance={balance} />
         </div>
 
         {isBrokenStreak && canRecoverStreak ? (
-          <div className="mt-2.5 rounded-[20px] border border-orange-200/80 bg-white/78 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] sm:mt-3 sm:rounded-[22px] sm:p-4">
+          <div className="mt-3 rounded-[18px] border border-[#F5C2C7] bg-[#FCFBF8] p-3.5 sm:p-4 dark:border-[#5C2329] dark:bg-[#23181A]">
             <div className="flex items-start justify-between gap-2.5 sm:gap-3">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-orange-500">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#B42318] dark:text-[#F87171]">
                   Restore Flow
                 </p>
-                <h3 className="mt-1.5 text-lg font-black text-slate-950 sm:mt-2 sm:text-xl">
+                <h3 className="font-editorial mt-1 text-xl font-medium text-[#161513] dark:text-[#F4EFE6]">
                   Continue from Day {balance.recoverableStreak}
                 </h3>
-                <p className="mt-1 hidden text-xs leading-5 text-slate-600 sm:block">
+                <p className="mt-1 hidden font-mono text-xs leading-5 text-[#7C756B] sm:block dark:text-[#8D8579]">
                   Receiver: {formatCompactAddress(balance.saveConfig.recipient)}
                 </p>
               </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-[18px] border border-orange-200 bg-[radial-gradient(circle,rgba(251,146,60,0.25),transparent_70%)] text-lg sm:h-11 sm:w-11 sm:rounded-2xl sm:text-xl">
+              <div className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-[#F5C2C7] bg-[#FFF5F5] text-lg text-[#B42318] sm:h-11 sm:w-11 dark:border-[#5C2329] dark:bg-[#2E1619] dark:text-[#F87171]">
                 ⛓
               </div>
             </div>
@@ -391,9 +386,8 @@ export function DailyCheckInModule({
               type="button"
               onClick={onSave}
               disabled={!walletReady || isSaving || recoveryStage !== "idle"}
-              className="group relative mt-3 flex w-full items-center justify-center overflow-hidden rounded-[20px] border border-transparent bg-[linear-gradient(135deg,#2563eb_0%,#7c3aed_55%,#f59e0b_100%)] px-4 py-3.5 text-sm font-black text-white shadow-[0_16px_38px_rgba(37,99,235,0.24)] transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55 sm:mt-4 sm:rounded-[22px] sm:py-4"
+              className="group relative mt-3.5 flex w-full items-center justify-center overflow-hidden rounded-[14px] border border-transparent bg-[#102A7A] px-4 py-3.5 text-sm font-bold text-white shadow-[0_2px_0_#091847] transition duration-150 hover:-translate-y-0.5 hover:bg-[#1B4BFF] disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0 sm:mt-4 dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
             >
-              <span className="absolute inset-0 bg-[linear-gradient(120deg,transparent,rgba(255,255,255,0.22),transparent)] opacity-0 transition duration-300 group-hover:opacity-100" />
               <span className="relative">
                 {recoveryStage === "wallet"
                   ? "Confirm Save in Wallet..."
@@ -407,21 +401,21 @@ export function DailyCheckInModule({
               type="button"
               onClick={onReset}
               disabled={isResetting || isSaving}
-              className="daily-reset-streak-button mt-2.5 w-full rounded-[16px] border border-slate-300/70 bg-white/50 px-4 py-3 text-sm font-semibold text-slate-500 transition hover:bg-white/70 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 sm:mt-3 sm:rounded-[18px]"
+              className="daily-reset-streak-button mt-2.5 w-full rounded-[14px] border border-[#DDD5C7] bg-[#EFE9DC] px-4 py-2.5 text-sm font-semibold text-[#57524A] transition hover:border-[#C5BBAE] hover:text-[#161513] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC] dark:hover:text-[#F4EFE6]"
             >
               {isResetting ? "Resetting..." : "Reset Streak to 0"}
             </button>
           </div>
         ) : isBrokenStreak ? (
-          <div className="mt-2.5 rounded-[20px] border border-orange-200/80 bg-white/78 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] sm:mt-3 sm:rounded-[22px] sm:p-4">
+          <div className="mt-3 rounded-[18px] border border-[#F5C2C7] bg-[#FCFBF8] p-3.5 sm:p-4 dark:border-[#5C2329] dark:bg-[#23181A]">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.24em] text-orange-500">
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#B42318] dark:text-[#F87171]">
                 Reset Flow
               </p>
-              <h3 className="mt-1.5 text-lg font-black text-slate-950 sm:mt-2 sm:text-xl">
+              <h3 className="font-editorial mt-1 text-xl font-medium text-[#161513] dark:text-[#F4EFE6]">
                 Start again from Day 0
               </h3>
-              <p className="mt-1 text-xs leading-5 text-slate-600">
+              <p className="mt-1 text-xs leading-5 text-[#57524A] dark:text-[#BFB8AC]">
                 Streak recovery is currently turned off.
               </p>
             </div>
@@ -430,19 +424,19 @@ export function DailyCheckInModule({
               type="button"
               onClick={onReset}
               disabled={isResetting || isSaving}
-              className="daily-reset-streak-button mt-3 w-full rounded-[18px] border border-slate-300/70 bg-white/65 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-white/80 hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-50 sm:mt-4"
+              className="daily-reset-streak-button mt-3.5 w-full rounded-[14px] border border-[#DDD5C7] bg-[#EFE9DC] px-4 py-3 text-sm font-semibold text-[#57524A] transition hover:border-[#C5BBAE] hover:text-[#161513] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
             >
               {isResetting ? "Resetting..." : "Reset Streak to 0"}
             </button>
           </div>
         ) : (
-          <div className="profile-checkin-action mt-2.5 rounded-[20px] border border-white/70 bg-white/78 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] sm:mt-3 sm:rounded-[22px] sm:p-4">
+          <div className="profile-checkin-action mt-3 rounded-[18px] border border-[#DDD5C7] bg-[#F4EFE6]/70 p-3.5 sm:p-4 dark:border-[#2E2A24] dark:bg-[#23201B]">
             <div className="flex items-start justify-between gap-2.5 sm:gap-3">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-500">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#7C756B] dark:text-[#8D8579]">
                   Check-In
                 </p>
-                <h3 className="mt-1.5 text-lg font-black text-slate-950 sm:mt-2 sm:text-xl">
+                <h3 className="font-editorial mt-1 text-xl font-medium text-[#161513] dark:text-[#F4EFE6]">
                   {balance.checkedInToday ? "Already checked today" : "Onchain check-in"}
                 </h3>
               </div>
@@ -452,9 +446,12 @@ export function DailyCheckInModule({
               type="button"
               onClick={onCheckIn}
               disabled={balance.checkedInToday || isCheckingIn || !walletReady}
-              className="profile-checkin-button group relative mt-3 flex w-full items-center justify-center overflow-hidden rounded-[20px] border border-transparent bg-[linear-gradient(135deg,#0ea5e9_0%,#22c55e_100%)] px-4 py-3.5 text-sm font-black text-white shadow-[0_16px_42px_rgba(14,165,233,0.22)] transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-65 sm:mt-4 sm:rounded-[24px] sm:py-4 sm:text-base"
+              className={`profile-checkin-button group relative mt-3.5 flex w-full items-center justify-center overflow-hidden rounded-[14px] border px-4 py-3.5 text-sm font-bold transition duration-150 sm:mt-4 sm:py-4 sm:text-base ${
+                balance.checkedInToday
+                  ? "cursor-default border-[#B6E2CA] bg-[#DFF2E8] text-[#157347] dark:border-[#157347]/40 dark:bg-[#157347]/20 dark:text-[#4ADE80]"
+                  : "border-transparent bg-[#1B4BFF] text-white shadow-[0_2px_0_#102A7A] hover:-translate-y-0.5 hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
+              }`}
             >
-              <span className="absolute inset-0 bg-[linear-gradient(120deg,transparent,rgba(255,255,255,0.22),transparent)] opacity-0 transition duration-300 group-hover:opacity-100" />
               <span className="relative">
                 {checkInStage === "wallet"
                   ? "Confirm Check-In in Wallet..."

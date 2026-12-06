@@ -185,17 +185,17 @@ function MiniMetric({
   isLoading?: boolean;
 }) {
   const accents = {
-    sky: "border-sky-200 bg-sky-50 text-sky-800",
-    amber: "border-amber-200 bg-amber-50 text-amber-800",
-    emerald: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    sky: "border-[#C9D6FF] bg-[#E8EEFF]/70 text-[#102A7A] dark:border-[#4F7BFF]/35 dark:bg-[#172554]/50 dark:text-[#E8EEFF]",
+    amber: "border-[#DDD5C7] bg-[#EFE9DC] text-[#161513] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#F4EFE6]",
+    emerald: "border-[#B6E2CA] bg-[#DFF2E8]/80 text-[#157347] dark:border-[#157347]/40 dark:bg-[#157347]/20 dark:text-[#4ADE80]",
   };
 
   return (
-    <div className={`rounded-[20px] border px-3 py-3 ${accents[accent]}`}>
-      <p className="text-[10px] font-black uppercase tracking-[0.22em] opacity-70">
+    <div className={`rounded-[16px] border px-3.5 py-3 ${accents[accent]}`}>
+      <p className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-75">
         {label}
       </p>
-      <p className="mt-1.5 text-lg font-black tracking-tight">
+      <p className="mt-1.5 font-mono text-lg font-bold tracking-tight tabular-nums">
         {isLoading ? <span className="animate-pulse opacity-50">...</span> : value}
       </p>
     </div>
@@ -1699,42 +1699,42 @@ function ProfilePageContent() {
   if (!isConnected) {
     return (
       <div
-        className="theme-page relative overflow-hidden"
+        className="theme-page relative overflow-hidden bg-[#F4EFE6] dark:bg-[#12110F]"
         style={{ minHeight: "calc(100dvh - 4rem)" }}
       >
 
-        {/* ── Layer 1: Blurred fake profile background ── */}
+        {/* ── Layer 1: Blurred preview profile background ── */}
         <div
           aria-hidden="true"
-          className="pointer-events-none select-none bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.14),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_22%),linear-gradient(180deg,#f8fafc,#fef7ed_45%,#eff6ff)] px-3 py-4 pb-16 sm:px-6 sm:py-8 blur-sm opacity-60"
+          className="pointer-events-none select-none bg-[#F4EFE6] px-3 py-4 pb-16 opacity-60 blur-sm sm:px-6 sm:py-8 dark:bg-[#12110F]"
           style={{ minHeight: "calc(100dvh - 4rem)" }}
         >
           <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 sm:gap-5 xl:max-w-5xl 2xl:max-w-6xl">
 
             {/* Profile card skeleton */}
-            <div className="rounded-[28px] border border-white/70 bg-white/82 px-4 py-3 shadow-[0_20px_70px_rgba(15,23,42,0.08)] backdrop-blur sm:px-5 sm:py-4">
+            <div className="rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-3.5 shadow-[0_2px_0_#DDD5C7] sm:px-5 sm:py-4 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-[14px] border border-sky-200 bg-[linear-gradient(135deg,#38bdf8,#0ea5e9)] text-base font-black text-white shadow-[0_10px_28px_rgba(14,165,233,0.22)]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-[14px] border border-[#102A7A] bg-[#1B4BFF] font-mono text-base font-bold text-white">
                   0x
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[9px] font-black uppercase tracking-[0.32em] text-slate-500">Profile Hub</p>
-                  <div className="mt-1 h-5 w-32 rounded-full bg-slate-200" />
-                  <div className="mt-1 h-3 w-20 rounded-full bg-slate-100" />
+                  <p className="text-[9px] font-bold uppercase tracking-[0.26em] text-[#7C756B]">Profile Hub</p>
+                  <div className="mt-1 h-5 w-32 rounded-full bg-[#EFE9DC] dark:bg-[#23201B]" />
+                  <div className="mt-1 h-3 w-20 rounded-full bg-[#F4EFE6] dark:bg-[#23201B]" />
                 </div>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2 xl:grid-cols-4">
-                {(["sky", "amber", "sky", "emerald"] as const).map((accent, i) => {
+                {(["cobalt", "stone", "cobalt", "forest"] as const).map((accent, i) => {
                   const cls = {
-                    sky: "border-sky-200 bg-sky-50",
-                    amber: "border-amber-200 bg-amber-50",
-                    emerald: "border-emerald-200 bg-emerald-50",
+                    cobalt: "border-[#C9D6FF] bg-[#E8EEFF] dark:border-[#4F7BFF]/35 dark:bg-[#172554]/50",
+                    stone: "border-[#DDD5C7] bg-[#EFE9DC] dark:border-[#2E2A24] dark:bg-[#23201B]",
+                    forest: "border-[#B6E2CA] bg-[#DFF2E8] dark:border-[#157347]/40 dark:bg-[#157347]/20",
                   }[accent];
                   const labels = ["Total PP", "Rank", "All-Time Volume", "Total Referrals"];
                   return (
-                    <div key={i} className={`rounded-[20px] border px-3 py-3 ${cls}`}>
-                      <p className="text-[10px] font-black uppercase tracking-[0.22em] opacity-70">{labels[i]}</p>
-                      <div className="mt-1.5 h-6 w-14 rounded-full bg-slate-200/80" />
+                    <div key={i} className={`rounded-[16px] border px-3 py-3 ${cls}`}>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-70">{labels[i]}</p>
+                      <div className="mt-1.5 h-6 w-14 rounded-full bg-[#DDD5C7]/70 dark:bg-[#2E2A24]" />
                     </div>
                   );
                 })}
@@ -1742,40 +1742,40 @@ function ProfilePageContent() {
             </div>
 
             {/* Daily Check-In skeleton */}
-            <div className="rounded-[28px] border border-white/70 bg-white/82 px-4 py-4 shadow-[0_20px_70px_rgba(15,23,42,0.08)] sm:px-5 sm:py-5">
-              <div className="h-2.5 w-24 rounded-full bg-slate-200" />
-              <div className="mt-2 h-6 w-36 rounded-full bg-slate-200" />
+            <div className="rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-4 shadow-[0_2px_0_#DDD5C7] sm:px-5 sm:py-5 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
+              <div className="h-2.5 w-24 rounded-full bg-[#EFE9DC] dark:bg-[#23201B]" />
+              <div className="mt-2 h-6 w-36 rounded-full bg-[#EFE9DC] dark:bg-[#23201B]" />
               <div className="mt-3 grid grid-cols-3 gap-2">
-                <div className="h-14 rounded-[18px] bg-sky-50 border border-sky-100" />
-                <div className="h-14 rounded-[18px] bg-amber-50 border border-amber-100" />
-                <div className="h-14 rounded-[18px] bg-emerald-50 border border-emerald-100" />
+                <div className="h-14 rounded-[16px] border border-[#C9D6FF] bg-[#E8EEFF] dark:border-[#4F7BFF]/35 dark:bg-[#172554]/50" />
+                <div className="h-14 rounded-[16px] border border-[#DDD5C7] bg-[#EFE9DC] dark:border-[#2E2A24] dark:bg-[#23201B]" />
+                <div className="h-14 rounded-[16px] border border-[#B6E2CA] bg-[#DFF2E8] dark:border-[#157347]/40 dark:bg-[#157347]/20" />
               </div>
-              <div className="mt-3 h-11 w-full rounded-[20px] bg-slate-100" />
+              <div className="mt-3 h-11 w-full rounded-[14px] bg-[#EFE9DC] dark:bg-[#23201B]" />
             </div>
 
             {/* Referral Vault skeleton */}
-            <div className="rounded-[28px] border border-white/70 bg-white/82 px-4 py-3 shadow-[0_20px_70px_rgba(15,23,42,0.08)] sm:px-5 sm:py-4">
+            <div className="rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-3.5 shadow-[0_2px_0_#DDD5C7] sm:px-5 sm:py-4 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <div className="h-2 w-16 rounded-full bg-slate-200" />
-                  <div className="mt-1.5 h-4 w-44 rounded-full bg-slate-200" />
+                  <div className="h-2 w-16 rounded-full bg-[#EFE9DC] dark:bg-[#23201B]" />
+                  <div className="mt-1.5 h-4 w-44 rounded-full bg-[#EFE9DC] dark:bg-[#23201B]" />
                 </div>
                 <div className="flex gap-2">
-                  <div className="h-12 w-16 rounded-[14px] border border-sky-100 bg-sky-50" />
-                  <div className="h-12 w-16 rounded-[14px] border border-emerald-100 bg-emerald-50" />
+                  <div className="h-12 w-16 rounded-[14px] border border-[#C9D6FF] bg-[#E8EEFF] dark:border-[#4F7BFF]/35 dark:bg-[#172554]/50" />
+                  <div className="h-12 w-16 rounded-[14px] border border-[#B6E2CA] bg-[#DFF2E8] dark:border-[#157347]/40 dark:bg-[#157347]/20" />
                 </div>
               </div>
-              <div className="mt-2.5 h-16 w-full rounded-[18px] border border-slate-200 bg-slate-50" />
+              <div className="mt-2.5 h-16 w-full rounded-[16px] border border-[#DDD5C7] bg-[#F4EFE6] dark:border-[#2E2A24] dark:bg-[#23201B]" />
             </div>
 
             {/* FAQ skeleton */}
-            <div className="rounded-[28px] border border-white/70 bg-[linear-gradient(180deg,#fffdf8,#f8fbff)] px-4 py-3 shadow-[0_20px_70px_rgba(15,23,42,0.08)] sm:px-5 sm:py-4">
-              <div className="h-2 w-8 rounded-full bg-slate-200" />
-              <div className="mt-1.5 h-4 w-44 rounded-full bg-slate-200" />
+            <div className="rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-3.5 shadow-[0_2px_0_#DDD5C7] sm:px-5 sm:py-4 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
+              <div className="h-2 w-8 rounded-full bg-[#EFE9DC] dark:bg-[#23201B]" />
+              <div className="mt-1.5 h-4 w-44 rounded-full bg-[#EFE9DC] dark:bg-[#23201B]" />
               <div className="mt-2.5 space-y-2">
                 {[0, 1, 2, 3, 4].map((i) => (
-                  <div key={i} className="rounded-[18px] border border-white/80 bg-white/80 px-3.5 py-3">
-                    <div className={`h-3 rounded-full bg-slate-200 ${i % 2 === 0 ? "w-3/4" : "w-2/3"}`} />
+                  <div key={i} className="rounded-[14px] border border-[#DDD5C7] bg-[#F4EFE6] px-3.5 py-3 dark:border-[#2E2A24] dark:bg-[#23201B]">
+                    <div className={`h-3 rounded-full bg-[#DDD5C7] dark:bg-[#2E2A24] ${i % 2 === 0 ? "w-3/4" : "w-2/3"}`} />
                   </div>
                 ))}
               </div>
@@ -1784,11 +1784,11 @@ function ProfilePageContent() {
           </div>
         </div>
 
-        {/* ── Layer 2: Glassmorphism connect overlay ── */}
-        <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-gradient-to-b from-white/20 via-slate-100/30 to-white/40 px-4 py-8 backdrop-blur-[3px] dark:from-slate-950/20 dark:via-slate-950/45 dark:to-slate-950/35">
+        {/* ── Layer 2: Warm Paper connect overlay ── */}
+        <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#F4EFE6]/65 px-4 py-8 backdrop-blur-[2px] dark:bg-[#12110F]/70">
           <div className="flex w-full max-w-xl flex-col gap-4">
-            <section className="mx-auto flex w-full max-w-[340px] flex-col items-center rounded-[32px] border border-white/80 bg-white/78 p-8 text-center shadow-[0_32px_80px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl dark:border-white/10 dark:bg-[rgba(11,18,32,0.82)] dark:shadow-[0_32px_90px_rgba(0,0,0,0.42)] sm:p-10">
-              <div className="flex h-[76px] items-center justify-center rounded-[22px] border border-white/90 bg-white/90 px-6 shadow-[0_12px_32px_rgba(148,163,184,0.14)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.08]">
+            <section className="mx-auto flex w-full max-w-[360px] flex-col items-center rounded-[26px] border border-[#DDD5C7] bg-[#FCFBF8] p-8 text-center shadow-[0_3px_0_#DDD5C7,0_24px_60px_rgba(22,21,19,0.1)] sm:p-10 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-[0_28px_72px_rgba(0,0,0,0.5)]">
+              <div className="flex h-[70px] items-center justify-center rounded-[18px] border border-[#DDD5C7] bg-[#F4EFE6] px-6 dark:border-[#2E2A24] dark:bg-[#23201B]">
                 <ThemeLongLogo
                   alt="DustSwap"
                   width={160}
@@ -1797,18 +1797,18 @@ function ProfilePageContent() {
                   className="h-auto w-full max-w-[140px] sm:max-w-[160px]"
                 />
               </div>
-              <h2 className="mt-7 text-xl font-black tracking-tight text-slate-950 dark:text-white sm:text-2xl">
+              <h2 className="font-editorial mt-7 text-2xl font-medium tracking-[-0.02em] text-[#161513] sm:text-[1.7rem] dark:text-[#F4EFE6]">
                 Connect your wallet to start your journey at DustSwap
               </h2>
-              <p className="mt-2.5 max-w-xs text-sm leading-6 text-slate-500 dark:text-slate-300">
+              <p className="mt-2.5 max-w-xs text-sm leading-6 text-[#57524A] dark:text-[#BFB8AC]">
                 Use <span aria-hidden="true">&bull;</span> Contribute{" "}
                 <span aria-hidden="true">&bull;</span> Earn{" "}
                 <span aria-hidden="true">&bull;</span> Repeat.
               </p>
-              <div className="mt-7 flex origin-center justify-center scale-105 sm:scale-110">
+              <div className="mt-7 flex origin-center justify-center scale-105">
                 <WalletConnectButton
                   showDisconnect
-                  className="bg-[linear-gradient(135deg,#2563eb_0%,#0ea5e9_52%,#ffffff_180%)] text-white shadow-[0_20px_40px_rgba(37,99,235,0.28)] hover:border-transparent hover:text-white"
+                  className="border-transparent bg-[#1B4BFF] text-white shadow-[0_2px_0_#102A7A] hover:bg-[#153ED9] hover:text-white"
                   description="Connect your wallet to start your journey at DustSwap."
                 />
               </div>
@@ -1822,20 +1822,20 @@ function ProfilePageContent() {
 
   return (
     <div
-      className="theme-page bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.14),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_22%),linear-gradient(180deg,#f8fafc,#fef7ed_45%,#eff6ff)] px-3 py-4 pb-16 sm:px-6 sm:py-8"
+      className="theme-page bg-[#F4EFE6] px-3 py-4 pb-20 sm:px-6 sm:py-8 dark:bg-[#12110F]"
       style={{ minHeight: "calc(100dvh - 4rem)" }}
     >
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 sm:gap-5 xl:max-w-5xl 2xl:max-w-6xl">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-3.5 sm:gap-5 xl:max-w-5xl 2xl:max-w-6xl">
         {isConnected ? (
           <WalletLinkPromo address={address} onOpenLinking={openWalletLinking} />
         ) : null}
 
         {toast ? (
           <div
-            className={`rounded-[18px] border px-4 py-3 text-sm shadow-[0_16px_36px_rgba(15,23,42,0.08)] ${
+            className={`rounded-[16px] border px-4 py-3 text-sm font-medium ${
               toast.kind === "success"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                : "border-rose-200 bg-rose-50 text-rose-700"
+                ? "border-[#B6E2CA] bg-[#DFF2E8] text-[#157347] dark:border-[#157347]/40 dark:bg-[#157347]/20 dark:text-[#4ADE80]"
+                : "border-[#F5C2C7] bg-[#FFF5F5] text-[#B42318] dark:border-[#5C2329] dark:bg-[#2A1517] dark:text-[#F87171]"
             }`}
           >
             {toast.message}
@@ -1843,13 +1843,13 @@ function ProfilePageContent() {
         ) : null}
 
         {isConnected && !isOnBase ? (
-          <section className="rounded-[22px] border border-amber-200 bg-amber-50/95 px-4 py-3 shadow-[0_16px_36px_rgba(245,158,11,0.12)]">
+          <section className="rounded-[20px] border border-[#C9D6FF] bg-[#E8EEFF] px-4 py-3.5 dark:border-[#4F7BFF]/35 dark:bg-[#172554]/50">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-amber-700">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#1B4BFF] dark:text-[#7FA2FF]">
                   Base Network Required
                 </p>
-                <p className="mt-1 text-sm leading-6 text-amber-900">
+                <p className="mt-1 text-sm leading-6 text-[#102A7A] dark:text-[#E8EEFF]">
                   Daily check-in and streak save only work on Base. Switch your wallet to Base to continue on this page.
                 </p>
               </div>
@@ -1860,7 +1860,7 @@ function ProfilePageContent() {
                   void promptSwitchToBase("Wallet switched to Base. You can continue now.")
                 }
                 disabled={isSwitchingToBase}
-                className="inline-flex shrink-0 items-center justify-center rounded-[14px] bg-[linear-gradient(135deg,#f59e0b,#f97316)] px-4 py-2.5 text-sm font-black text-white shadow-[0_12px_28px_rgba(249,115,22,0.22)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex shrink-0 items-center justify-center rounded-[12px] bg-[#1B4BFF] px-4 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
               >
                 {isSwitchingToBase ? "Switching..." : "Switch to Base"}
               </button>
@@ -1868,13 +1868,13 @@ function ProfilePageContent() {
           </section>
         ) : null}
 
-        <section className="relative rounded-[28px] border border-white/70 bg-white/82 px-4 py-3 shadow-[0_20px_70px_rgba(15,23,42,0.08)] backdrop-blur sm:px-5 sm:py-4">
+        <section className="relative rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-4 shadow-[0_2px_0_#DDD5C7,0_10px_28px_rgba(22,21,19,0.04)] sm:px-6 sm:py-5 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
           <button
             type="button"
             onClick={() => {
               openProfileSettings();
             }}
-            className="absolute right-3 top-3 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-500 shadow-sm transition hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700"
+            className="absolute right-3.5 top-3.5 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#EFE9DC] text-[#57524A] transition hover:border-[#1B4BFF] hover:bg-[#E8EEFF] hover:text-[#1B4BFF] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC] dark:hover:border-[#4F7BFF] dark:hover:text-[#7FA2FF]"
             aria-label="Open profile settings"
           >
             <svg
@@ -1903,7 +1903,7 @@ function ProfilePageContent() {
             <button
               type="button"
               onClick={() => setIsProfileMenuOpen((current) => !current)}
-              className="group flex max-w-full items-center gap-3 rounded-[20px] border border-transparent p-1 pr-3 text-left transition hover:border-sky-100 hover:bg-white/70 focus-visible:border-sky-200 focus-visible:bg-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-100"
+              className="group flex max-w-full items-center gap-3 rounded-[16px] border border-transparent p-1 pr-3 text-left transition hover:border-[#DDD5C7] hover:bg-[#F4EFE6]/70 focus-visible:border-[#1B4BFF] focus-visible:outline-none dark:hover:border-[#2E2A24] dark:hover:bg-[#23201B]"
               aria-label="Open profile wallet menu"
               aria-expanded={isProfileMenuOpen}
               aria-haspopup="menu"
@@ -1912,30 +1912,30 @@ function ProfilePageContent() {
                 <img
                   src={profileDisplay.avatarUrl}
                   alt="Profile"
-                  className="h-11 w-11 shrink-0 rounded-[14px] border border-white/70 object-cover shadow-[0_10px_28px_rgba(56,189,248,0.18)]"
+                  className="h-12 w-12 shrink-0 rounded-[14px] border border-[#DDD5C7] object-cover dark:border-[#2E2A24]"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-sky-200 bg-[linear-gradient(135deg,#38bdf8,#0ea5e9)] text-base font-black text-white shadow-[0_10px_28px_rgba(14,165,233,0.22)]">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border border-[#102A7A] bg-[#1B4BFF] font-mono text-base font-bold text-white dark:border-[#4F7BFF] dark:bg-[#4F7BFF]">
                   {profileDisplay.initials}
                 </span>
               )}
 
               <span className="min-w-0">
-                <span className="block text-[9px] font-black uppercase tracking-[0.32em] text-slate-500">
+                <span className="block text-[9px] font-bold uppercase tracking-[0.26em] text-[#7C756B] dark:text-[#8D8579]">
                   Profile Hub
                 </span>
-                <span className="block truncate text-xl font-black tracking-tight text-slate-950">
+                <span className="font-editorial block truncate text-2xl font-medium tracking-[-0.02em] text-[#161513] dark:text-[#F4EFE6]">
                   {profileDisplay.displayName}
                 </span>
-                <span className="block truncate text-xs text-slate-600">
+                <span className="block truncate font-mono text-xs text-[#57524A] dark:text-[#BFB8AC]">
                   {profileDisplay.subtitle}
                 </span>
               </span>
 
               <span
-                className={`ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 transition group-hover:border-sky-200 group-hover:text-sky-600 ${
-                  isProfileMenuOpen ? "rotate-180 border-sky-200 text-sky-600" : ""
+                className={`ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#EFE9DC] text-[#57524A] transition group-hover:border-[#1B4BFF] group-hover:text-[#1B4BFF] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC] ${
+                  isProfileMenuOpen ? "rotate-180 border-[#1B4BFF] text-[#1B4BFF]" : ""
                 }`}
                 aria-hidden="true"
               >
@@ -1958,13 +1958,13 @@ function ProfilePageContent() {
             {isProfileMenuOpen && address ? (
               <div
                 role="menu"
-                className="absolute left-0 top-[calc(100%+0.5rem)] z-40 w-[calc(100vw-2rem)] max-w-[20rem] rounded-[20px] border border-slate-200 bg-white p-2 shadow-[0_22px_52px_rgba(15,23,42,0.16)]"
+                className="absolute left-0 top-[calc(100%+0.5rem)] z-40 w-[calc(100vw-2rem)] max-w-[20rem] rounded-[18px] border border-[#DDD5C7] bg-[#FCFBF8] p-2 shadow-[0_2px_0_#DDD5C7,0_16px_38px_rgba(22,21,19,0.12)] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-[0_20px_48px_rgba(0,0,0,0.45)]"
               >
-                <div className="rounded-[16px] bg-slate-50 px-3 py-2">
-                  <p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">
+                <div className="rounded-[12px] bg-[#EFE9DC] px-3 py-2 dark:bg-[#23201B]">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7C756B] dark:text-[#8D8579]">
                     Connected Wallet
                   </p>
-                  <p className="mt-1 font-mono text-sm font-black text-slate-900">
+                  <p className="mt-1 font-mono text-sm font-bold text-[#161513] dark:text-[#F4EFE6]">
                     {shortAddress(address)}
                   </p>
                 </div>
@@ -1974,12 +1974,12 @@ function ProfilePageContent() {
                   role="menuitem"
                   onClick={() => void handleProfileDisconnect()}
                   disabled={isDisconnectingProfile}
-                  className="mt-2 flex w-full items-center justify-center rounded-[14px] border border-slate-200 bg-white px-3 py-2 text-sm font-black text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-2 flex w-full items-center justify-center rounded-[12px] border border-[#DDD5C7] bg-[#FCFBF8] px-3 py-2 text-sm font-bold text-[#57524A] transition hover:border-[#F5C2C7] hover:bg-[#FFF5F5] hover:text-[#B42318] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC] dark:hover:border-[#5C2329] dark:hover:bg-[#2A1517] dark:hover:text-[#F87171]"
                   aria-label="Disconnect wallet"
                 >
                   {isDisconnectingProfile ? (
                     <span className="flex items-center gap-2">
-                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-rose-200 border-t-rose-500" />
+                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#F5C2C7] border-t-[#B42318]" />
                       Disconnecting...
                     </span>
                   ) : (
@@ -1990,7 +1990,7 @@ function ProfilePageContent() {
             ) : null}
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-2 xl:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 xl:grid-cols-4">
             {/*
               These fall back to "--" rather than 0 when the data never
               arrived. During the 2026-08-22 API outage they rendered "0 PP"
@@ -2061,45 +2061,45 @@ function ProfilePageContent() {
 
         <section
           ref={referralSectionRef}
-          className="rounded-[28px] border border-white/70 bg-white/82 px-4 py-3 shadow-[0_20px_70px_rgba(15,23,42,0.08)] sm:px-5 sm:py-4"
+          className="rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-4 shadow-[0_2px_0_#DDD5C7,0_10px_28px_rgba(22,21,19,0.04)] sm:px-6 sm:py-5 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none"
         >
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[9px] font-black uppercase tracking-[0.32em] text-slate-500">
+              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#7C756B] dark:text-[#8D8579]">
                 Referral Vault
               </p>
-              <h2 className="text-base font-black tracking-tight text-slate-950">
+              <h2 className="font-editorial mt-0.5 text-xl font-medium tracking-[-0.02em] text-[#161513] dark:text-[#F4EFE6]">
                 Invite friends, earn 20% of their points
               </h2>
             </div>
             <div className="flex shrink-0 gap-2">
-              <div className="rounded-[14px] border border-sky-100 bg-sky-50 px-2.5 py-1.5 text-center">
-                <p className="text-[9px] font-black uppercase tracking-[0.2em] text-sky-500">Friends</p>
-                <p className="text-sm font-black text-sky-800">{String(referral?.friendsJoined || 0)}</p>
+              <div className="rounded-[14px] border border-[#C9D6FF] bg-[#E8EEFF] px-3 py-1.5 text-center dark:border-[#4F7BFF]/35 dark:bg-[#172554]/50">
+                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#1B4BFF] dark:text-[#7FA2FF]">Friends</p>
+                <p className="font-mono text-sm font-bold tabular-nums text-[#102A7A] dark:text-[#E8EEFF]">{String(referral?.friendsJoined || 0)}</p>
               </div>
-              <div className="rounded-[14px] border border-emerald-100 bg-emerald-50 px-2.5 py-1.5 text-center">
-                <p className="text-[9px] font-black uppercase tracking-[0.2em] text-emerald-500">Ref PP</p>
-                <p className="text-sm font-black text-emerald-800">{formatNumber(referral?.pointsEarned || 0)}</p>
+              <div className="rounded-[14px] border border-[#B6E2CA] bg-[#DFF2E8] px-3 py-1.5 text-center dark:border-[#157347]/40 dark:bg-[#157347]/20">
+                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#157347] dark:text-[#4ADE80]">Ref PP</p>
+                <p className="font-mono text-sm font-bold tabular-nums text-[#157347] dark:text-[#86EFAC]">{formatNumber(referral?.pointsEarned || 0)}</p>
               </div>
             </div>
           </div>
 
           {!isLoading && referral?.hasReferrer === false && pendingReferralCode && (
-            <div className="mt-2.5 rounded-[18px] border border-sky-100 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.08),transparent_50%),linear-gradient(180deg,#f0f9ff,#eff6ff)] p-3">
-              <div className="flex items-start gap-2">
-                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-sky-200 bg-white shadow-sm">
-                  <svg className="h-3.5 w-3.5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="mt-3 rounded-[16px] border border-[#C9D6FF] bg-[#E8EEFF]/70 p-3.5 dark:border-[#4F7BFF]/35 dark:bg-[#172554]/40">
+              <div className="flex items-start gap-2.5">
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#C9D6FF] bg-[#FCFBF8] dark:border-[#4F7BFF]/40 dark:bg-[#1A1815]">
+                  <svg className="h-3.5 w-3.5 text-[#1B4BFF] dark:text-[#7FA2FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
                   </svg>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-black uppercase tracking-[0.22em] text-sky-600">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#1B4BFF] dark:text-[#7FA2FF]">
                     Invite attached
                   </p>
-                  <p className="mt-1 break-all font-mono text-[12px] font-bold tracking-[0.04em] text-slate-800">
+                  <p className="mt-1 break-all font-mono text-[12px] font-bold tracking-[0.04em] text-[#161513] dark:text-[#F4EFE6]">
                     {pendingReferralCode}
                   </p>
-                  <p className="mt-1.5 text-[11px] leading-[1.6] text-slate-500">
+                  <p className="mt-1.5 text-[11px] leading-[1.6] text-[#57524A] dark:text-[#BFB8AC]">
                     This invite code is saved and will activate after your first onchain check-in or PP claim.
                   </p>
                 </div>
@@ -2107,23 +2107,23 @@ function ProfilePageContent() {
             </div>
           )}
 
-          {/* Inline referral code entry \u2014 shown only if user has no referrer yet */}
+          {/* Inline referral code entry — shown only if user has no referrer yet */}
           {!isLoading && referral?.hasReferrer === false && !pendingReferralCode && !inlineSuccess && (
-            <div className="mt-2.5 rounded-[18px] border border-sky-100 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.08),transparent_50%),linear-gradient(180deg,#f0f9ff,#eff6ff)] p-3">
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-sky-200 bg-white shadow-sm">
-                  <svg className="h-3.5 w-3.5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="mt-3 rounded-[16px] border border-[#C9D6FF] bg-[#E8EEFF]/60 p-3.5 dark:border-[#4F7BFF]/35 dark:bg-[#172554]/40">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#C9D6FF] bg-[#FCFBF8] dark:border-[#4F7BFF]/40 dark:bg-[#1A1815]">
+                  <svg className="h-3.5 w-3.5 text-[#1B4BFF] dark:text-[#7FA2FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
                   </svg>
                 </div>
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.22em] text-sky-600">Enter referral code</p>
-                  <p className="text-[11px] leading-[1.5] text-slate-500">
-                    Get <span className="font-bold text-slate-700">500 PP</span> when you link an invite code. Both users receive the reward.
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#1B4BFF] dark:text-[#7FA2FF]">Enter referral code</p>
+                  <p className="text-[11px] leading-[1.5] text-[#57524A] dark:text-[#BFB8AC]">
+                    Get <span className="font-bold text-[#161513] dark:text-[#F4EFE6]">500 PP</span> when you link an invite code. Both users receive the reward.
                   </p>
                 </div>
               </div>
-              <div className="mt-2.5 flex flex-col gap-1.5 sm:flex-row sm:items-center">
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
                 <div className="relative flex-1">
                   <input
                     type="text"
@@ -2137,22 +2137,22 @@ function ProfilePageContent() {
                     placeholder="e.g. DUST-XXXXX"
                     maxLength={32}
                     disabled={isApplyingInline}
-                    className={`w-full rounded-[12px] border px-3 py-2 font-mono text-[12px] font-bold tracking-[0.04em] text-slate-800 outline-none transition-all placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-300 ${
+                    className={`w-full rounded-[12px] border px-3 py-2 font-mono text-[12px] font-bold tracking-[0.04em] text-[#161513] outline-none transition-all placeholder:font-normal placeholder:tracking-normal placeholder:text-[#7C756B] dark:text-[#F4EFE6] ${
                       inlineValidation.status === "valid"
-                        ? "border-emerald-300 bg-emerald-50 focus:ring-2 focus:ring-emerald-200"
+                        ? "border-[#157347] bg-[#DFF2E8] focus:ring-2 focus:ring-[#157347]/20 dark:bg-[#157347]/20"
                         : inlineValidation.status === "invalid"
-                          ? "border-rose-300 bg-rose-50 focus:ring-2 focus:ring-rose-200"
-                          : "border-slate-200 bg-white focus:border-sky-300 focus:ring-2 focus:ring-sky-100"
+                          ? "border-[#B42318] bg-[#FFF5F5] focus:ring-2 focus:ring-[#B42318]/20 dark:bg-[#2A1517]"
+                          : "border-[#DDD5C7] bg-[#FCFBF8] focus:border-[#1B4BFF] focus:ring-2 focus:ring-[#1B4BFF]/15 dark:border-[#2E2A24] dark:bg-[#1A1815]"
                     }`}
                   />
                   {inlineValidation.status === "validating" && (
                     <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                      <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-sky-500" />
+                      <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#DDD5C7] border-t-[#1B4BFF]" />
                     </div>
                   )}
                   {inlineValidation.status === "valid" && (
                     <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                      <svg className="h-3.5 w-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="h-3.5 w-3.5 text-[#157347]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                       </svg>
                     </div>
@@ -2162,10 +2162,10 @@ function ProfilePageContent() {
                   type="button"
                   onClick={() => void handleApplyInline()}
                   disabled={!inlineCode.trim() || isApplyingInline}
-                  className={`shrink-0 rounded-[12px] px-4 py-2 text-[12px] font-black text-white shadow-sm transition active:scale-[0.98] ${
+                  className={`shrink-0 rounded-[12px] px-4 py-2 text-[12px] font-bold transition active:scale-[0.98] ${
                     inlineCode.trim() && !isApplyingInline
-                      ? "bg-[linear-gradient(135deg,#0ea5e9,#6366f1)] hover:-translate-y-0.5 hover:shadow-md"
-                      : "cursor-not-allowed bg-slate-200 text-slate-400 shadow-none"
+                      ? "bg-[#1B4BFF] text-white shadow-[0_2px_0_#102A7A] hover:-translate-y-0.5 hover:bg-[#153ED9] dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
+                      : "cursor-not-allowed bg-[#EFE9DC] text-[#7C756B] shadow-none dark:bg-[#23201B] dark:text-[#8D8579]"
                   }`}
                 >
                   {isApplyingInline ? (
@@ -2179,44 +2179,44 @@ function ProfilePageContent() {
                 </button>
               </div>
               {(inlineValidation.status === "valid" || inlineValidation.status === "invalid") && (
-                <p className={`mt-1 text-[11px] font-semibold ${inlineValidation.status === "valid" ? "text-emerald-600" : "text-rose-600"}`}>
+                <p className={`mt-1.5 text-[11px] font-semibold ${inlineValidation.status === "valid" ? "text-[#157347] dark:text-[#4ADE80]" : "text-[#B42318] dark:text-[#F87171]"}`}>
                   {inlineValidation.status === "valid"
                     ? (inlineValidation as { status: "valid"; message: string }).message
                     : (inlineValidation as { status: "invalid"; message: string }).message}
                 </p>
               )}
-              {inlineInfo && <p className="mt-1 text-[11px] font-semibold text-sky-600">{inlineInfo}</p>}
-              {inlineError && <p className="mt-1 text-[11px] font-semibold text-rose-600">{inlineError}</p>}
+              {inlineInfo && <p className="mt-1 text-[11px] font-semibold text-[#1B4BFF] dark:text-[#7FA2FF]">{inlineInfo}</p>}
+              {inlineError && <p className="mt-1 text-[11px] font-semibold text-[#B42318] dark:text-[#F87171]">{inlineError}</p>}
             </div>
           )}
 
-          {/* Invite activated badge \u2014 shown when user is already referred */}
+          {/* Invite activated badge — shown when user is already referred */}
           {!isLoading && referral?.hasReferrer === true && (
-            <div className="mt-2.5 flex items-center gap-2 rounded-[14px] border border-emerald-200 bg-emerald-50 px-3 py-2">
-              <svg className="h-4 w-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="mt-3 flex items-center gap-2 rounded-[14px] border border-[#B6E2CA] bg-[#DFF2E8] px-3 py-2 dark:border-[#157347]/40 dark:bg-[#157347]/20">
+              <svg className="h-4 w-4 shrink-0 text-[#157347] dark:text-[#4ADE80]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
               </svg>
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-emerald-700">Invite activated</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#157347] dark:text-[#4ADE80]">Invite activated</p>
             </div>
           )}
 
           {/* Inline success state */}
           {inlineSuccess && (
-            <div className="mt-2.5 flex items-center gap-2 rounded-[14px] border border-emerald-200 bg-emerald-50 px-3 py-2">
-              <svg className="h-4 w-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="mt-3 flex items-center gap-2 rounded-[14px] border border-[#B6E2CA] bg-[#DFF2E8] px-3 py-2 dark:border-[#157347]/40 dark:bg-[#157347]/20">
+              <svg className="h-4 w-4 shrink-0 text-[#157347] dark:text-[#4ADE80]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
               </svg>
-              <p className="text-[11px] font-black text-emerald-700">Referral linked! +500 PP incoming.</p>
+              <p className="text-[11px] font-bold text-[#157347] dark:text-[#4ADE80]">Referral linked! +500 PP incoming.</p>
             </div>
           )}
 
-          <div className="mt-2.5 rounded-[18px] border border-slate-200 bg-[#f8fbff] p-2.5">
-            <p className="text-[9px] font-black uppercase tracking-[0.24em] text-slate-500">
+          <div className="mt-3 rounded-[16px] border border-[#DDD5C7] bg-[#F4EFE6] p-3 dark:border-[#2E2A24] dark:bg-[#23201B]">
+            <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#7C756B] dark:text-[#8D8579]">
               Your Link
             </p>
             {hasCompletedFirstCheckIn ? (
-              <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
-                <div className="flex-1 break-all rounded-[12px] border border-slate-200 bg-white px-2.5 py-2 font-mono text-[11px] font-semibold leading-5 text-sky-700">
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                <div className="flex-1 break-all rounded-[12px] border border-[#DDD5C7] bg-[#FCFBF8] px-3 py-2 font-mono text-[11px] font-semibold leading-5 text-[#1B4BFF] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#7FA2FF]">
                   {referralLink || "LOADING..."}
                 </div>
                 <button
@@ -2230,23 +2230,23 @@ function ProfilePageContent() {
                     setToast({ kind: "success", message: "Referral link copied." });
                     window.setTimeout(() => setIsCopied(false), 1800);
                   }}
-                  className="rounded-[12px] bg-[linear-gradient(135deg,#0ea5e9,#22c55e)] px-4 py-2 text-sm font-black text-white shadow-[0_8px_20px_rgba(14,165,233,0.18)] transition hover:-translate-y-0.5"
+                  className="rounded-[12px] bg-[#1B4BFF] px-4 py-2 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:-translate-y-0.5 hover:bg-[#153ED9] dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
                 >
                   {isCopied ? "Copied!" : "Copy Link"}
                 </button>
               </div>
             ) : (
-              <div className="mt-1.5 rounded-[14px] border border-amber-100 bg-amber-50 px-3 py-3">
-                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-700">
+              <div className="mt-2 rounded-[14px] border border-[#C9D6FF] bg-[#E8EEFF]/70 px-3.5 py-3 dark:border-[#4F7BFF]/35 dark:bg-[#172554]/40">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#1B4BFF] dark:text-[#7FA2FF]">
                   Referral link locked
                 </p>
-                <p className="mt-1.5 text-sm font-black text-amber-900">
+                <p className="mt-1.5 text-sm font-bold text-[#102A7A] dark:text-[#F4EFE6]">
                   Complete your first onchain check-in to unlock your invite link.
                 </p>
-                <p className="mt-1.5 text-[12px] leading-5 text-amber-800">
+                <p className="mt-1 text-[12px] leading-5 text-[#57524A] dark:text-[#BFB8AC]">
                   After your first check-in, your personal referral link will unlock here and you can invite friends to earn 20% of their points.
                 </p>
-                <p className="mt-1.5 text-[11px] font-semibold text-amber-700">
+                <p className="mt-1.5 text-[11px] font-semibold text-[#1B4BFF] dark:text-[#7FA2FF]">
                   Your first check-in unlocks referrals.
                 </p>
               </div>
@@ -2254,37 +2254,37 @@ function ProfilePageContent() {
           </div>
         </section>
 
-        <section className="rounded-[28px] border border-white/70 bg-[radial-gradient(circle_at_top_right,rgba(56,189,248,0.12),transparent_28%),linear-gradient(180deg,#fffdf8,#f8fbff)] px-4 py-3 shadow-[0_20px_70px_rgba(15,23,42,0.08)] sm:px-5 sm:py-4">
+        <section className="rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-4 shadow-[0_2px_0_#DDD5C7,0_10px_28px_rgba(22,21,19,0.04)] sm:px-6 sm:py-5 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[9px] font-black uppercase tracking-[0.32em] text-slate-500">
+              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#7C756B] dark:text-[#8D8579]">
                 FAQ
               </p>
-              <h2 className="text-base font-black tracking-tight text-slate-950">
+              <h2 className="font-editorial mt-0.5 text-xl font-medium tracking-[-0.02em] text-[#161513] dark:text-[#F4EFE6]">
                 DustSwap quick answers
               </h2>
             </div>
           </div>
 
-          <div className="mt-2.5 space-y-2">
+          <div className="mt-3 space-y-2">
             {PROFILE_FAQ_ITEMS.map((item) => (
               <details
                 key={item.question}
-                className="group rounded-[18px] border border-white/80 bg-white/80 px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.78)]"
+                className="group rounded-[16px] border border-[#DDD5C7] bg-[#F4EFE6]/70 px-3.5 py-2.5 dark:border-[#2E2A24] dark:bg-[#23201B]"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
-                  <span className="text-xs font-black tracking-tight text-slate-900 sm:text-sm">
+                  <span className="text-xs font-bold tracking-tight text-[#161513] sm:text-sm dark:text-[#F4EFE6]">
                     {item.question}
                   </span>
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-base font-medium text-slate-500 transition-transform group-open:rotate-45">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#FCFBF8] text-base font-medium text-[#57524A] transition-transform group-open:rotate-45 dark:border-[#433E35] dark:bg-[#1A1815] dark:text-[#BFB8AC]">
                     +
                   </span>
                 </summary>
 
-                <ul className="mt-2.5 space-y-1.5 border-t border-slate-200/80 pt-2.5 text-xs leading-5 text-slate-600">
+                <ul className="mt-2.5 space-y-1.5 border-t border-[#DDD5C7] pt-2.5 text-xs leading-5 text-[#57524A] dark:border-[#2E2A24] dark:text-[#BFB8AC]">
                   {item.answers.map((answer) => (
                     <li key={answer} className="flex gap-2">
-                      <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
+                      <span className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#1B4BFF] dark:bg-[#4F7BFF]" />
                       <span>{answer}</span>
                     </li>
                   ))}

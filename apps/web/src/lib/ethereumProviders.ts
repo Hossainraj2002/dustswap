@@ -16,6 +16,34 @@ export type EthereumProviderCandidate = {
 const knownOkxProviders = new WeakSet<object>();
 const knownTokenPocketProviders = new WeakSet<object>();
 const knownBitgetProviders = new WeakSet<object>();
+const eip6963ProviderInfoMap = new WeakMap<object, Eip6963ProviderInfo>();
+
+function attachProviderInfo(
+  provider: EthereumProviderCandidate,
+  info?: Eip6963ProviderInfo,
+) {
+  if (!info) {
+    return;
+  }
+
+  eip6963ProviderInfoMap.set(provider, info);
+  if (!provider.info && Object.isExtensible(provider)) {
+    try {
+      provider.info = info;
+    } catch {
+      // Frozen/sealed EIP-6963 providers cannot be mutated; WeakMap holds info.
+    }
+  }
+}
+
+export function getEthereumProviderInfo(
+  provider?: EthereumProviderCandidate | null,
+): Eip6963ProviderInfo | undefined {
+  if (!provider || typeof provider !== "object") {
+    return undefined;
+  }
+  return provider.info ?? eip6963ProviderInfoMap.get(provider);
+}
 
 type Eip6963ProviderInfo = {
   uuid?: string;
@@ -59,9 +87,7 @@ function getEip6963Store() {
       }
 
       const info = event.detail?.info;
-      if (info && !provider.info) {
-        provider.info = info;
-      }
+      attachProviderInfo(provider, info);
 
       const providers = browserWindow.__dustSwapEip6963Providers || [];
       const alreadySeen = providers.some(
@@ -91,8 +117,8 @@ function getEip6963Providers<
   return getEip6963Store()
     .map((entry) => {
       const provider = entry.provider as TProvider | undefined;
-      if (provider && entry.info && !provider.info) {
-        provider.info = entry.info;
+      if (provider) {
+        attachProviderInfo(provider, entry.info);
       }
       return provider;
     })
@@ -285,6 +311,15 @@ export function mergeEthereumProviderCandidates<
     ...providers.slice().reverse()
   ) as TProvider;
 
+  if (!merged.info) {
+    const firstInfo = providers
+      .map((provider) => getEthereumProviderInfo(provider))
+      .find(Boolean);
+    if (firstInfo) {
+      merged.info = firstInfo;
+    }
+  }
+
   if (providers.some(isOkxEthereumProvider)) {
     merged.isOKXWallet = true;
   }
@@ -315,9 +350,10 @@ export function isOkxEthereumProvider(provider: EthereumProviderCandidate) {
     return true;
   }
 
+  const providerInfo = getEthereumProviderInfo(provider);
   const signal = [
-    provider.info?.name,
-    provider.info?.rdns,
+    providerInfo?.name,
+    providerInfo?.rdns,
     provider.name,
   ]
     .filter(Boolean)
@@ -336,9 +372,10 @@ export function isMetaMaskEthereumProvider(provider: EthereumProviderCandidate) 
     return true;
   }
 
+  const providerInfo = getEthereumProviderInfo(provider);
   const signal = [
-    provider.info?.name,
-    provider.info?.rdns,
+    providerInfo?.name,
+    providerInfo?.rdns,
     provider.name,
   ]
     .filter(Boolean)
@@ -365,9 +402,10 @@ export function isBitgetEthereumProvider(provider: EthereumProviderCandidate) {
     return true;
   }
 
+  const providerInfo = getEthereumProviderInfo(provider);
   const signal = [
-    provider.info?.name,
-    provider.info?.rdns,
+    providerInfo?.name,
+    providerInfo?.rdns,
     provider.name,
   ]
     .filter(Boolean)
@@ -394,9 +432,10 @@ export function isTokenPocketEthereumProvider(provider: EthereumProviderCandidat
     return true;
   }
 
+  const providerInfo = getEthereumProviderInfo(provider);
   const signal = [
-    provider.info?.name,
-    provider.info?.rdns,
+    providerInfo?.name,
+    providerInfo?.rdns,
     provider.name,
   ]
     .filter(Boolean)

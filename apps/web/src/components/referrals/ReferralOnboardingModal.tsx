@@ -153,25 +153,25 @@ export function ReferralOnboardingModal({
         }}
       >
         <div className="flex min-h-0 w-full flex-col">
-          <div className="h-[3px] bg-[linear-gradient(90deg,#0ea5e9,#2563eb,#22c55e)]" />
+          <div className="h-[3px] bg-[#1B4BFF] dark:bg-[#4F7BFF]" />
 
           <button
             type="button"
             aria-label="Close referral bonus"
             onClick={onDismiss}
-            className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-xl leading-none text-slate-500 shadow-sm transition hover:border-sky-200 hover:bg-sky-50 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.08] dark:text-slate-300 dark:hover:bg-white/[0.12] dark:hover:text-white"
+            className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#FCFBF8] text-xl leading-none text-[#57524A] shadow-sm transition hover:border-[#1B4BFF] hover:bg-[#E8EEFF] hover:text-[#161513] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC] dark:hover:border-[#4F7BFF] dark:hover:text-[#F4EFE6]"
           >
             <span aria-hidden="true">&times;</span>
           </button>
 
           <div className="min-h-0 overflow-y-auto px-4 pb-4 pt-4">
             <div className="pr-10">
-              <p className="text-[9px] font-black uppercase tracking-[0.24em] text-sky-600 dark:text-sky-300">
+              <p className="text-[9px] font-black uppercase tracking-[0.24em] text-[#1B4BFF] dark:text-[#7FA2FF]">
                 Referral Bonus
               </p>
               <h2
                 id="referral-onboarding-title"
-                className="mt-1 text-base font-black tracking-tight text-slate-950 dark:text-white"
+                className="mt-1 font-editorial text-lg font-semibold tracking-tight text-[var(--ds-text-primary)]"
               >
                 Add invite code
               </h2>
@@ -230,13 +230,13 @@ export function ReferralOnboardingModal({
                           ? "border-emerald-300 bg-emerald-50/70 text-emerald-950 placeholder:text-emerald-700/40 focus:ring-2 focus:ring-emerald-200 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-100 dark:focus:ring-emerald-400/20"
                           : validation.status === "invalid"
                             ? "border-rose-300 bg-rose-50/70 text-rose-950 placeholder:text-rose-700/40 focus:ring-2 focus:ring-rose-200 dark:border-rose-400/30 dark:bg-rose-400/10 dark:text-rose-100 dark:focus:ring-rose-400/20"
-                            : "border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:border-sky-300 focus:ring-2 focus:ring-sky-100 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-400/20"
+                            : "border-[#DDD5C7] bg-[#FCFBF8] text-[#161513] placeholder:text-[#7C756B] focus:border-[#1B4BFF] focus:ring-2 focus:ring-[#1B4BFF]/15 dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#F4EFE6] dark:placeholder:text-[#8D8579] dark:focus:border-[#4F7BFF] dark:focus:ring-[#4F7BFF]/20"
                       }`}
                     />
 
                     {validation.status === "validating" && (
                       <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-sky-500 dark:border-white/10 dark:border-t-sky-300" />
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#DDD5C7] border-t-[#1B4BFF] dark:border-[#2E2A24] dark:border-t-[#4F7BFF]" />
                       </div>
                     )}
                     {validation.status === "valid" && (
@@ -278,7 +278,7 @@ export function ReferralOnboardingModal({
                   )}
 
                   {applyInfo && (
-                    <p className="mt-1.5 text-[11px] font-semibold leading-4 text-sky-600 dark:text-sky-300">
+                    <p className="mt-1.5 text-[11px] font-semibold leading-4 text-[#1B4BFF] dark:text-[#7FA2FF]">
                       {applyInfo}
                     </p>
                   )}
@@ -297,7 +297,7 @@ export function ReferralOnboardingModal({
                     disabled={!canApply}
                     className={`min-h-[42px] rounded-[14px] px-3 py-2 text-[13px] font-black transition active:scale-[0.98] ${
                       canApply
-                        ? "bg-[linear-gradient(135deg,#0ea5e9,#2563eb)] text-white shadow-[0_10px_24px_rgba(37,99,235,0.22)] hover:-translate-y-0.5"
+                        ? "bg-[#1B4BFF] text-white shadow-[0_2px_0_#102A7A] hover:bg-[#153ED9] dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
                         : "cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400 shadow-none dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-500"
                     }`}
                   >
@@ -314,7 +314,7 @@ export function ReferralOnboardingModal({
                   <button
                     type="button"
                     onClick={onDismiss}
-                    className="min-h-[42px] rounded-[14px] border border-slate-200 bg-white px-3 py-2 text-[13px] font-bold text-slate-600 transition hover:bg-slate-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.1]"
+                    className="min-h-[42px] rounded-[14px] border border-[#DDD5C7] bg-[#EFE9DC] px-3 py-2 text-[13px] font-bold text-[#57524A] transition hover:border-[#C5BBAE] hover:text-[#161513] active:scale-[0.98] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC] dark:hover:text-[#F4EFE6]"
                   >
                     Maybe Later
                   </button>

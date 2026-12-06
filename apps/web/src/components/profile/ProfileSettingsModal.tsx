@@ -569,7 +569,7 @@ export function ProfileSettingsModal({
   }
 
   return (
-    <div className="fixed left-0 right-0 top-0 z-[80] flex items-end justify-center bg-slate-950/42 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-sm bottom-[calc(var(--ds-mobile-fixed-bottom-offset)+10px)] dark:bg-black/60 sm:bottom-0 sm:items-center sm:py-6">
+    <div className="fixed left-0 right-0 top-0 z-[80] flex items-end justify-center bg-[#161513]/45 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-sm bottom-[calc(var(--ds-mobile-fixed-bottom-offset)+10px)] dark:bg-black/65 sm:bottom-0 sm:items-center sm:py-6">
       <button
         type="button"
         aria-label="Close profile settings"
@@ -581,13 +581,13 @@ export function ProfileSettingsModal({
         }}
       />
 
-      <section className="relative flex max-h-full min-h-0 w-full max-w-lg flex-col overflow-hidden rounded-t-[26px] border border-white bg-white shadow-[0_24px_80px_rgba(15,23,42,0.22)] dark:border-white/10 dark:bg-[#0b1220] dark:shadow-[0_30px_90px_rgba(0,0,0,0.44)] sm:max-h-[min(720px,calc(100dvh-3rem))] sm:rounded-[26px]">
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-4 py-4 dark:border-white/10">
+      <section className="relative flex max-h-full min-h-0 w-full max-w-lg flex-col overflow-hidden rounded-t-[24px] border border-[#DDD5C7] bg-[#FCFBF8] shadow-[0_3px_0_#DDD5C7,0_24px_70px_rgba(22,21,19,0.22)] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-[0_30px_90px_rgba(0,0,0,0.5)] sm:max-h-[min(720px,calc(100dvh-3rem))] sm:rounded-[24px]">
+        <div className="flex items-start justify-between gap-4 border-b border-[#DDD5C7] px-5 py-4 dark:border-[#2E2A24]">
           <div>
-            <h2 className="text-lg font-black tracking-tight text-slate-950 dark:text-white">
+            <h2 className="font-editorial text-xl font-medium tracking-[-0.02em] text-[#161513] dark:text-[#F4EFE6]">
               Profile settings
             </h2>
-            <p className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-sm leading-5 text-[#57524A] dark:text-[#BFB8AC]">
               Update how your profile appears on DustSwap.
             </p>
           </div>
@@ -595,7 +595,7 @@ export function ProfileSettingsModal({
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.1]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#EFE9DC] text-[#57524A] transition hover:border-[#C5BBAE] hover:text-[#161513] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
             aria-label="Close profile settings"
           >
             <svg
@@ -615,44 +615,44 @@ export function ProfileSettingsModal({
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-          <div className="rounded-2xl border border-sky-100 bg-sky-50/70 p-3 dark:border-sky-400/20 dark:bg-sky-400/10">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+          <div className="rounded-[18px] border border-[#DDD5C7] bg-[#F4EFE6] p-3.5 dark:border-[#2E2A24] dark:bg-[#23201B]">
             <div className="flex items-center gap-3">
               {currentPreviewUrl ? (
                 <img
                   src={currentPreviewUrl}
                   alt="Profile preview"
-                  className="h-16 w-16 shrink-0 rounded-2xl border border-white object-cover shadow-sm"
+                  className="h-16 w-16 shrink-0 rounded-[14px] border border-[#DDD5C7] object-cover dark:border-[#2E2A24]"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-sky-200 bg-white text-sm font-black text-sky-700">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[14px] border border-[#C9D6FF] bg-[#E8EEFF] font-mono text-sm font-bold text-[#1B4BFF] dark:border-[#4F7BFF]/35 dark:bg-[#172554] dark:text-[#7FA2FF]">
                   0x
                 </div>
               )}
 
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-slate-700 dark:text-slate-200">PFP upload</p>
-                <p className="mt-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-bold text-[#161513] dark:text-[#F4EFE6]">PFP upload</p>
+                <p className="mt-1 text-[11px] leading-4 text-[#57524A] dark:text-[#BFB8AC]">
                   PNG, JPG, JPEG, or WEBP under 1 MB.
                 </p>
                 {!uploadAvailable ? (
                   <div className="mt-1">
-                    <p className="text-[11px] font-semibold leading-4 text-amber-700">
+                    <p className="text-[11px] font-semibold leading-4 text-[#7C756B] dark:text-[#BFB8AC]">
                       {uploadUnavailableMessage}
                     </p>
                     {!isProfileSettingsLoading && !profileSettings && onRetryLoad ? (
                       <button
                         type="button"
                         onClick={onRetryLoad}
-                        className="mt-1 !min-h-0 !min-w-0 p-0 text-[11px] font-bold text-sky-700 underline-offset-2 hover:underline"
+                        className="mt-1 !min-h-0 !min-w-0 p-0 text-[11px] font-bold text-[#1B4BFF] underline-offset-2 hover:underline dark:text-[#7FA2FF]"
                       >
                         Retry API check
                       </button>
                     ) : null}
                   </div>
                 ) : selectedFile ? (
-                  <p className="mt-1 truncate text-[11px] font-semibold text-sky-700">
+                  <p className="mt-1 truncate text-[11px] font-semibold text-[#1B4BFF] dark:text-[#7FA2FF]">
                     {selectedFile.name} ({formatFileSize(selectedFile.size)})
                   </p>
                 ) : null}
@@ -660,10 +660,10 @@ export function ProfileSettingsModal({
             </div>
 
             <label
-              className={`mt-3 inline-flex w-full items-center justify-center rounded-full border px-3 py-2 text-xs font-bold transition sm:w-auto ${
+              className={`mt-3 inline-flex w-full items-center justify-center rounded-full border px-3.5 py-2 text-xs font-bold transition sm:w-auto ${
                 uploadAvailable && !isSaving
-                  ? "cursor-pointer border-sky-200 bg-white text-sky-700 hover:bg-sky-50"
-                  : "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400"
+                  ? "cursor-pointer border-[#C9D6FF] bg-[#FCFBF8] text-[#1B4BFF] hover:bg-[#E8EEFF] dark:border-[#4F7BFF]/40 dark:bg-[#1A1815] dark:text-[#7FA2FF]"
+                  : "cursor-not-allowed border-[#DDD5C7] bg-[#EFE9DC] text-[#7C756B] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#8D8579]"
               }`}
             >
               Choose
@@ -681,7 +681,7 @@ export function ProfileSettingsModal({
 
           <div className="mt-4 grid gap-3">
             <label className="grid gap-1.5">
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <span className="text-xs font-bold text-[#57524A] dark:text-[#BFB8AC]">
                 DustSwap username
               </span>
               <input
@@ -693,12 +693,12 @@ export function ProfileSettingsModal({
                 placeholder={inheritedUsername || "username.base.eth"}
                 maxLength={24}
                 disabled={isSaving}
-                className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-sky-300 focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-400/20"
+                className="rounded-[14px] border border-[#DDD5C7] bg-[#FCFBF8] px-3.5 py-2.5 text-sm text-[#161513] outline-none transition placeholder:text-[#7C756B] focus:border-[#1B4BFF] focus:ring-2 focus:ring-[#1B4BFF]/15 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#F4EFE6] dark:placeholder:text-[#8D8579] dark:focus:border-[#4F7BFF]"
               />
             </label>
 
             <label className="grid gap-1.5">
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <span className="text-xs font-bold text-[#57524A] dark:text-[#BFB8AC]">
                 Display name
               </span>
               <input
@@ -710,7 +710,7 @@ export function ProfileSettingsModal({
                 placeholder={inheritedDisplayName || "Nickname"}
                 maxLength={32}
                 disabled={isSaving}
-                className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-sky-300 focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-400/20"
+                className="rounded-[14px] border border-[#DDD5C7] bg-[#FCFBF8] px-3.5 py-2.5 text-sm text-[#161513] outline-none transition placeholder:text-[#7C756B] focus:border-[#1B4BFF] focus:ring-2 focus:ring-[#1B4BFF]/15 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#F4EFE6] dark:placeholder:text-[#8D8579] dark:focus:border-[#4F7BFF]"
               />
             </label>
 
@@ -734,10 +734,10 @@ export function ProfileSettingsModal({
 
             <div
               ref={discordCardRef}
-              className={`rounded-2xl border bg-white p-3 transition ${
+              className={`rounded-2xl border bg-[#FCFBF8] p-3 transition dark:bg-[#23201B] ${
                 highlightTarget === "discord_connection"
-                  ? "border-sky-300 ring-4 ring-sky-100"
-                  : "border-slate-200"
+                  ? "border-[#1B4BFF] ring-4 ring-[#1B4BFF]/15 dark:border-[#4F7BFF] dark:ring-[#4F7BFF]/20"
+                  : "border-[#DDD5C7] dark:border-[#2E2A24]"
               }`}
             >
               <div className="flex items-center gap-3">
@@ -745,24 +745,24 @@ export function ProfileSettingsModal({
                   <img
                     src={discordAccount.profileImageUrl}
                     alt="Connected Discord profile"
-                    className="h-11 w-11 shrink-0 rounded-full border border-slate-100 object-cover"
+                    className="h-11 w-11 shrink-0 rounded-full border border-[#DDD5C7] object-cover dark:border-[#2E2A24]"
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-xs font-black text-slate-500">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#EFE9DC] text-xs font-black text-[#57524A] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#BFB8AC]">
                     D
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-slate-600">Discord</p>
-                  <p className="mt-1 truncate text-sm font-semibold text-slate-950">
+                  <p className="text-xs font-bold text-[#57524A] dark:text-[#BFB8AC]">Discord</p>
+                  <p className="mt-1 truncate text-sm font-semibold text-[#161513] dark:text-[#F4EFE6]">
                     {discordAccount?.connected
                       ? getDiscordDisplayName(discordAccount)
                       : profile?.discordUsername
                         ? `Legacy saved: ${profile.discordUsername}`
                         : "Not connected"}
                   </p>
-                  <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                  <p className="mt-0.5 text-[11px] font-medium text-[#7C756B] dark:text-[#8D8579]">
                     {getDiscordStatusLabel(discordAccount)}
                   </p>
                 </div>
@@ -773,7 +773,7 @@ export function ProfileSettingsModal({
                   type="button"
                   onClick={() => void handleConnectDiscord()}
                   disabled={isSaving || discordActionState !== "idle" || !address}
-                  className="min-h-[40px] w-full rounded-full bg-[#0052ff] px-4 py-2 text-xs font-black text-white transition hover:bg-[#0047db] disabled:cursor-not-allowed disabled:bg-slate-300"
+                  className="min-h-[40px] w-full rounded-[12px] bg-[#1B4BFF] px-4 py-2 text-xs font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:bg-[#DDD5C7] disabled:text-[#7C756B] disabled:shadow-none dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
                 >
                   {discordActionState === "connecting"
                     ? "Connecting..."
@@ -788,7 +788,7 @@ export function ProfileSettingsModal({
                       type="button"
                       onClick={openDiscordInvite}
                       disabled={isSaving || !discordInviteUrl}
-                      className="min-h-[40px] rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="min-h-[40px] rounded-full border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-2 text-xs font-bold text-[#161513] transition hover:bg-[#EFE9DC] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#F4EFE6] dark:hover:bg-[#2E2A24]"
                     >
                       Join Discord
                     </button>
@@ -796,7 +796,7 @@ export function ProfileSettingsModal({
                       type="button"
                       onClick={() => void handleVerifyDiscord()}
                       disabled={isSaving || discordActionState !== "idle" || !address}
-                      className="min-h-[40px] rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="min-h-[40px] rounded-full border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-2 text-xs font-bold text-[#161513] transition hover:bg-[#EFE9DC] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#F4EFE6] dark:hover:bg-[#2E2A24]"
                     >
                       {discordActionState === "verifying" ? "Checking..." : "Verify Join"}
                     </button>
@@ -807,10 +807,10 @@ export function ProfileSettingsModal({
 
             <div
               ref={xCardRef}
-              className={`rounded-2xl border bg-white p-3 transition ${
+              className={`rounded-2xl border bg-[#FCFBF8] p-3 transition dark:bg-[#23201B] ${
                 highlightTarget === "x_connection"
-                  ? "border-sky-300 ring-4 ring-sky-100"
-                  : "border-slate-200"
+                  ? "border-[#1B4BFF] ring-4 ring-[#1B4BFF]/15 dark:border-[#4F7BFF] dark:ring-[#4F7BFF]/20"
+                  : "border-[#DDD5C7] dark:border-[#2E2A24]"
               }`}
             >
               <div className="flex items-center gap-3">
@@ -818,17 +818,17 @@ export function ProfileSettingsModal({
                   <img
                     src={profile.xAvatar}
                     alt="Connected X profile"
-                    className="h-11 w-11 shrink-0 rounded-full border border-slate-100 object-cover"
+                    className="h-11 w-11 shrink-0 rounded-full border border-[#DDD5C7] object-cover dark:border-[#2E2A24]"
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-xs font-black text-slate-500">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#EFE9DC] text-xs font-black text-[#57524A] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#BFB8AC]">
                     X
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-slate-600">X account</p>
-                  <p className="mt-1 truncate text-sm font-semibold text-slate-950">
+                  <p className="text-xs font-bold text-[#57524A] dark:text-[#BFB8AC]">X account</p>
+                  <p className="mt-1 truncate text-sm font-semibold text-[#161513] dark:text-[#F4EFE6]">
                     {profile?.xConnected
                       ? `@${profile.xUsername || "connected"}`
                       : profile?.xUsername
@@ -843,7 +843,7 @@ export function ProfileSettingsModal({
                   type="button"
                   onClick={() => void handleConnectX()}
                   disabled={isSaving || xActionState !== "idle" || !address}
-                  className="min-h-[40px] flex-1 rounded-full bg-[#0052ff] px-4 py-2 text-xs font-black text-white transition hover:bg-[#0047db] disabled:cursor-not-allowed disabled:bg-slate-300"
+                  className="min-h-[40px] flex-1 rounded-[12px] bg-[#1B4BFF] px-4 py-2 text-xs font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:bg-[#DDD5C7] disabled:text-[#7C756B] disabled:shadow-none dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
                 >
                   {xActionState === "connecting"
                     ? "Connecting..."
@@ -856,7 +856,7 @@ export function ProfileSettingsModal({
                     type="button"
                     onClick={() => void handleDisconnectX()}
                     disabled={isSaving || xActionState !== "idle" || !address}
-                    className="min-h-[40px] flex-1 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-[40px] flex-1 rounded-full border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-2 text-xs font-bold text-[#161513] transition hover:bg-[#EFE9DC] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#F4EFE6] dark:hover:bg-[#2E2A24]"
                   >
                     {xActionState === "disconnecting" ? "Disconnecting..." : "Disconnect"}
                   </button>
@@ -884,7 +884,7 @@ export function ProfileSettingsModal({
           ) : null}
 
           {statusMessage ? (
-            <p className="mt-3 rounded-2xl border border-sky-200 bg-sky-50 px-3 py-2 text-sm font-medium text-sky-700">
+            <p className="mt-3 rounded-2xl border border-[#C9D6FF] bg-[#E8EEFF] px-3 py-2 text-sm font-medium text-[#102A7A] dark:border-[#4F7BFF]/35 dark:bg-[#172554]/55 dark:text-[#BFD1FF]">
               {statusMessage}
             </p>
           ) : null}
@@ -892,12 +892,12 @@ export function ProfileSettingsModal({
           <ThemePreferenceControl variant="compact" className="mt-3" />
         </div>
 
-        <div className="flex shrink-0 gap-2 border-t border-slate-200 bg-white px-4 py-4">
+        <div className="flex shrink-0 gap-2 border-t border-[#DDD5C7] bg-[#FCFBF8] px-5 py-4 dark:border-[#2E2A24] dark:bg-[#1A1815]">
           <button
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="min-h-[44px] flex-1 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-[44px] flex-1 rounded-[12px] border border-[#DDD5C7] bg-[#EFE9DC] px-4 py-2.5 text-sm font-bold text-[#57524A] transition hover:border-[#C5BBAE] hover:text-[#161513] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
           >
             Cancel
           </button>
@@ -905,7 +905,7 @@ export function ProfileSettingsModal({
             type="button"
             onClick={() => void handleSave()}
             disabled={isSaving || Boolean(validationMessage) || !address}
-            className="min-h-[44px] flex-1 rounded-full bg-[#0052ff] px-4 py-2.5 text-sm font-black text-white shadow-[0_12px_26px_rgba(0,82,255,0.22)] transition hover:bg-[#0047db] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+            className="min-h-[44px] flex-1 rounded-[12px] bg-[#1B4BFF] px-4 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:bg-[#DDD5C7] disabled:text-[#7C756B] disabled:shadow-none dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
           >
             {isSaving ? "Saving..." : "Save changes"}
           </button>

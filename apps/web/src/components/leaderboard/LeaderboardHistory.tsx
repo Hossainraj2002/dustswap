@@ -59,20 +59,20 @@ export function LeaderboardHistory() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-[0_8px_20px_rgba(15,23,42,0.04)] transition hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#EFE9DC] text-[#57524A] transition hover:border-[#1B4BFF] hover:bg-[#E8EEFF] hover:text-[#1B4BFF] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
         title="View PP History"
       >
         <HistoryIcon className="h-3.5 w-3.5" />
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md overflow-hidden rounded-[24px] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 p-5">
-              <h2 className="text-lg font-bold text-slate-900">PP Earning History</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#161513]/45 p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-md overflow-hidden rounded-[22px] border border-[#DDD5C7] bg-[#FCFBF8] shadow-[0_3px_0_#DDD5C7,0_24px_60px_rgba(22,21,19,0.22)] dark:border-[#2E2A24] dark:bg-[#1A1815]">
+            <div className="flex items-center justify-between border-b border-[#DDD5C7] p-5 dark:border-[#2E2A24]">
+              <h2 className="font-editorial text-xl font-medium text-[#161513] dark:text-[#F4EFE6]">PP Earning History</h2>
               <button
                 onClick={() => setIsOpen(false)}
-                className="rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-full p-1.5 text-[#7C756B] transition hover:bg-[#EFE9DC] hover:text-[#161513] dark:hover:bg-[#23201B] dark:hover:text-[#F4EFE6]"
               >
                 <XIcon className="h-5 w-5" />
               </button>
@@ -81,33 +81,33 @@ export function LeaderboardHistory() {
             <div className="max-h-[60vh] overflow-y-auto p-5">
               {isLoading ? (
                 <div className="flex flex-col items-center justify-center py-10">
-                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-200 border-t-sky-600"></div>
-                  <p className="mt-3 text-sm text-slate-500">Loading history...</p>
+                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#E8EEFF] border-t-[#1B4BFF]"></div>
+                  <p className="mt-3 text-sm text-[#57524A] dark:text-[#BFB8AC]">Loading history...</p>
                 </div>
               ) : error ? (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-center">
-                  <p className="text-sm text-rose-600">{error}</p>
+                <div className="rounded-[14px] border border-[#F5C2C7] bg-[#FFF5F5] p-4 text-center">
+                  <p className="text-sm text-[#B42318]">{error}</p>
                 </div>
               ) : history.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-10 text-center">
-                  <HistoryIcon className="mb-3 h-10 w-10 text-slate-300" />
-                  <p className="text-sm font-medium text-slate-600">No history found</p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <HistoryIcon className="mb-3 h-10 w-10 text-[#C5BBAE]" />
+                  <p className="text-sm font-semibold text-[#161513] dark:text-[#F4EFE6]">No history found</p>
+                  <p className="mt-1 text-xs text-[#7C756B]">
                     Complete quests or spin to earn PP.
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {history.map((entry) => (
                     <div
                       key={entry.id}
-                      className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 p-3"
+                      className="flex items-center justify-between rounded-[14px] border border-[#DDD5C7] bg-[#F4EFE6] p-3 dark:border-[#2E2A24] dark:bg-[#23201B]"
                     >
                       <div>
-                        <p className="text-sm font-semibold text-slate-900">
+                        <p className="text-sm font-semibold text-[#161513] dark:text-[#F4EFE6]">
                           {entry.label}
                         </p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-[#7C756B] dark:text-[#8D8579]">
                           {entry.createdAt
                             ? new Date(entry.createdAt).toLocaleString(undefined, {
                                 dateStyle: "medium",
@@ -116,7 +116,7 @@ export function LeaderboardHistory() {
                             : "Recent"}
                         </p>
                       </div>
-                      <div className="font-bold text-emerald-600">
+                      <div className="font-mono font-bold tabular-nums text-[#157347] dark:text-[#4ADE80]">
                         +{entry.points.toLocaleString()} PP
                       </div>
                     </div>

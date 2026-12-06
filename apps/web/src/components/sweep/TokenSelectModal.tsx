@@ -89,12 +89,12 @@ function discoveryBadge(token: Token, mutedReason?: string) {
 function confidenceDot(token: Token, mutedReason?: string) {
   if (mutedReason) return null;
   if (token.status === "PRICED") {
-    return token.priceConfidence === "HIGH" ? "bg-emerald-500" : "bg-blue-500";
+    return token.priceConfidence === "HIGH" ? "bg-[#157347]" : "bg-[#1B4BFF]";
   }
-  if (token.status === "LIQUIDITY_PENDING") return "bg-amber-500";
-  if (token.status === "UNKNOWN_PRICE" || token.status === "HIDDEN") return "bg-slate-300 dark:bg-slate-600";
-  if (token.status === "SPAM") return "bg-red-400";
-  return "bg-slate-300 dark:bg-slate-600";
+  if (token.status === "LIQUIDITY_PENDING") return "bg-[#102A7A]";
+  if (token.status === "UNKNOWN_PRICE" || token.status === "HIDDEN") return "bg-[#C5BBAE] dark:bg-[#433E35]";
+  if (token.status === "SPAM") return "bg-[#B42318]";
+  return "bg-[#C5BBAE] dark:bg-[#433E35]";
 }
 
 function NetworkRow({
@@ -130,10 +130,10 @@ function NetworkRow({
               if (!active) onChainChange(chain.id);
             }}
             className={cx(
-              "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50 dark:focus-visible:ring-offset-slate-900",
+              "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4BFF] focus-visible:ring-offset-2 disabled:opacity-50 dark:focus-visible:ring-offset-[#1A1815]",
               active
-                ? "border-[1.5px] border-[#0052ff] bg-blue-50 font-bold text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.05)] dark:bg-blue-400/10 dark:text-white"
-                : "border border-slate-300 font-semibold text-slate-500 hover:border-blue-300 hover:text-slate-900 dark:border-white/15 dark:text-slate-400 dark:hover:text-white",
+                ? "border-[1.5px] border-[#1B4BFF] bg-[#E8EEFF] font-bold text-[#161513] dark:border-[#4F7BFF] dark:bg-[#172554]/55 dark:text-[#F4EFE6]"
+                : "border border-[#DDD5C7] bg-[#FCFBF8] font-semibold text-[#57524A] hover:border-[#1B4BFF] hover:text-[#161513] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC] dark:hover:text-[#F4EFE6]",
             )}
           >
             <SweepNetworkIcon chainId={chain.id} decorative />
@@ -174,8 +174,8 @@ function AssetRow({
       title={mutedReason}
       className={cx(
         "group flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[12px] px-2.5 py-2 text-left transition",
-        selected && "bg-blue-50 ring-1 ring-blue-300 dark:bg-blue-400/10 dark:ring-blue-400/30",
-        !selected && !disabled && "hover:bg-slate-50 dark:hover:bg-white/[0.04]",
+        selected && "bg-[#E8EEFF]/75 ring-1 ring-[#1B4BFF]/40 dark:bg-[#172554]/50 dark:ring-[#4F7BFF]/45",
+        !selected && !disabled && "hover:bg-[#EFE9DC]/65 dark:hover:bg-[#23201B]",
         disabled && "cursor-not-allowed opacity-50",
       )}
     >
@@ -199,8 +199,8 @@ function AssetRow({
             className={cx(
               "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition",
               selected
-                ? "border-[#0052ff] bg-[#0052ff] text-white"
-                : "border-slate-300 text-transparent group-hover:border-slate-400 dark:border-white/20",
+                ? "border-[#1B4BFF] bg-[#1B4BFF] text-white dark:border-[#4F7BFF] dark:bg-[#4F7BFF]"
+                : "border-[#C5BBAE] text-transparent group-hover:border-[#1B4BFF] dark:border-[#433E35]",
             )}
             aria-hidden="true"
           >
@@ -332,13 +332,13 @@ export function TokenSelectModal({
 
   return (
     <SweepModal onClose={onClose} label={title}>
-      <div className="flex max-h-[86dvh] w-full max-w-[540px] flex-col rounded-[24px] bg-white shadow-[0_30px_90px_rgba(15,23,42,0.28)] dark:bg-[#0b1220]">
+      <div className="flex max-h-[86dvh] w-full max-w-[540px] flex-col rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] shadow-[0_3px_0_#DDD5C7,0_26px_70px_rgba(22,21,19,0.22)] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-[0_30px_90px_rgba(0,0,0,0.5)]">
         <div className="flex items-center justify-between px-5 pb-3 pt-5">
-          <h2 className="text-xl font-bold tracking-[-0.01em] text-slate-950 dark:text-white">{title}</h2>
+          <h2 className="font-editorial text-2xl font-medium tracking-[-0.02em] text-[#161513] dark:text-[#F4EFE6]">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-[11px] text-slate-400 transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-[11px] text-[#7C756B] transition hover:bg-[#EFE9DC] hover:text-[#161513] dark:hover:bg-[#23201B] dark:hover:text-[#F4EFE6]"
             aria-label="Close token selector"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -353,7 +353,7 @@ export function TokenSelectModal({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search for a token or paste address"
-              className="h-11 w-full rounded-[13px] border border-slate-200 bg-slate-50 px-4 pr-11 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-500/10 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:bg-white/[0.06]"
+              className="h-11 w-full rounded-[12px] border border-[#DDD5C7] bg-[#F4EFE6] px-4 pr-11 text-base text-[#161513] outline-none transition placeholder:text-[#7C756B] focus:border-[#1B4BFF] focus:bg-[#FCFBF8] focus:ring-2 focus:ring-[#1B4BFF]/15 dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#F4EFE6] dark:focus:bg-[#1A1815]"
             />
             <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400">
               <SearchIcon />
@@ -382,8 +382,8 @@ export function TokenSelectModal({
                     className={cx(
                       "inline-flex min-h-[36px] items-center gap-1.5 rounded-[11px] border px-3 text-sm font-bold transition",
                       selectedOutputToken?.address.toLowerCase() === token.address.toLowerCase()
-                        ? "border-[#0052ff] bg-blue-50 text-[#0052ff] dark:bg-blue-400/10 dark:text-blue-300"
-                        : "sweep-chip text-slate-800 hover:border-blue-300 dark:text-slate-100",
+                        ? "border-[#1B4BFF] bg-[#E8EEFF] text-[#1B4BFF] dark:border-[#4F7BFF] dark:bg-[#172554]/55 dark:text-[#7FA2FF]"
+                        : "sweep-chip text-[#161513] hover:border-[#1B4BFF] dark:text-[#F4EFE6]",
                     )}
                   >
                     <TokenLogo token={token} size="sm" chainId={chainId} />
@@ -405,14 +405,14 @@ export function TokenSelectModal({
                 ) : null}
               </p>
               {mode === "multi" && atSelectionCap ? (
-                <span className="rounded-[9px] bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-600 dark:bg-amber-400/10 dark:text-amber-300">
+                <span className="rounded-[9px] bg-[#E8EEFF] px-2 py-1 text-xs font-semibold text-[#102A7A] dark:bg-[#172554] dark:text-[#BFD1FF]">
                   Max {routeMaxCap} reached
                 </span>
               ) : mode === "multi" && visibleSwappable.length > 0 ? (
                 <button
                   type="button"
                   onClick={onSelectAll}
-                  className="min-h-0 rounded-[9px] px-2 py-1 text-sm font-semibold text-[#0052ff] transition hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-400/10"
+                  className="min-h-0 rounded-[9px] px-2 py-1 text-sm font-bold text-[#1B4BFF] transition hover:bg-[#E8EEFF] dark:text-[#7FA2FF] dark:hover:bg-[#172554]/55"
                 >
                   Select all
                 </button>

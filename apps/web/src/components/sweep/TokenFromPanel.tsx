@@ -119,8 +119,8 @@ export function TokenFromPanel({
             className={cx(
               "min-h-0 rounded-[9px] px-2.5 py-1 text-xs font-bold transition",
               autoMode
-                ? "bg-[#0052ff] text-white shadow-[0_4px_10px_-2px_rgba(0,82,255,0.5)]"
-                : "text-[#0052ff] hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-400/10",
+                ? "bg-[#1B4BFF] text-white shadow-[0_2px_0_#102A7A] dark:bg-[#4F7BFF]"
+                : "text-[#1B4BFF] hover:bg-[#E8EEFF] dark:text-[#9BB6FF] dark:hover:bg-[#4F7BFF]/15",
             )}
           >
             Auto
@@ -138,17 +138,17 @@ export function TokenFromPanel({
       </div>
 
       {sorted.length === 0 ? (
-        <div className="flex min-h-[64px] items-center justify-between gap-3 rounded-[14px] border border-dashed border-blue-200/70 bg-white/60 px-3.5 py-3 dark:border-blue-400/20 dark:bg-white/[0.03]">
+        <div className="flex min-h-[64px] items-center justify-between gap-2.5 rounded-[14px] border border-dashed border-[var(--ds-border-strong)] bg-[var(--ds-bg-elevated)] px-3 py-3 sm:gap-3 sm:px-3.5">
           <div className="min-w-0">
-            <p className="text-[26px] font-bold leading-none tabular-nums text-slate-900 dark:text-white">0</p>
-            <p className="mt-1.5 truncate text-[13px] text-slate-500 dark:text-slate-400">
+            <p className="font-mono text-[26px] font-bold leading-none tabular-nums text-[var(--ds-text-primary)]">0</p>
+            <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--ds-text-muted)] sm:text-[13px]">
               Select tokens or use Auto
             </p>
           </div>
           <button
             type="button"
             onClick={onAddMore}
-            className="sweep-select inline-flex h-11 shrink-0 items-center gap-2 px-3.5 text-sm font-semibold text-[#0052ff] dark:text-blue-300"
+            className="sweep-select inline-flex h-11 shrink-0 items-center gap-1.5 px-3 text-[13px] font-semibold text-[#1B4BFF] dark:text-[#9BB6FF] sm:gap-2 sm:px-3.5 sm:text-sm"
           >
             <PlusIcon />
             Select tokens
@@ -206,7 +206,7 @@ export function TokenFromPanel({
                 type="button"
                 onClick={() => setExpanded(true)}
                 aria-label={`Show ${moreCount} more tokens`}
-                className="flex h-11 w-full items-center justify-center gap-1 rounded-[11px] border border-dashed border-blue-300 bg-blue-50/40 text-[#0052ff] transition hover:border-blue-400 hover:bg-blue-50 dark:border-blue-400/35 dark:bg-blue-400/[0.06] dark:text-blue-300 dark:hover:bg-blue-400/10"
+                className="flex h-11 w-full items-center justify-center gap-1 rounded-[11px] border border-dashed border-[#1B4BFF]/40 bg-[#E8EEFF]/60 text-[#1B4BFF] transition hover:border-[#1B4BFF] hover:bg-[#E8EEFF] dark:border-[#4F7BFF]/40 dark:bg-[#4F7BFF]/10 dark:text-[#9BB6FF]"
               >
                 <span className="text-[15px] font-extrabold leading-none tabular-nums">+{moreCount}</span>
                 <span className="text-[11px] font-bold uppercase tracking-[0.08em]">more</span>
@@ -215,7 +215,7 @@ export function TokenFromPanel({
               <button
                 type="button"
                 onClick={onAddMore}
-                className="flex h-11 w-full items-center justify-center gap-1 rounded-[11px] border border-dashed border-blue-200 bg-transparent text-xs font-semibold text-[#0052ff] transition hover:border-blue-300 hover:bg-blue-50/60 dark:border-blue-400/25 dark:text-blue-300 dark:hover:bg-blue-400/10"
+                className="flex h-11 w-full items-center justify-center gap-1 rounded-[11px] border border-dashed border-[var(--ds-border-strong)] bg-[var(--ds-bg-elevated)] text-xs font-semibold text-[#1B4BFF] transition hover:border-[#1B4BFF] hover:bg-[#E8EEFF]/60 dark:text-[#9BB6FF] dark:hover:bg-[#4F7BFF]/10"
               >
                 <PlusIcon />
                 Add more

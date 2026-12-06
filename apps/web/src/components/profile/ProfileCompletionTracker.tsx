@@ -160,25 +160,25 @@ export function ProfileCompletionTracker({
   const progressValue = guide?.completionPercent ?? 0;
 
   return (
-    <section className="profile-completion-card overflow-hidden rounded-[24px] border border-white/80 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.12),transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.98),rgba(239,246,255,0.94))] p-3.5 shadow-[0_20px_60px_rgba(15,23,42,0.08)] sm:rounded-[26px] sm:p-4">
+    <section className="profile-completion-card overflow-hidden rounded-[22px] border border-[#DDD5C7] bg-[#FCFBF8] p-4 shadow-[0_2px_0_#DDD5C7,0_10px_28px_rgba(22,21,19,0.04)] sm:rounded-[24px] sm:p-5 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[9px] font-black uppercase tracking-[0.28em] text-sky-600">
+          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#1B4BFF] dark:text-[#7FA2FF]">
             Profile completion
           </p>
-          <h2 className="mt-1 text-base font-black tracking-tight text-slate-950 sm:text-lg">
+          <h2 className="font-editorial mt-1 text-xl font-medium tracking-[-0.02em] text-[#161513] sm:text-2xl dark:text-[#F4EFE6]">
             {guide?.canClaimReward ? "Profile complete" : "Complete your profile"}
           </h2>
-          <p className="mt-1 text-xs leading-5 text-slate-600 sm:text-sm">
+          <p className="mt-1 text-xs leading-5 text-[#57524A] sm:text-sm dark:text-[#BFB8AC]">
             {getHelperCopy(guide)}
           </p>
         </div>
 
-        <div className="profile-completion-progress-card shrink-0 rounded-[16px] border border-sky-200 bg-white/92 px-2.5 py-2 text-right shadow-sm">
-          <p className="text-[9px] font-black uppercase tracking-[0.22em] text-slate-500">
+        <div className="profile-completion-progress-card shrink-0 rounded-[14px] border border-[#DDD5C7] bg-[#EFE9DC] px-3 py-2 text-right dark:border-[#2E2A24] dark:bg-[#23201B]">
+          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7C756B] dark:text-[#8D8579]">
             Progress
           </p>
-          <p className="mt-0.5 text-lg font-black tracking-tight text-slate-950 sm:text-xl">
+          <p className="mt-0.5 font-mono text-lg font-bold tracking-tight tabular-nums text-[#161513] sm:text-xl dark:text-[#F4EFE6]">
             {isLoading ? (
               <span className="animate-pulse opacity-50">--</span>
             ) : (
@@ -188,14 +188,14 @@ export function ProfileCompletionTracker({
         </div>
       </div>
 
-      <div className="profile-completion-track mt-3 h-2 rounded-full bg-slate-200/80">
+      <div className="profile-completion-track mt-3 h-2 rounded-full bg-[#EFE9DC] dark:bg-[#23201B]">
         <div
-          className="h-full rounded-full bg-[linear-gradient(90deg,#2563eb,#38bdf8)] transition-[width] duration-300"
+          className="h-full rounded-full bg-[#1B4BFF] transition-[width] duration-300 dark:bg-[#4F7BFF]"
           style={{ width: `${progressValue}%` }}
         />
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-1.5">
+      <div className="mt-3 grid grid-cols-3 gap-2">
         {(guide?.steps || [
           { key: "add_referral", label: "Add referral", status: "incomplete" as const },
           { key: "connect_x", label: "Connect X", status: "incomplete" as const },
@@ -218,27 +218,27 @@ export function ProfileCompletionTracker({
                 }
               }}
               disabled={complete}
-              className={`profile-completion-step flex min-h-[60px] flex-col items-start justify-center gap-1 rounded-[16px] border px-2.5 py-2 text-left transition ${
+              className={`profile-completion-step flex min-h-[60px] flex-col items-start justify-center gap-1 rounded-[14px] border px-2.5 py-2 text-left transition ${
                 complete
-                  ? "profile-completion-step-complete cursor-default border-emerald-200 bg-emerald-50/85 text-emerald-800"
+                  ? "profile-completion-step-complete cursor-default border-[#B6E2CA] bg-[#DFF2E8] text-[#157347] dark:border-[#157347]/40 dark:bg-[#157347]/20 dark:text-[#4ADE80]"
                   : active
-                    ? "profile-completion-step-active border-sky-300 bg-white text-slate-950 shadow-[0_10px_24px_rgba(37,99,235,0.12)]"
-                    : "profile-completion-step-incomplete border-slate-200 bg-white/88 text-slate-700 hover:border-sky-200 hover:text-slate-950"
+                    ? "profile-completion-step-active border-[#1B4BFF] bg-[#E8EEFF]/70 text-[#161513] dark:border-[#4F7BFF] dark:bg-[#172554]/50 dark:text-[#F4EFE6]"
+                    : "profile-completion-step-incomplete border-[#DDD5C7] bg-[#F4EFE6] text-[#57524A] hover:border-[#1B4BFF] hover:text-[#161513] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
               }`}
             >
               <span
                 className={`profile-completion-step-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
                   complete
-                    ? "profile-completion-step-icon-complete border-emerald-200 bg-white text-emerald-600"
+                    ? "profile-completion-step-icon-complete border-[#B6E2CA] bg-[#FCFBF8] text-[#157347] dark:border-[#157347]/40 dark:bg-[#1A1815] dark:text-[#4ADE80]"
                     : active
-                      ? "profile-completion-step-icon-active border-sky-200 bg-sky-50 text-sky-600"
-                      : "profile-completion-step-icon-incomplete border-slate-200 bg-slate-50 text-slate-400"
+                      ? "profile-completion-step-icon-active border-[#C9D6FF] bg-[#FCFBF8] text-[#1B4BFF] dark:border-[#4F7BFF]/40 dark:bg-[#1A1815] dark:text-[#7FA2FF]"
+                      : "profile-completion-step-icon-incomplete border-[#DDD5C7] bg-[#FCFBF8] text-[#7C756B] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#8D8579]"
                 }`}
               >
                 {complete ? <CheckIcon /> : <CircleIcon />}
               </span>
 
-              <span className="block min-w-0 text-[12px] font-black leading-4 tracking-tight">
+              <span className="block min-w-0 text-[12px] font-bold leading-4 tracking-tight">
                 {step.label}
               </span>
             </button>
@@ -246,13 +246,13 @@ export function ProfileCompletionTracker({
         })}
       </div>
 
-      <div className="profile-completion-reward mt-3 flex items-center gap-2 rounded-[18px] border border-slate-200/80 bg-white/88 p-2.5">
-        <span className="profile-completion-reward-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-sky-200 bg-sky-50 text-sky-600">
+      <div className="profile-completion-reward mt-3 flex items-center gap-2.5 rounded-[16px] border border-[#DDD5C7] bg-[#F4EFE6] p-2.5 dark:border-[#2E2A24] dark:bg-[#23201B]">
+        <span className="profile-completion-reward-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#C9D6FF] bg-[#E8EEFF] text-[#1B4BFF] dark:border-[#4F7BFF]/40 dark:bg-[#172554] dark:text-[#7FA2FF]">
           <SparkIcon />
         </span>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold leading-4 text-slate-700 sm:text-xs">
+          <p className="text-[11px] font-semibold leading-4 text-[#57524A] sm:text-xs dark:text-[#BFB8AC]">
             {getRewardCopy(guide)}
           </p>
         </div>
@@ -265,10 +265,10 @@ export function ProfileCompletionTracker({
             }
           }}
           disabled={primaryAction.disabled || isLoading || isClaimingReward}
-          className={`inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-[14px] px-3.5 text-[13px] font-black transition ${
+          className={`inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-[12px] px-3.5 text-[13px] font-bold transition ${
             primaryAction.disabled || isLoading || isClaimingReward
-              ? "cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400"
-              : "bg-[linear-gradient(135deg,#2563eb,#0ea5e9)] text-white shadow-[0_10px_24px_rgba(37,99,235,0.18)]"
+              ? "cursor-not-allowed border border-[#DDD5C7] bg-[#EFE9DC] text-[#7C756B] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#8D8579]"
+              : "bg-[#1B4BFF] text-white shadow-[0_2px_0_#102A7A] hover:bg-[#153ED9] dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
           }`}
         >
           {isClaimingReward && primaryAction.step === "claim_reward"

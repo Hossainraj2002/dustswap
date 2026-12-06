@@ -13,7 +13,7 @@ const OPENOCEAN_REFERRER_ADDRESS =
 const WIDGET_BASE_CONFIG = {
   variant: "compact",
   subvariant: "default",
-  slippage: 0.03,
+  slippage: 0.01,
   fromChain: BASE_CHAIN_ID,
   toChain: BASE_CHAIN_ID,
   fromToken: NATIVE_ETH,
@@ -23,43 +23,44 @@ const WIDGET_BASE_CONFIG = {
   defaultToToken: USDC_ADDRESS,
 } as const;
 
-const DUSTSWAP_OPENOCEAN_DARK_THEME = {
+const DUSTSWAP_OPENOCEAN_LIGHT_THEME = {
   palette: {
     primary: {
-      main: "#0052ff",
+      main: "#1B4BFF",
     },
     secondary: {
-      main: "#38bdf8",
+      main: "#157347",
     },
     background: {
-      default: "#222037",
-      paper: "#29273D",
+      default: "#FCFBF8",
+      paper: "#EFE9DC",
     },
     text: {
-      primary: "#ffffff",
-      secondary: "#8C7F8C",
+      primary: "#161513",
+      secondary: "#57524A",
     },
     grey: {
-      200: "#EEEFF2",
-      300: "#D5DAE1",
-      700: "#555B62",
-      800: "#373F48",
+      200: "#EFE9DC",
+      300: "#DDD5C7",
+      700: "#57524A",
+      800: "#161513",
     },
   },
   shape: {
     borderRadius: 12,
     borderRadiusSecondary: 12,
-    borderRadiusTertiary: 24,
+    borderRadiusTertiary: 18,
   },
   typography: {
-    fontFamily: "Inter, sans-serif",
+    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
   },
   container: {
-    boxShadow: "0px 8px 32px rgba(0, 0, 0, 0.08)",
-    borderRadius: "16px",
+    border: "1px solid #DDD5C7",
+    boxShadow: "0 2px 0 #DDD5C7, 0 12px 28px rgba(22, 21, 19, 0.05)",
+    borderRadius: "18px",
   },
   playground: {
-    background: "#17122B",
+    background: "#F4EFE6",
   },
   components: {
     MuiCard: {
@@ -68,9 +69,65 @@ const DUSTSWAP_OPENOCEAN_DARK_THEME = {
     MuiTabs: {
       styleOverrides: {
         root: {
-          backgroundColor: "#29273D",
+          backgroundColor: "#EFE9DC",
           ".MuiTabs-indicator": {
-            backgroundColor: "#17122b",
+            backgroundColor: "#FCFBF8",
+          },
+        },
+      },
+    },
+  },
+} as const;
+
+const DUSTSWAP_OPENOCEAN_DARK_THEME = {
+  palette: {
+    primary: {
+      main: "#4F7BFF",
+    },
+    secondary: {
+      main: "#4ADE80",
+    },
+    background: {
+      default: "#1A1815",
+      paper: "#23201B",
+    },
+    text: {
+      primary: "#F4EFE6",
+      secondary: "#BFB8AC",
+    },
+    grey: {
+      200: "#2E2A24",
+      300: "#433E35",
+      700: "#8D8579",
+      800: "#23201B",
+    },
+  },
+  shape: {
+    borderRadius: 12,
+    borderRadiusSecondary: 12,
+    borderRadiusTertiary: 18,
+  },
+  typography: {
+    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+  },
+  container: {
+    border: "1px solid #2E2A24",
+    boxShadow: "0 2px 0 #0A0908, 0 18px 40px rgba(0, 0, 0, 0.36)",
+    borderRadius: "18px",
+  },
+  playground: {
+    background: "#12110F",
+  },
+  components: {
+    MuiCard: {
+      defaultProps: { variant: "filled" },
+    },
+    MuiTabs: {
+      styleOverrides: {
+        root: {
+          backgroundColor: "#23201B",
+          ".MuiTabs-indicator": {
+            backgroundColor: "#1A1815",
           },
         },
       },
@@ -80,15 +137,15 @@ const DUSTSWAP_OPENOCEAN_DARK_THEME = {
 
 function OpenOceanWidgetLoading() {
   return (
-    <div className="w-full rounded-[16px] bg-white p-6 shadow-[0px_8px_32px_rgba(0,0,0,0.08)] dark:border dark:border-white/10 dark:bg-[rgba(11,18,32,0.9)] dark:shadow-[0_24px_80px_rgba(0,0,0,0.34)]">
-      <div className="mb-8 h-8 w-24 rounded-xl bg-slate-100 dark:bg-white/10" />
+    <div className="w-full rounded-[18px] border border-[var(--ds-border-soft)] bg-[var(--ds-bg-elevated)] p-6 shadow-[var(--ds-shadow-card)]">
+      <div className="mb-8 h-8 w-24 rounded-xl bg-[var(--ds-bg-muted)]" />
       <div className="space-y-5">
-        <div className="h-28 rounded-2xl bg-slate-100 dark:bg-white/10" />
-        <div className="mx-auto h-11 w-11 rounded-full bg-slate-100 dark:bg-white/10" />
-        <div className="h-28 rounded-2xl bg-slate-100 dark:bg-white/10" />
-        <div className="h-16 rounded-2xl bg-sky-100 dark:bg-sky-400/15" />
+        <div className="h-28 rounded-2xl bg-[var(--ds-bg-muted)]" />
+        <div className="mx-auto h-11 w-11 rounded-full bg-[var(--ds-bg-muted)]" />
+        <div className="h-28 rounded-2xl bg-[var(--ds-bg-muted)]" />
+        <div className="h-14 rounded-2xl bg-[var(--ds-bg-soft)]" />
       </div>
-      <div className="mx-auto mt-8 h-4 w-40 rounded-full bg-slate-100 dark:bg-white/10" />
+      <div className="mx-auto mt-8 h-4 w-40 rounded-full bg-[var(--ds-bg-muted)]" />
     </div>
   );
 }
@@ -108,9 +165,11 @@ export default function SwapPageClient() {
   const config = useMemo(
     () => ({
       ...WIDGET_BASE_CONFIG,
-      // Use OpenOcean's official mode/theme API with only DustSwap's blue accent changed.
       appearance: resolvedTheme,
-      theme: resolvedTheme === "dark" ? DUSTSWAP_OPENOCEAN_DARK_THEME : undefined,
+      theme:
+        resolvedTheme === "dark"
+          ? DUSTSWAP_OPENOCEAN_DARK_THEME
+          : DUSTSWAP_OPENOCEAN_LIGHT_THEME,
       referrer: {
         address: OPENOCEAN_REFERRER_ADDRESS,
         fee: "0.25",
@@ -126,11 +185,19 @@ export default function SwapPageClient() {
   );
 
   return (
-    <main
-      className="flex flex-col items-center justify-center overflow-x-hidden bg-transparent px-0 py-6 sm:px-4 sm:py-8"
+    <div
+      className="flex flex-col items-center justify-center overflow-x-hidden bg-[var(--ds-bg-app)] px-3 py-6 sm:px-6 sm:py-10"
       style={{ minHeight: "calc(100dvh - 100px)" }}
     >
-      <div className="mx-auto flex w-full max-w-[420px] justify-center">
+      <div className="mb-6 text-center">
+        <h1 className="font-editorial text-[34px] font-semibold leading-[1.08] tracking-[-0.025em] text-[var(--ds-text-primary)] sm:text-[42px]">
+          Swap &amp; Bridge
+        </h1>
+        <p className="mt-1.5 text-sm text-[var(--ds-text-secondary)]">
+          Best-route swaps across Base and supported chains with OpenOcean routing.
+        </p>
+      </div>
+      <div className="mx-auto flex w-full max-w-[432px] justify-center">
         <div className="dustswap-openocean-widget w-full min-w-0">
           <OpenOceanWidget
             key={resolvedTheme}
@@ -165,6 +232,6 @@ export default function SwapPageClient() {
           }
         }
       `}</style>
-    </main>
+    </div>
   );
 }

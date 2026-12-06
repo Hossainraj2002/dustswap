@@ -472,7 +472,7 @@ function formatProgressValue(quest: QuestItem, value: number) {
 function StatusPill({ quest }: { quest: QuestItem }) {
   if (quest.progress?.completedAt) {
     return (
-      <span className="quest-status-pill rounded-full border border-emerald-200/90 bg-emerald-50/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+      <span className="quest-status-pill rounded-full border border-[#B6E2CA] bg-[#DFF2E8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#157347] dark:border-[#157347]/40 dark:bg-[#157347]/20 dark:text-[#4ADE80]">
         Completed
       </span>
     );
@@ -480,7 +480,7 @@ function StatusPill({ quest }: { quest: QuestItem }) {
 
   if (quest.progress?.status === "retry_required") {
     return (
-      <span className="quest-status-pill rounded-full border border-amber-200/90 bg-amber-50/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-700">
+      <span className="quest-status-pill rounded-full border border-[#F5C2C7] bg-[#FFF5F5] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#B42318] dark:border-[#5C2329] dark:bg-[#2A1517] dark:text-[#F87171]">
         Retry
       </span>
     );
@@ -488,7 +488,7 @@ function StatusPill({ quest }: { quest: QuestItem }) {
 
   if (quest.progress?.status === "pending_review") {
     return (
-      <span className="quest-status-pill rounded-full border border-sky-200/90 bg-sky-50/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-700">
+      <span className="quest-status-pill rounded-full border border-[#C9D6FF] bg-[#E8EEFF] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#102A7A] dark:border-[#4F7BFF]/35 dark:bg-[#172554]/50 dark:text-[#BFD1FF]">
         Pending Review
       </span>
     );
@@ -496,7 +496,7 @@ function StatusPill({ quest }: { quest: QuestItem }) {
 
   if (quest.progressWindow === "daily" || quest.progressWindow === "weekly") {
     return (
-      <span className="quest-status-pill rounded-full border border-sky-200/90 bg-sky-50/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-700">
+      <span className="quest-status-pill rounded-full border border-[#C9D6FF] bg-[#E8EEFF] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#1B4BFF] dark:border-[#4F7BFF]/35 dark:bg-[#172554]/50 dark:text-[#7FA2FF]">
         {formatResetCountdown(quest.progressWindow)}
       </span>
     );
@@ -504,14 +504,14 @@ function StatusPill({ quest }: { quest: QuestItem }) {
 
   if (quest.endsAt) {
     return (
-      <span className="quest-status-pill rounded-full border border-rose-200/90 bg-rose-50/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-rose-700">
+      <span className="quest-status-pill rounded-full border border-[#F5C2C7] bg-[#FFF5F5] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#B42318] dark:border-[#5C2329] dark:bg-[#2A1517] dark:text-[#F87171]">
         {formatEndCountdown(quest.endsAt)}
       </span>
     );
   }
 
   return (
-    <span className="quest-status-pill rounded-full border border-slate-200/90 bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+    <span className="quest-status-pill rounded-full border border-[#DDD5C7] bg-[#EFE9DC] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#57524A] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]">
       Open
     </span>
   );
@@ -519,7 +519,7 @@ function StatusPill({ quest }: { quest: QuestItem }) {
 
 function WindowPill({ quest }: { quest: QuestItem }) {
   return (
-    <span className="quest-window-pill rounded-full border border-slate-200/90 bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-600">
+    <span className="quest-window-pill rounded-full border border-[#DDD5C7] bg-[#FCFBF8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#57524A] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]">
       {formatWindowLabel(quest.progressWindow)}
     </span>
   );
@@ -527,7 +527,7 @@ function WindowPill({ quest }: { quest: QuestItem }) {
 
 function CompletedStamp() {
   return (
-    <div className="pointer-events-none absolute inset-x-[-8%] top-6 rotate-[-10deg] border-y border-emerald-200 bg-emerald-50/95 py-1 text-center text-[9px] font-black tracking-[0.46em] text-emerald-700">
+    <div className="pointer-events-none absolute inset-x-[-8%] top-6 rotate-[-10deg] border-y border-[#B6E2CA] bg-[#DFF2E8]/95 py-1 text-center text-[9px] font-bold tracking-[0.44em] text-[#157347] dark:border-[#157347]/40 dark:bg-[#143726]/95 dark:text-[#4ADE80]">
       COMPLETED
     </div>
   );
@@ -541,11 +541,11 @@ function InfoChip({
   value: string;
 }) {
   return (
-    <div className="quest-info-chip rounded-2xl border border-slate-200/80 bg-white/85 px-3 py-2 shadow-[0_10px_30px_rgba(148,163,184,0.08)]">
-      <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+    <div className="quest-info-chip rounded-[14px] border border-[#DDD5C7] bg-[#F4EFE6] px-3 py-2 dark:border-[#2E2A24] dark:bg-[#23201B]">
+      <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#7C756B] dark:text-[#8D8579]">
         {label}
       </p>
-      <p className="mt-1 text-sm font-semibold text-slate-900">{value}</p>
+      <p className="mt-1 truncate font-mono text-sm font-bold tabular-nums text-[#161513] dark:text-[#F4EFE6]">{value}</p>
     </div>
   );
 }
@@ -553,10 +553,10 @@ function InfoChip({
 function SectionBadge({ label, count }: { label: string; count: number }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="quest-section-badge rounded-full border border-sky-200/90 bg-white/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-sky-700 shadow-[0_10px_24px_rgba(59,130,246,0.08)]">
+      <span className="quest-section-badge rounded-full border border-[#C9D6FF] bg-[#E8EEFF] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#1B4BFF] dark:border-[#4F7BFF]/35 dark:bg-[#172554]/50 dark:text-[#7FA2FF]">
         {label}
       </span>
-      <span className="text-[11px] font-medium text-slate-500">
+      <span className="text-[11px] font-medium text-[#7C756B] dark:text-[#8D8579]">
         {count} quest{count === 1 ? "" : "s"}
       </span>
     </div>
@@ -575,7 +575,7 @@ function CategorySectionIntro({
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h3 className="text-xl font-semibold tracking-[-0.02em] text-slate-950 sm:text-[1.65rem]">
+        <h3 className="font-editorial text-2xl font-medium tracking-[-0.02em] text-[#161513] sm:text-[1.75rem] dark:text-[#F4EFE6]">
           {title}
         </h3>
       </div>
@@ -874,7 +874,6 @@ export function QuestBoard() {
   }, [onchainQuests]);
 
   const primaryQuests = categoryFilter === "social" ? socialQuests : onchainQuests;
-  const secondaryQuests = categoryFilter === "social" ? onchainQuests : socialQuests;
 
   const completedCount = visibleQuests.filter(
     (quest) => quest.progress?.completedAt
@@ -1376,16 +1375,16 @@ export function QuestBoard() {
     return (
       <article
         key={quest.id}
-        className="quest-card relative flex flex-col gap-3 overflow-hidden rounded-[24px] border border-white/80 bg-white/72 p-3.5 shadow-[0_18px_48px_rgba(15,23,42,0.08)] backdrop-blur-xl"
+        className="quest-card relative flex flex-col gap-3 overflow-hidden rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] p-4 shadow-[0_2px_0_#DDD5C7,0_8px_22px_rgba(22,21,19,0.04)] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none"
       >
         {isDone ? <CompletedStamp /> : null}
 
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7C756B] dark:text-[#8D8579]">
               {quest.category} / {quest.platform}
             </p>
-            <h2 className="mt-1.5 text-[17px] font-semibold tracking-[-0.02em] text-slate-950">
+            <h2 className="mt-1.5 text-[16px] font-bold tracking-[-0.01em] text-[#161513] dark:text-[#F4EFE6]">
               {quest.title}
             </h2>
           </div>
@@ -1397,7 +1396,7 @@ export function QuestBoard() {
         </div>
 
         {quest.description ? (
-          <p className="text-[13px] leading-5 text-slate-600">{quest.description}</p>
+          <p className="text-[13px] leading-5 text-[#57524A] dark:text-[#BFB8AC]">{quest.description}</p>
         ) : null}
 
         <div className="grid grid-cols-2 gap-2">
@@ -1408,9 +1407,9 @@ export function QuestBoard() {
         {quest.actionType === "swap_volume" ||
         quest.actionType === "swap_count" ||
         isSweepQuest(quest) ? (
-          <div className="quest-action-panel rounded-[20px] border border-slate-200/80 bg-white/88 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]">
+          <div className="quest-action-panel rounded-[16px] border border-[#DDD5C7] bg-[#F4EFE6]/70 p-3 dark:border-[#2E2A24] dark:bg-[#23201B]">
             <div className="flex items-center justify-between text-[13px]">
-              <span className="text-slate-500">
+              <span className="text-[#57524A] dark:text-[#BFB8AC]">
                 {quest.actionType === "swap_count"
                   ? "Current swaps"
                   : quest.actionType === "sweep_count"
@@ -1421,17 +1420,17 @@ export function QuestBoard() {
                         ? "Tokens swept"
                         : "Current volume"}
               </span>
-              <span className="font-semibold text-slate-900">
+              <span className="font-mono font-bold tabular-nums text-[#161513] dark:text-[#F4EFE6]">
                 {formatProgressValue(quest, progressValue)}
               </span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#DDD5C7] dark:bg-[#2E2A24]">
               <div
-                className="h-full rounded-full bg-[linear-gradient(90deg,#1d4ed8,#38bdf8)]"
+                className="h-full rounded-full bg-[#1B4BFF] dark:bg-[#4F7BFF]"
                 style={{ width: `${percent}%` }}
               />
             </div>
-            <p className="mt-2 text-[11px] text-slate-500">
+            <p className="mt-2 text-[11px] text-[#7C756B] dark:text-[#8D8579]">
               {isSweepQuest(quest)
                 ? "Sweep progress updates moments after your sweep confirms."
                 : "Volume tracking can take up to 10 minutes."}
@@ -1439,7 +1438,7 @@ export function QuestBoard() {
             <div className="mt-3 flex gap-2">
               <Link
                 href={questUrl || (isSweepQuest(quest) ? "/dustsweep" : "/swap")}
-                className="inline-flex flex-1 items-center justify-center rounded-2xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700"
+                className="inline-flex flex-1 items-center justify-center rounded-[12px] bg-[#1B4BFF] px-4 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
               >
                 {isDone
                   ? isSweepQuest(quest)
@@ -1451,34 +1450,34 @@ export function QuestBoard() {
                 type="button"
                 onClick={() => void handleOnchainRefresh()}
                 disabled={isRefreshing}
-                className="quest-outline-action rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="quest-outline-action rounded-[12px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#161513] transition hover:border-[#1B4BFF] hover:text-[#1B4BFF] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#433E35] dark:bg-[#1A1815] dark:text-[#F4EFE6]"
               >
                 {isRefreshing ? "Checking" : "Verify"}
               </button>
             </div>
           </div>
         ) : isDiscordQuest ? (
-          <div className="quest-action-panel rounded-[20px] border border-slate-200/80 bg-white/88 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]">
+          <div className="quest-action-panel rounded-[16px] border border-[#DDD5C7] bg-[#F4EFE6]/70 p-3 dark:border-[#2E2A24] dark:bg-[#23201B]">
             <div className="space-y-3">
               {isDiscordConnected ? (
-                <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+                <div className="flex items-center gap-3 rounded-[12px] border border-[#DDD5C7] bg-[#FCFBF8] px-3 py-2.5 dark:border-[#2E2A24] dark:bg-[#1A1815]">
                   {linkedDiscordAccount?.profileImageUrl ? (
                     <img
                       src={linkedDiscordAccount.profileImageUrl}
                       alt="Connected Discord profile"
-                      className="h-10 w-10 rounded-full border border-white object-cover"
+                      className="h-10 w-10 rounded-full border border-[#DDD5C7] object-cover dark:border-[#2E2A24]"
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-xs font-black text-slate-500">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#EFE9DC] text-xs font-bold text-[#57524A] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]">
                       D
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-slate-950">
+                    <p className="truncate text-sm font-bold text-[#161513] dark:text-[#F4EFE6]">
                       {discordDisplayName}
                     </p>
-                    <p className="text-[11px] font-medium text-slate-500">
+                    <p className="text-[11px] font-medium text-[#57524A] dark:text-[#BFB8AC]">
                       {isDone || isDiscordJoined
                         ? "Joined Discord verified"
                         : "Not joined yet"}
@@ -1492,7 +1491,7 @@ export function QuestBoard() {
                   type="button"
                   onClick={() => void handleConnectDiscord()}
                   disabled={isConnectingDiscord}
-                  className="w-full rounded-2xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="w-full rounded-[12px] bg-[#1B4BFF] px-4 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
                 >
                   {isConnectingDiscord ? "Connecting..." : "Connect Discord"}
                 </button>
@@ -1507,7 +1506,7 @@ export function QuestBoard() {
                         }
                       }}
                       disabled={!discordInviteUrl}
-                    className="quest-outline-action w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="quest-outline-action w-full rounded-[12px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-2.5 text-sm font-bold text-[#161513] transition hover:border-[#1B4BFF] hover:text-[#1B4BFF] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#433E35] dark:bg-[#1A1815] dark:text-[#F4EFE6]"
                     >
                       Join Discord
                     </button>
@@ -1516,7 +1515,7 @@ export function QuestBoard() {
                     type="button"
                     onClick={() => void handleVerifyDiscordJoin(quest)}
                     disabled={isPending || isDone || isConnectingDiscord}
-                    className="w-full rounded-2xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="w-full rounded-[12px] bg-[#1B4BFF] px-4 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
                   >
                     {isDone
                       ? "Verified"
@@ -1529,125 +1528,141 @@ export function QuestBoard() {
             </div>
           </div>
         ) : isPostLinkQuest ? (
-          <div className="quest-action-panel rounded-[20px] border border-slate-200/80 bg-white/88 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]">
+          <div className="quest-action-panel rounded-[16px] border border-[#DDD5C7] bg-[#F4EFE6]/70 p-3 dark:border-[#2E2A24] dark:bg-[#23201B]">
             <div className="space-y-2.5">
               {quest.rules.composeText ? (
-                <p className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[12px] leading-5 text-slate-600">
+                <p className="rounded-[12px] border border-[#DDD5C7] bg-[#FCFBF8] px-3 py-2.5 text-[12px] leading-5 text-[#57524A] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#BFB8AC]">
                   {quest.rules.composeText}
                 </p>
               ) : null}
               {showPostRequirementHint ? (
-                <p className="rounded-2xl border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] font-medium leading-5 text-rose-700">
+                <p className="rounded-[12px] border border-[#F5C2C7] bg-[#FFF5F5] px-3 py-2 text-[12px] font-medium leading-5 text-[#B42318] dark:border-[#5C2329] dark:bg-[#2A1517] dark:text-[#F87171]">
                   {postRequirementHint}
                 </p>
               ) : null}
               {shareReferralMessage && !xLocked ? (
-                <p className="rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] font-medium leading-5 text-amber-800">
+                <p className="rounded-[12px] border border-[#C9D6FF] bg-[#E8EEFF] px-3 py-2 text-[12px] font-medium leading-5 text-[#102A7A] dark:border-[#4F7BFF]/35 dark:bg-[#172554]/50 dark:text-[#BFD1FF]">
                   {shareReferralMessage}
                 </p>
               ) : null}
-              <button
-                type="button"
-                onClick={() => {
-                  if (xLocked) {
-                    void handleConnectX("/quests");
-                    return;
-                  }
-
-                  clearPostVerificationFailure(quest.id);
-                  clearQuestInlineError(quest.id);
-                  if (shareReferralMessage) {
-                    setQuestInlineError(quest.id, shareReferralMessage);
-                    return;
-                  }
-                  if (questUrl) {
-                    openExternal(questUrl);
-                  }
-                }}
-                disabled={!xLocked && !questUrl}
-                className="quest-outline-action w-full rounded-2xl border border-sky-200 bg-white px-4 py-2.5 text-sm font-semibold text-sky-700 transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {xLocked ? "Connect X" : quest.ctaLabel || (isReplyQuest ? "Open Post" : "Open Composer")}
-              </button>
-              <input
-                value={postInputs[quest.id] || ""}
-                onChange={(event) =>
-                  {
-                    clearQuestInlineError(quest.id);
-                    clearPostVerificationFailure(quest.id);
-                    setPostInputs((current) => ({
-                      ...current,
-                      [quest.id]: event.target.value,
-                    }));
-                  }
-                }
-                placeholder={isReplyQuest ? "Paste your X reply link" : "Paste your X post link"}
-                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-sky-300"
-              />
-              {inlineError ? (
-                <p className="rounded-2xl border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] font-medium leading-5 text-rose-700">
-                  {inlineError}
-                </p>
-              ) : null}
-              <button
-                type="button"
-                onClick={() => void handleVerifyPost(quest)}
-                disabled={isPending || isDone || isConnectingX}
-                className="w-full rounded-2xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {xLocked
-                  ? "Connect X"
-                  : isDone
-                    ? "Verified"
-                    : isPending
-                      ? "Verifying..."
-                      : isReplyQuest
-                        ? "Verify Reply"
-                        : "Verify Post"}
-              </button>
+              {xLocked ? (
+                <button
+                  type="button"
+                  onClick={() => void handleConnectX("/quests")}
+                  disabled={isPending || isDone || isConnectingX}
+                  className="w-full rounded-[12px] bg-[#1B4BFF] px-4 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
+                >
+                  {isConnectingX ? "Connecting X..." : "Connect X"}
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearPostVerificationFailure(quest.id);
+                      clearQuestInlineError(quest.id);
+                      if (shareReferralMessage) {
+                        setQuestInlineError(quest.id, shareReferralMessage);
+                        return;
+                      }
+                      if (questUrl) {
+                        openExternal(questUrl);
+                      }
+                    }}
+                    disabled={!questUrl}
+                    className="quest-outline-action w-full rounded-[12px] border border-[#C9D6FF] bg-[#FCFBF8] px-4 py-2.5 text-sm font-bold text-[#1B4BFF] transition hover:bg-[#E8EEFF] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#4F7BFF]/40 dark:bg-[#1A1815] dark:text-[#7FA2FF]"
+                  >
+                    {quest.ctaLabel || (isReplyQuest ? "Open Post" : "Open Composer")}
+                  </button>
+                  <input
+                    value={postInputs[quest.id] || ""}
+                    onChange={(event) =>
+                      {
+                        clearQuestInlineError(quest.id);
+                        clearPostVerificationFailure(quest.id);
+                        setPostInputs((current) => ({
+                          ...current,
+                          [quest.id]: event.target.value,
+                        }));
+                      }
+                    }
+                    placeholder={isReplyQuest ? "Paste your X reply link" : "Paste your X post link"}
+                    className="w-full rounded-[12px] border border-[#DDD5C7] bg-[#FCFBF8] px-3.5 py-2.5 text-sm text-[#161513] outline-none placeholder:text-[#7C756B] focus:border-[#1B4BFF] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#F4EFE6] dark:placeholder:text-[#8D8579]"
+                  />
+                  {inlineError ? (
+                    <p className="rounded-[12px] border border-[#F5C2C7] bg-[#FFF5F5] px-3 py-2 text-[12px] font-medium leading-5 text-[#B42318] dark:border-[#5C2329] dark:bg-[#2A1517] dark:text-[#F87171]">
+                      {inlineError}
+                    </p>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => void handleVerifyPost(quest)}
+                    disabled={isPending || isDone}
+                    className="w-full rounded-[12px] bg-[#1B4BFF] px-4 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
+                  >
+                    {isDone
+                      ? "Verified"
+                      : isPending
+                        ? "Verifying..."
+                        : isReplyQuest
+                          ? "Verify Reply"
+                          : "Verify Post"}
+                  </button>
+                </>
+              )}
             </div>
           </div>
         ) : (
-          <div className="quest-action-panel rounded-[20px] border border-slate-200/80 bg-white/88 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]">
+          <div className="quest-action-panel rounded-[16px] border border-[#DDD5C7] bg-[#F4EFE6]/70 p-3 dark:border-[#2E2A24] dark:bg-[#23201B]">
             <div className="grid gap-2">
-              <button
-                type="button"
-                onClick={() => void handleDelayQuestStart(quest)}
-                disabled={(!questUrl && !xLocked) || isPending || isDone || isPendingReview}
-                className="quest-outline-action w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isDone
-                  ? "Task Completed"
-                  : isPendingReview
-                    ? "Pending Review"
-                    : isPending
-                      ? "Opening..."
-                      : primaryLabel}
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleDelayVerify(quest)}
-                disabled={
-                  (!xLocked && !canVerifyDelay) ||
-                  isPending ||
-                  isDone ||
-                  isConnectingX ||
-                  isPendingReview
-                }
-                className="w-full rounded-2xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {xLocked
-                  ? "Connect X"
-                  : isDone
-                    ? "Verified"
-                    : isPendingReview
-                      ? "Pending Review"
-                      : isPending
-                        ? "Checking..."
-                        : countdownLabel || "Verify"}
-              </button>
+              {xLocked ? (
+                <button
+                  type="button"
+                  onClick={() => void handleConnectX("/quests")}
+                  disabled={isPending || isDone || isConnectingX || isPendingReview}
+                  className="w-full rounded-[12px] bg-[#1B4BFF] px-4 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
+                >
+                  {isConnectingX ? "Connecting X..." : "Connect X"}
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelayQuestStart(quest)}
+                    disabled={!questUrl || isPending || isDone || isPendingReview}
+                    className="quest-outline-action w-full rounded-[12px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-2.5 text-sm font-bold text-[#161513] transition hover:border-[#1B4BFF] hover:text-[#1B4BFF] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#433E35] dark:bg-[#1A1815] dark:text-[#F4EFE6]"
+                  >
+                    {isDone
+                      ? "Task Completed"
+                      : isPendingReview
+                        ? "Pending Review"
+                        : isPending
+                          ? "Opening..."
+                          : primaryLabel}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelayVerify(quest)}
+                    disabled={
+                      !canVerifyDelay ||
+                      isPending ||
+                      isDone ||
+                      isPendingReview
+                    }
+                    className="w-full rounded-[12px] bg-[#1B4BFF] px-4 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
+                  >
+                    {isDone
+                      ? "Verified"
+                      : isPendingReview
+                        ? "Pending Review"
+                        : isPending
+                          ? "Checking..."
+                          : countdownLabel || "Verify"}
+                  </button>
+                </>
+              )}
               {quest.progress?.status === "retry_required" ? (
-                <p className="text-[11px] text-amber-700">
+                <p className="text-[11px] font-medium text-[#B42318] dark:text-[#F87171]">
                   One more revisit is needed before this quest clears.
                 </p>
               ) : null}
@@ -1699,37 +1714,40 @@ export function QuestBoard() {
     >
       <PremiumQuestBackground />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-3 px-3 py-3 sm:px-5 sm:py-5 xl:max-w-6xl 2xl:max-w-[1360px]">
-        <section className="quest-hero-surface overflow-hidden rounded-[30px] border border-sky-100/90 bg-[radial-gradient(circle_at_top_left,rgba(0,82,255,0.16),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(14,165,233,0.18),transparent_36%),linear-gradient(135deg,#ffffff_0%,#f0f7ff_55%,#e0f2fe_100%)] shadow-[0_24px_80px_rgba(0,82,255,0.1)] backdrop-blur-xl">
-          <div className="flex flex-col gap-4 p-4 sm:p-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-4 px-3 py-4 pb-24 sm:px-5 sm:py-6 xl:max-w-6xl 2xl:max-w-[1360px]">
+        <section className="quest-hero-surface overflow-hidden rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] shadow-[0_2px_0_#DDD5C7,0_10px_28px_rgba(22,21,19,0.04)] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
+          <div className="flex flex-col gap-4 p-5 sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="max-w-2xl">
-                <h1 className="text-[28px] font-semibold tracking-[-0.04em] text-slate-950 sm:text-[34px]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#1B4BFF] dark:text-[#7FA2FF]">
+                  Quests &amp; Rewards
+                </p>
+                <h1 className="font-editorial mt-1 text-[30px] font-medium tracking-[-0.02em] text-[#161513] sm:text-[38px] dark:text-[#F4EFE6]">
                   Social and onchain quests.
                 </h1>
-                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
+                <p className="mt-2 max-w-xl text-sm leading-6 text-[#57524A] dark:text-[#BFB8AC]">
                   Start completing quests and earn Particle Points PP from every action. PP reflects your contribution to dustswap.
                 </p>
               </div>
 
               <div className="w-full max-w-sm">
                 {!isConnected ? (
-                  <div className="quest-connect-card rounded-[24px] border border-white/80 bg-white/82 p-3 shadow-[0_18px_44px_rgba(0,82,255,0.08)]">
+                  <div className="quest-connect-card rounded-[18px] border border-[#DDD5C7] bg-[#F4EFE6] p-3 dark:border-[#2E2A24] dark:bg-[#23201B]">
                     <WalletConnectButton
                       fullWidth
                       showDisconnect
                       connectLabel="Connect Wallet"
                       description="Connect your wallet to start quests and connect your X account."
-                      className="min-h-[46px] rounded-2xl border-sky-200 bg-[#0052ff] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_14px_30px_rgba(0,82,255,0.2)] hover:border-sky-300 hover:bg-sky-600 hover:text-white"
+                      className="min-h-[44px] rounded-[12px] border-transparent bg-[#1B4BFF] px-4 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] hover:bg-[#153ED9] hover:text-white"
                     />
                   </div>
                 ) : !isXConnected ? (
-                  <div className="quest-connect-card rounded-[24px] border border-white/80 bg-white/82 p-3 shadow-[0_18px_44px_rgba(0,82,255,0.08)]">
-                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                  <div className="quest-connect-card rounded-[18px] border border-[#DDD5C7] bg-[#F4EFE6] p-3 dark:border-[#2E2A24] dark:bg-[#23201B]">
+                    <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#7C756B] dark:text-[#8D8579]">
                       X Account
                     </p>
                     {savedXUsername ? (
-                      <p className="mb-2 truncate text-xs font-medium text-slate-500">
+                      <p className="mb-2 truncate text-xs font-medium text-[#57524A] dark:text-[#BFB8AC]">
                         Legacy saved: {savedXUsername}
                       </p>
                     ) : null}
@@ -1737,7 +1755,7 @@ export function QuestBoard() {
                       type="button"
                       onClick={() => void handleConnectX("/quests")}
                       disabled={isConnectingX}
-                      className="inline-flex w-full shrink-0 items-center justify-center rounded-2xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex w-full shrink-0 items-center justify-center rounded-[12px] bg-[#1B4BFF] px-4 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
                     >
                       {isConnectingX ? "Connecting..." : "Connect X"}
                     </button>
@@ -1772,34 +1790,54 @@ export function QuestBoard() {
         </section>
 
         {message ? (
-          <div className="rounded-2xl border border-emerald-200/90 bg-emerald-50/90 px-4 py-3 text-sm text-emerald-700 shadow-[0_16px_38px_rgba(22,163,74,0.08)]">
+          <div className="rounded-[16px] border border-[#B6E2CA] bg-[#DFF2E8] px-4 py-3 text-sm font-medium text-[#157347] dark:border-[#157347]/40 dark:bg-[#157347]/20 dark:text-[#4ADE80]">
             {message}
           </div>
         ) : null}
 
         {error ? (
-          <div className="rounded-2xl border border-rose-200/90 bg-rose-50/90 px-4 py-3 text-sm text-rose-700 shadow-[0_16px_38px_rgba(244,63,94,0.08)]">
+          <div className="rounded-[16px] border border-[#F5C2C7] bg-[#FFF5F5] px-4 py-3 text-sm font-medium text-[#B42318] dark:border-[#5C2329] dark:bg-[#2A1517] dark:text-[#F87171]">
             {error}
           </div>
         ) : null}
 
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-3.5">
           <div className="flex flex-col gap-2">
-            <div className="quest-tabs-surface inline-flex w-full rounded-[22px] border border-white/80 bg-white/70 p-1 shadow-[0_18px_40px_rgba(148,163,184,0.12)] backdrop-blur-xl sm:w-auto">
-              {CATEGORY_TABS.map((category) => (
-                <button
-                  key={category.key}
-                  type="button"
-                  onClick={() => setCategoryFilter(category.key)}
-                  className={`rounded-[16px] px-4 py-2 text-sm font-semibold transition ${
-                    categoryFilter === category.key
-                      ? "bg-sky-600 text-white shadow-[0_12px_24px_rgba(37,99,235,0.2)]"
-                      : "text-slate-600 hover:bg-sky-50 hover:text-slate-900"
-                  }`}
-                >
-                  {category.label}
-                </button>
-              ))}
+            <div
+              role="tablist"
+              aria-label="Quest categories"
+              className="quest-tabs-surface inline-flex w-full rounded-full border border-[#DDD5C7] bg-[#EFE9DC] p-1 sm:w-auto dark:border-[#2E2A24] dark:bg-[#23201B]"
+            >
+              {CATEGORY_TABS.map((category) => {
+                const count =
+                  category.key === "social" ? socialQuests.length : onchainQuests.length;
+                const active = categoryFilter === category.key;
+                return (
+                  <button
+                    key={category.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setCategoryFilter(category.key)}
+                    className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition sm:flex-initial ${
+                      active
+                        ? "bg-[#1B4BFF] text-white shadow-[0_2px_0_#102A7A] dark:bg-[#4F7BFF]"
+                        : "text-[#57524A] hover:text-[#161513] dark:text-[#BFB8AC] dark:hover:text-[#F4EFE6]"
+                    }`}
+                  >
+                    <span>{category.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums ${
+                        active
+                          ? "bg-white/20 text-white"
+                          : "bg-[#DDD5C7]/80 text-[#57524A] dark:bg-[#2E2A24] dark:text-[#BFB8AC]"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -1808,20 +1846,20 @@ export function QuestBoard() {
               {Array.from({ length: 6 }).map((_, index) => (
                 <div
                   key={index}
-                  className="animate-pulse rounded-[24px] border border-white/80 bg-white/72 p-4 backdrop-blur-xl"
+                  className="animate-pulse rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] p-4 dark:border-[#2E2A24] dark:bg-[#1A1815]"
                 >
-                  <div className="h-3 w-24 rounded bg-slate-200" />
-                  <div className="mt-3 h-5 w-2/3 rounded bg-slate-200" />
-                  <div className="mt-3 h-3.5 w-full rounded bg-slate-200" />
-                  <div className="mt-2 h-3.5 w-4/5 rounded bg-slate-200" />
-                  <div className="mt-4 h-20 rounded-2xl bg-slate-200" />
+                  <div className="h-3 w-24 rounded bg-[#EFE9DC] dark:bg-[#23201B]" />
+                  <div className="mt-3 h-5 w-2/3 rounded bg-[#EFE9DC] dark:bg-[#23201B]" />
+                  <div className="mt-3 h-3.5 w-full rounded bg-[#F4EFE6] dark:bg-[#23201B]" />
+                  <div className="mt-2 h-3.5 w-4/5 rounded bg-[#F4EFE6] dark:bg-[#23201B]" />
+                  <div className="mt-4 h-20 rounded-[14px] bg-[#EFE9DC] dark:bg-[#23201B]" />
                 </div>
               ))}
             </div>
           ) : (
             <div className="space-y-6">
               {primaryQuests.length === 0 ? (
-                <div className="quest-empty-state rounded-[24px] border border-dashed border-slate-200/90 bg-white/75 p-7 text-center text-sm text-slate-500 shadow-[0_18px_42px_rgba(148,163,184,0.08)] backdrop-blur-xl">
+                <div className="quest-empty-state rounded-[20px] border border-dashed border-[#C5BBAE] bg-[#FCFBF8] p-7 text-center text-sm text-[#57524A] dark:border-[#433E35] dark:bg-[#1A1815] dark:text-[#BFB8AC]">
                   {categoryFilter === "onchain"
                     ? "No active onchain quests are waiting for this wallet right now."
                     : "No active social quests are waiting for this wallet right now."}
@@ -1831,30 +1869,6 @@ export function QuestBoard() {
               ) : (
                 renderQuestGrid(socialQuests)
               )}
-
-              {secondaryQuests.length > 0 ? (
-                <section className="quest-secondary-surface space-y-4 rounded-[28px] border border-white/80 bg-white/60 p-4 shadow-[0_20px_50px_rgba(148,163,184,0.08)] backdrop-blur-xl sm:p-5">
-                  {categoryFilter === "social" ? (
-                    <>
-                      <CategorySectionIntro
-                        title="Onchain Quests"
-                        badgeLabel="Onchain"
-                        count={secondaryQuests.length}
-                      />
-                      {renderOnchainQuestSections()}
-                    </>
-                  ) : (
-                    <>
-                      <CategorySectionIntro
-                        title="Social quests"
-                        badgeLabel="Social"
-                        count={secondaryQuests.length}
-                      />
-                      {renderQuestGrid(socialQuests)}
-                    </>
-                  )}
-                </section>
-              ) : null}
             </div>
           )}
         </section>

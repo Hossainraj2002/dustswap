@@ -163,7 +163,7 @@ function MiniTokenIcon({
       <img
         src={token.logoURI}
         alt={token.symbol}
-        className={cx("shrink-0 rounded-full bg-white object-cover", className)}
+        className={cx("shrink-0 rounded-full bg-white object-cover dark:bg-white", className)}
       />
     );
   }
@@ -197,7 +197,7 @@ function RoutePill({ token, route }: { token: SelectedToken; route: DustSweepRou
       <img
         src={getDexIcon(route.dexName)}
         alt={dexLabel}
-        className="h-5 w-5 shrink-0 rounded-full bg-white object-contain p-px shadow-sm ring-1 ring-slate-200 dark:ring-white/10"
+        className="h-5 w-5 shrink-0 rounded-full bg-white object-contain p-px shadow-sm ring-1 ring-[#DDD5C7] dark:bg-white dark:ring-[#2E2A24]"
       />
     </div>
   );
@@ -266,11 +266,11 @@ export function RouteDisplay({
     (extraDexCount > 0 ? ` +${extraDexCount}` : "");
 
   return (
-    <div className="overflow-hidden rounded-[16px] border border-[#dbe3ff] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:border-blue-400/20 dark:bg-white/[0.04]">
+    <div className="overflow-hidden rounded-[16px] border border-[#C9D6FF] bg-[#FCFBF8] shadow-[0_2px_0_#DDD5C7] dark:border-[#4F7BFF]/25 dark:bg-[#1A1815] dark:shadow-none">
       {/* ── Header: title + meta on the left, estimated output on the right ── */}
       <div className="flex items-start justify-between gap-3 px-3.5 pt-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-blue-600 to-[#0052ff] text-white shadow-[0_6px_14px_-4px_rgba(0,82,255,0.5)]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#1B4BFF] text-white shadow-[0_2px_0_#102A7A] dark:bg-[#4F7BFF]">
             <BoltIcon />
           </span>
           <div className="min-w-0">
@@ -347,7 +347,7 @@ export function RouteDisplay({
                   key={icon}
                   src={icon}
                   alt=""
-                  className="h-5 w-5 rounded-full border-2 border-white bg-white object-contain shadow-sm dark:border-[#0e1830]"
+                  className="h-5 w-5 rounded-full border-2 border-[#FCFBF8] bg-white object-contain shadow-sm dark:border-[#1A1815] dark:bg-white"
                 />
               ))}
           </div>

@@ -79,7 +79,7 @@ export function SweepButton({
         href={getExplorerTxUrl(chainId, txHash as string)}
         target="_blank"
         rel="noreferrer"
-        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[15px] bg-emerald-500 px-4 text-base font-bold text-white shadow-[0_14px_28px_-10px_rgba(16,185,129,0.55)] transition-all hover:bg-emerald-600"
+        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#157347] px-4 text-base font-bold text-white shadow-[0_2px_0_#0E4D2F] transition-all hover:bg-[#105937]"
       >
         <CheckIcon />
         {visualState.label}
@@ -100,8 +100,8 @@ export function SweepButton({
           : visualState.state === "error"
             ? "bg-red-500 text-white shadow-[0_14px_28px_-10px_rgba(239,68,68,0.5)] hover:bg-red-600"
             : isBusy
-              ? "cursor-wait bg-blue-50 text-blue-500 dark:bg-blue-400/10 dark:text-blue-300"
-              : "cursor-not-allowed bg-slate-100 text-slate-400 dark:bg-white/[0.06] dark:text-slate-500",
+              ? "cursor-wait border border-[#1B4BFF]/25 bg-[var(--ds-bg-soft)] text-[#1B4BFF] dark:text-[#9BB6FF]"
+              : "cursor-not-allowed border border-[var(--ds-border-soft)] bg-[var(--ds-bg-muted)] text-[var(--ds-text-muted)]",
       )}
     >
       {isBusy ? <Spinner /> : null}

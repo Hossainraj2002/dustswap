@@ -24,9 +24,9 @@ function shortAddress(address: string) {
 }
 
 const DEFAULT_BUTTON_CLASS_NAME =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-[0_10px_24px_rgba(148,163,184,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-200 hover:bg-sky-50 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100 dark:shadow-[0_16px_40px_rgba(0,0,0,0.26)] dark:hover:border-sky-400/40 dark:hover:bg-sky-400/10 dark:hover:text-white";
+  "inline-flex min-h-[40px] shrink-0 whitespace-nowrap items-center justify-center gap-2 rounded-full border border-[#161513] bg-[#161513] px-4 py-2 text-[13px] font-semibold text-[#FCFBF8] shadow-[0_1px_0_rgba(22,21,19,0.2)] transition-all duration-150 hover:border-[#1B4BFF] hover:bg-[#1B4BFF] hover:text-white dark:border-[#F4EFE6] dark:bg-[#F4EFE6] dark:text-[#161513] dark:hover:border-[#4F7BFF] dark:hover:bg-[#4F7BFF] dark:hover:text-white";
 const CUSTOM_BUTTON_BASE_CLASS_NAME =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-200";
+  "inline-flex min-h-[42px] shrink-0 whitespace-nowrap items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-150";
 
 export function WalletConnectButton({
   className,
@@ -104,23 +104,23 @@ export function WalletConnectButton({
         <span
           className={cx(
             "h-2 w-2 rounded-full",
-            isConnected ? "bg-emerald-400" : "bg-sky-300"
+            isConnected ? "bg-[#34D399]" : "bg-[#8EA9FF]"
           )}
           aria-hidden="true"
         />
-        <span>{label}</span>
+        <span className="font-mono text-[12.5px] tracking-tight">{label}</span>
       </button>
 
       {showDisconnect && isConnected && address && menuOpen ? (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+0.5rem)] z-[80] min-w-[220px] rounded-[20px] border border-slate-200 bg-white p-2 shadow-[0_22px_48px_rgba(15,23,42,0.14)] dark:border-white/10 dark:bg-[#0b1220] dark:shadow-[0_24px_60px_rgba(0,0,0,0.36)]"
+          className="absolute right-0 top-[calc(100%+0.5rem)] z-[80] min-w-[224px] rounded-2xl border border-[var(--ds-border-soft)] bg-[var(--ds-bg-elevated)] p-2 shadow-[var(--ds-shadow-soft)]"
         >
-          <div className="rounded-[16px] bg-slate-50 px-3 py-2 dark:bg-white/[0.06]">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400 dark:text-slate-500">
+          <div className="rounded-xl border border-[var(--ds-border-soft)] bg-[var(--ds-bg-muted)] px-3 py-2.5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ds-text-muted)]">
               Connected
             </p>
-            <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
+            <p className="mt-1 font-mono text-sm font-semibold text-[var(--ds-text-primary)]">
               {shortAddress(address)}
             </p>
           </div>
@@ -132,7 +132,7 @@ export function WalletConnectButton({
               setMenuOpen(false);
               void disconnectWallet();
             }}
-            className="mt-2 flex w-full items-center justify-center rounded-[14px] border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-rose-400/40 dark:hover:bg-rose-400/10 dark:hover:text-rose-200"
+            className="mt-2 flex w-full items-center justify-center rounded-xl border border-[var(--ds-border-soft)] bg-[var(--ds-bg-elevated)] px-3 py-2 text-sm font-semibold text-[var(--ds-text-primary)] transition-colors hover:border-[#B42318]/40 hover:bg-[#FBE8E8] hover:text-[#B42318] dark:hover:bg-red-500/15 dark:hover:text-red-300"
           >
             Disconnect
           </button>

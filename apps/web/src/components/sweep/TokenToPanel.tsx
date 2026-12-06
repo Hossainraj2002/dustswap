@@ -62,14 +62,14 @@ export function TokenToPanel({
       </div>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[30px] font-bold leading-none tracking-[-0.02em] tabular-nums text-slate-900 dark:text-white">
+          <p className="truncate font-mono text-[32px] font-bold leading-none tracking-[-0.025em] tabular-nums text-[var(--ds-text-primary)]">
             {output || "0"}
           </p>
           <p
             className={
               estimatedUsd == null
-                ? "mt-2 truncate text-[13px] font-medium text-slate-400 dark:text-slate-500"
-                : "mt-2 truncate text-[13px] font-semibold text-emerald-600 dark:text-emerald-300"
+                ? "mt-2 truncate text-[13px] font-medium text-[var(--ds-text-muted)]"
+                : "mt-2 inline-flex items-center rounded-full bg-[var(--ds-success-bg)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--ds-success-text)]"
             }
           >
             {estimatedUsd == null ? "Waiting for route" : `≈ $${estimatedUsd.toFixed(2)} estimated`}
@@ -79,7 +79,12 @@ export function TokenToPanel({
         <button
           type="button"
           onClick={onOpenSelect}
-          className="sweep-select inline-flex h-11 shrink-0 items-center gap-2 px-3 text-[15px] font-bold text-slate-900 dark:text-white"
+          aria-label={
+            tokenOut
+              ? `Select receive token, current: ${tokenOut.symbol}`
+              : "Select receive token"
+          }
+          className="sweep-select inline-flex h-11 shrink-0 items-center gap-2 px-3 text-[15px] font-bold text-[#161513] dark:text-[#F4EFE6]"
         >
           {tokenOut ? (
             <TokenLogo token={tokenOut} size="sm" chainId={chainId} />

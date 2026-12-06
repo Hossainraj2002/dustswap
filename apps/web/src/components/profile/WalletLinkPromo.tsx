@@ -119,14 +119,14 @@ export function WalletLinkPromo({
             onClick={dismissModal}
           />
 
-          <section className="relative flex max-h-[7cm] w-full max-w-sm flex-col overflow-hidden rounded-[22px] border border-emerald-300/60 bg-[linear-gradient(160deg,#ffffff,#ecfdf5)] shadow-[0_30px_80px_rgba(5,150,105,0.35)] dark:border-emerald-400/20 dark:bg-[linear-gradient(160deg,#0b1220,#062a1d)]">
+          <section className="relative flex max-h-[7cm] w-full max-w-sm flex-col overflow-hidden rounded-[22px] border border-[#B6E2CA] bg-[#FCFBF8] shadow-[0_3px_0_#B6E2CA,0_24px_60px_rgba(22,21,19,0.2)] dark:border-[#157347]/40 dark:bg-[#1A1815]">
             <div className="flex items-start justify-between gap-2 px-4 pt-3">
               <div className="min-w-0">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.2em] text-white">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#157347] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.2em] text-white">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white dark:bg-white" />
                   Live
                 </span>
-                <h2 className="mt-1.5 text-base font-black leading-tight tracking-tight text-emerald-950 dark:text-emerald-50">
+                <h2 className="font-editorial mt-1.5 text-lg font-medium leading-tight tracking-[-0.02em] text-[#161513] dark:text-[#F4EFE6]">
                   Link your Base App wallet, get 1,000 PP
                 </h2>
               </div>
@@ -134,7 +134,7 @@ export function WalletLinkPromo({
                 type="button"
                 onClick={dismissModal}
                 aria-label="Close"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-white/80 text-emerald-700 transition hover:bg-white dark:border-emerald-400/20 dark:bg-white/5 dark:text-emerald-200"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#EFE9DC] text-[#57524A] transition hover:text-[#161513] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
               >
                 <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M6 6l12 12M18 6 6 18" />
@@ -143,9 +143,9 @@ export function WalletLinkPromo({
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-1 pt-1.5">
-              <p className="text-[11px] leading-4 text-emerald-800/80 dark:text-emerald-200/70">
+              <p className="text-[11px] leading-4 text-[#57524A] dark:text-[#BFB8AC]">
                 Connect your Base App wallet to your DustSwap account and claim{" "}
-                <span className="font-black text-emerald-700 dark:text-emerald-300">1,000 PP</span>{" "}
+                <span className="font-bold text-[#157347] dark:text-[#4ADE80]">1,000 PP</span>{" "}
                 instantly.
               </p>
 
@@ -153,7 +153,7 @@ export function WalletLinkPromo({
                 {BENEFITS.map((benefit) => (
                   <li
                     key={benefit.text}
-                    className="flex items-center gap-2 rounded-xl bg-white/70 px-2.5 py-1.5 text-[11px] font-semibold leading-tight text-emerald-950 dark:bg-white/[0.06] dark:text-emerald-50"
+                    className="flex items-center gap-2 rounded-[12px] border border-[#DDD5C7] bg-[#F4EFE6] px-2.5 py-1.5 text-[11px] font-semibold leading-tight text-[#161513] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#F4EFE6]"
                   >
                     <span className="text-sm leading-none" aria-hidden="true">
                       {benefit.icon}
@@ -168,14 +168,14 @@ export function WalletLinkPromo({
               <button
                 type="button"
                 onClick={claimFromModal}
-                className="w-full rounded-full bg-[linear-gradient(135deg,#059669,#22c55e)] px-4 py-2.5 text-sm font-black text-white shadow-[0_12px_26px_rgba(16,185,129,0.3)] transition hover:-translate-y-0.5"
+                className="w-full rounded-[12px] bg-[#157347] px-4 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#0D4D30] transition hover:-translate-y-0.5 hover:bg-[#115E3A]"
               >
                 Link wallet &amp; claim 1,000 PP
               </button>
               <button
                 type="button"
                 onClick={dismissModal}
-                className="mt-1.5 w-full text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700/60 transition hover:text-emerald-700 dark:text-emerald-300/50 dark:hover:text-emerald-300"
+                className="mt-1.5 w-full text-[10px] font-bold uppercase tracking-[0.18em] text-[#7C756B] transition hover:text-[#161513] dark:text-[#8D8579] dark:hover:text-[#F4EFE6]"
               >
                 Maybe later
               </button>

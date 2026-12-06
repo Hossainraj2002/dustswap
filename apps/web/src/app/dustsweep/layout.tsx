@@ -28,7 +28,7 @@ const dustSweepEmbed = JSON.stringify({
       name: "DustSweep",
       url: sweepUrl,
       splashImageUrl: siteLogo,
-      splashBackgroundColor: "#030305",
+      splashBackgroundColor: "#F4EFE6",
     },
   },
 });

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useAccount } from "wagmi";
 import { WalletConnectButton } from "@/components/wallet/WalletConnectButton";
-import { ThemeLongLogo } from "@/components/ThemeLongLogo";
 import { subscribeToDataInvalidation } from "@/lib/clientEvents";
 import {
   fetchLeaderboardHub,
@@ -259,7 +258,7 @@ function Avatar({
 
   return (
     <div
-      className={`flex ${sizeClass} items-center justify-center rounded-full border border-sky-100 bg-[linear-gradient(135deg,#eff6ff,#ffffff)] font-semibold text-sky-700 shadow-sm ${textClass}`}
+      className={`flex ${sizeClass} items-center justify-center rounded-full border border-[#C9D6FF] bg-[#E8EEFF] font-mono font-bold text-[#1B4BFF] dark:border-[#4F7BFF]/35 dark:bg-[#172554] dark:text-[#7FA2FF] ${textClass}`}
     >
       {getInitials(label)}
     </div>
@@ -278,22 +277,22 @@ function OverviewMetric({
   tone?: "white" | "blue" | "gold" | "mint";
 }) {
   const tones = {
-    white: "border-white/80 bg-white/90 text-slate-950",
-    blue: "border-sky-100 bg-sky-50/90 text-sky-950",
-    gold: "border-amber-100 bg-amber-50/90 text-amber-950",
-    mint: "border-emerald-100 bg-emerald-50/90 text-emerald-950",
+    white: "border-[#DDD5C7] bg-[#F4EFE6] text-[#161513] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#F4EFE6]",
+    blue: "border-[#C9D6FF] bg-[#E8EEFF] text-[#102A7A] dark:border-[#4F7BFF]/35 dark:bg-[#172554]/55 dark:text-[#E8EEFF]",
+    gold: "border-[#102A7A] bg-[#102A7A] text-white dark:border-[#4F7BFF]/45 dark:bg-[#1E3A8A] dark:text-[#F4EFE6]",
+    mint: "border-[#B6E2CA] bg-[#DFF2E8] text-[#157347] dark:border-[#157347]/40 dark:bg-[#157347]/20 dark:text-[#4ADE80]",
   };
 
   return (
     <div
       data-tone={tone}
-      className={`leaderboard-metric-card flex h-[1.5cm] min-h-[1.5cm] min-w-0 flex-col justify-center rounded-lg border px-2 py-1 shadow-[0_8px_22px_rgba(15,23,42,0.045)] ${tones[tone]}`}
+      className={`leaderboard-metric-card flex min-h-[58px] min-w-0 flex-col justify-center rounded-[12px] border px-2.5 py-2 ${tones[tone]}`}
     >
-      <p className="leaderboard-metric-label truncate text-[8px] font-semibold uppercase leading-none text-slate-500">
+      <p className={`leaderboard-metric-label truncate text-[8px] font-bold uppercase leading-none tracking-[0.16em] ${tone === "gold" ? "text-[#BFD1FF]" : "opacity-70"}`}>
         {label}
       </p>
-      <p className="mt-1 truncate text-[12px] font-bold leading-none">
-        {isLoading ? <span className="animate-pulse text-slate-300">...</span> : value}
+      <p className="mt-1 break-words font-mono text-[12px] font-bold leading-tight tabular-nums sm:text-[13px]">
+        {isLoading ? <span className="animate-pulse opacity-40">...</span> : value}
       </p>
     </div>
   );
@@ -307,14 +306,14 @@ function SkeletonTable({ type }: { type: LeaderboardBoardType }) {
       {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
-          className="grid h-[34px] items-center rounded-lg border border-slate-200 bg-white px-2"
+          className="grid h-[38px] items-center rounded-[10px] border border-[#DDD5C7] bg-[#FCFBF8] px-2.5 dark:border-[#2E2A24] dark:bg-[#1A1815]"
           style={columns}
         >
-          <div className="h-3 w-8 animate-pulse rounded-full bg-slate-200" />
-          <div className="h-6 w-24 animate-pulse rounded-full bg-slate-200" />
-          <div className="ml-auto h-3 w-14 animate-pulse rounded-full bg-slate-200" />
+          <div className="h-3 w-8 animate-pulse rounded-full bg-[#EFE9DC] dark:bg-[#23201B]" />
+          <div className="h-6 w-24 animate-pulse rounded-full bg-[#EFE9DC] dark:bg-[#23201B]" />
+          <div className="ml-auto h-3 w-14 animate-pulse rounded-full bg-[#EFE9DC] dark:bg-[#23201B]" />
           {type === "referral" ? (
-            <div className="ml-auto h-3 w-10 animate-pulse rounded-full bg-slate-200" />
+            <div className="ml-auto h-3 w-10 animate-pulse rounded-full bg-[#EFE9DC] dark:bg-[#23201B]" />
           ) : null}
         </div>
       ))}
@@ -398,10 +397,10 @@ function LeaderboardRow({
 }) {
   return (
     <div
-      className={`leaderboard-row grid h-[34px] items-center rounded-lg border px-2 transition-colors ${
+      className={`leaderboard-row grid h-[38px] items-center rounded-[10px] border px-2.5 transition-colors ${
         isViewer
-          ? "leaderboard-row-viewer border-sky-200 bg-sky-50/80"
-          : "leaderboard-row-normal border-slate-200 bg-white hover:border-slate-300"
+          ? "leaderboard-row-viewer border-[#C9D6FF] bg-[#E8EEFF]/80 dark:border-[#4F7BFF]/45 dark:bg-[#172554]/50"
+          : "leaderboard-row-normal border-[#DDD5C7] bg-[#FCFBF8] hover:border-[#C5BBAE] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:hover:border-[#433E35]"
       }`}
       style={{
         ...columns,
@@ -409,7 +408,7 @@ function LeaderboardRow({
         animationDelay: `${animationDelayMs}ms`,
       }}
     >
-      <div className="leaderboard-row-rank truncate text-xs font-semibold text-slate-700">#{entry.rank}</div>
+      <div className="leaderboard-row-rank truncate font-mono text-xs font-bold tabular-nums text-[#57524A] dark:text-[#BFB8AC]">#{entry.rank}</div>
       <div className="flex min-w-0 items-center gap-2">
         <Avatar
           src={avatarSrc || ""}
@@ -417,11 +416,11 @@ function LeaderboardRow({
           sizeClass="h-6 w-6"
           textClass="text-[9px]"
         />
-        <div className="leaderboard-row-user min-w-0 flex-1 truncate text-xs font-semibold text-slate-950">
+        <div className="leaderboard-row-user min-w-0 flex-1 truncate text-xs font-bold text-[#161513] dark:text-[#F4EFE6]">
           {label}
         </div>
         {badge ? (
-          <span className="leaderboard-row-badge rounded-full border border-sky-200 bg-white px-1.5 py-0 text-[9px] font-semibold text-sky-700">
+          <span className="leaderboard-row-badge rounded-full border border-[#C9D6FF] bg-[#FCFBF8] px-1.5 py-0 text-[9px] font-bold text-[#1B4BFF] dark:border-[#4F7BFF]/40 dark:bg-[#172554] dark:text-[#7FA2FF]">
             {badge}
           </span>
         ) : null}
@@ -723,40 +722,41 @@ export default function LeaderboardPage() {
   const viewerAddressLabel = normalizedAddress ? shortAddress(normalizedAddress) : "Connect wallet";
 
   return (
-    <main
-      className="theme-page min-h-[100dvh] bg-[#f6f8fb] px-3 pb-[calc(8rem+var(--safe-area-bottom))] pt-4 sm:px-5 sm:pb-16 sm:pt-6 md:px-8 md:pt-8"
-      style={{ minHeight: "100dvh" }}
+    <div
+      className="theme-page min-h-[calc(100dvh-76px)] bg-[#F4EFE6] px-3 pb-16 pt-4 sm:px-5 sm:pb-16 sm:pt-6 md:px-8 md:pt-8 dark:bg-[#12110F]"
     >
       <section
         className="mx-auto flex w-full max-w-5xl flex-col"
       >
-        <div className="flex flex-col gap-3">
-          <section className="overflow-hidden rounded-[18px] border border-white/80 bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.16),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(245,158,11,0.18),transparent_32%),linear-gradient(135deg,#ffffff_0%,#f7fbff_48%,#fff7ed_100%)] p-2.5 shadow-[0_18px_55px_rgba(15,23,42,0.08)]">
-            <div className="flex items-center justify-between gap-3">
-              <ThemeLongLogo
-                alt="DustSwap"
-                width={220}
-                height={52}
-                className="h-7 w-auto min-w-0 max-w-[170px] object-contain sm:h-8 sm:max-w-[220px]"
-              />
+        <div className="flex flex-col gap-3.5">
+          <section className="overflow-hidden rounded-[22px] border border-[#DDD5C7] bg-[#FCFBF8] p-3.5 shadow-[0_2px_0_#DDD5C7,0_10px_28px_rgba(22,21,19,0.04)] sm:p-4 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 sm:flex-nowrap sm:gap-3">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#1B4BFF] dark:text-[#7FA2FF]">
+                  Rankings
+                </p>
+                <h1 className="font-editorial text-xl font-medium leading-tight tracking-[-0.02em] text-[#161513] sm:text-2xl dark:text-[#F4EFE6]">
+                  DustSwap Leaderboard
+                </h1>
+              </div>
 
               <div className="flex min-w-0 shrink-0 items-center gap-2">
                 <LeaderboardHistory />
-                <div className="flex min-w-0 shrink-0 items-center gap-2 rounded-full border border-white/80 bg-white/90 px-2 py-1 shadow-[0_10px_28px_rgba(15,23,42,0.08)]">
+                <div className="flex min-w-0 shrink-0 items-center gap-2 rounded-full border border-[#DDD5C7] bg-[#EFE9DC] px-2.5 py-1 dark:border-[#2E2A24] dark:bg-[#23201B]">
                   <Avatar
                     src={viewerAvatar}
                     label={viewerName}
-                    sizeClass="h-8 w-8"
+                    sizeClass="h-7 w-7"
                     textClass="text-[10px]"
                   />
-                  <p className="max-w-[116px] truncate font-mono text-[11px] font-bold text-slate-800 sm:max-w-[170px]">
+                  <p className="max-w-[116px] truncate font-mono text-[11px] font-bold text-[#161513] sm:max-w-[170px] dark:text-[#F4EFE6]">
                     {viewerAddressLabel}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
               <OverviewMetric
                 label="Rank"
                 value={viewerRankLabel}
@@ -795,10 +795,10 @@ export default function LeaderboardPage() {
                     setSelectedBoard(option.id);
                     setCurrentPage(1);
                   }}
-                  className={`flex !h-[0.8cm] !max-h-[0.8cm] !min-h-0 shrink-0 items-center justify-center rounded-full border px-2.5 text-[11px] font-semibold leading-none transition-colors ${
+                  className={`flex !h-[34px] !max-h-[34px] !min-h-0 shrink-0 items-center justify-center rounded-full border px-3.5 text-xs font-bold leading-none transition-colors ${
                     active
-                      ? "border-[#0052ff] bg-[#0052ff] text-white"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-sky-200 hover:text-slate-950"
+                      ? "border-[#1B4BFF] bg-[#1B4BFF] text-white shadow-[0_2px_0_#102A7A] dark:border-[#4F7BFF] dark:bg-[#4F7BFF]"
+                      : "border-[#DDD5C7] bg-[#FCFBF8] text-[#57524A] hover:border-[#1B4BFF] hover:text-[#161513] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#BFB8AC]"
                   }`}
                 >
                   {option.label}
@@ -808,71 +808,71 @@ export default function LeaderboardPage() {
           </div>
 
           {isCheckingAccess ? (
-            <div className="rounded-lg border border-slate-200 bg-white p-6 text-center shadow-[0_12px_30px_rgba(15,23,42,0.05)] sm:p-7">
-              <p className="text-sm font-medium text-slate-500">
+            <div className="rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] p-6 text-center shadow-[0_2px_0_#DDD5C7] sm:p-7 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7C756B]">
                 Checking access
               </p>
-              <p className="mt-2 text-sm font-semibold text-slate-900">
+              <p className="mt-2 text-sm font-semibold text-[#161513] dark:text-[#F4EFE6]">
                 Verifying your first onchain check-in before loading the leaderboard.
               </p>
             </div>
           ) : !normalizedAddress ? (
-            <div className="rounded-lg border border-slate-200 bg-white p-6 text-center shadow-[0_12px_30px_rgba(15,23,42,0.05)] sm:p-7">
-              <p className="text-sm font-medium text-slate-500">
+            <div className="rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] p-6 text-center shadow-[0_2px_0_#DDD5C7] sm:p-8 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
+              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#1B4BFF] dark:text-[#7FA2FF]">
                 Connect wallet
               </p>
-              <h2 className="mt-2 text-xl font-semibold text-slate-950">
+              <h2 className="font-editorial mt-2 text-2xl font-medium tracking-[-0.02em] text-[#161513] dark:text-[#F4EFE6]">
                 Connect your wallet, then complete one check-in to unlock the leaderboard.
               </h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
+              <p className="mt-2 text-sm leading-6 text-[#57524A] dark:text-[#BFB8AC]">
                 Leaderboard access starts after your first onchain check-in.
               </p>
-              <div className="mt-4 flex justify-center">
+              <div className="mt-5 flex justify-center">
                 <WalletConnectButton
                   showDisconnect
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-[0_8px_20px_rgba(15,23,42,0.06)] transition-colors hover:border-sky-200 hover:bg-sky-50 hover:text-slate-900"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border-transparent bg-[#1B4BFF] px-5 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] hover:text-white"
                   description="Connect your wallet, then complete one check-in to unlock the leaderboard."
                 />
               </div>
             </div>
           ) : !hasLeaderboardAccess ? (
-            <div className="rounded-lg border border-slate-200 bg-white p-6 text-center shadow-[0_12px_30px_rgba(15,23,42,0.05)] sm:p-7">
-              <p className="text-sm font-medium text-slate-500">
+            <div className="rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] p-6 text-center shadow-[0_2px_0_#DDD5C7] sm:p-8 dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
+              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#1B4BFF] dark:text-[#7FA2FF]">
                 Leaderboard locked
               </p>
-              <h2 className="mt-2 text-xl font-semibold text-slate-950">
+              <h2 className="font-editorial mt-2 text-2xl font-medium tracking-[-0.02em] text-[#161513] dark:text-[#F4EFE6]">
                 Complete your first onchain check-in to unlock leaderboard access.
               </h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
+              <p className="mt-2 text-sm leading-6 text-[#57524A] dark:text-[#BFB8AC]">
                 After your first check-in, you&apos;ll be able to view Particle Points and Referrals rankings.
               </p>
-              <div className="mt-4 flex justify-center">
+              <div className="mt-5 flex justify-center">
                 <Link
                   href="/profile"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-sky-200 bg-sky-50 px-5 py-2.5 text-sm font-semibold text-sky-800 transition-colors hover:bg-sky-100"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#1B4BFF] px-5 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:bg-[#153ED9] dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
                 >
                   Go to Profile Check-In
                 </Link>
               </div>
             </div>
           ) : (
-            <section className="leaderboard-table-card overflow-hidden rounded-[16px] border border-sky-200/80 bg-white shadow-[0_18px_48px_rgba(0,82,255,0.08)]">
-              <div className="flex items-center justify-between gap-3 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.22),transparent_34%),linear-gradient(135deg,#0052ff_0%,#0ea5e9_58%,#38bdf8_100%)] px-3 py-2 sm:px-4">
+            <section className="leaderboard-table-card overflow-hidden rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] shadow-[0_2px_0_#DDD5C7,0_10px_28px_rgba(22,21,19,0.04)] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
+              <div className="flex items-center justify-between gap-3 bg-[#102A7A] px-4 py-3 sm:px-5 dark:bg-[#172554]">
                 <div>
-                  <p className="text-sm font-bold text-white">
+                  <p className="font-editorial text-lg font-medium text-white">
                     {selectedBoardLabel}
                   </p>
-                  <p className="text-[11px] font-medium text-sky-50/90">
+                  <p className="text-[11px] font-medium text-[#BFD1FF]">
                     {selectedBoardSubtitle}
                   </p>
                 </div>
-                <div className="flex h-[0.8cm] max-h-[0.8cm] items-center rounded-full border border-white/25 bg-white/15 px-2.5 py-0 text-[11px] font-bold leading-none text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
+                <div className="flex h-[30px] items-center rounded-full border border-white/20 bg-white/10 px-3 font-mono text-[11px] font-bold leading-none text-white">
                   Page {visibleLeaderboard?.page ?? currentPage}/{totalPages}
                 </div>
               </div>
 
               <div
-                className="leaderboard-table-header grid h-[30px] items-center border-y border-sky-100 bg-[linear-gradient(90deg,#eff6ff,#f0f9ff)] px-2 sm:px-3"
+                className="leaderboard-table-header grid h-[34px] items-center border-b border-[#DDD5C7] bg-[#EFE9DC] px-2.5 sm:px-3.5 dark:border-[#2E2A24] dark:bg-[#23201B]"
                 style={boardColumns}
               >
                 {boardHeaders.map((header, index) => {
@@ -899,8 +899,8 @@ export default function LeaderboardPage() {
                         }
                         className={`flex min-w-0 items-center justify-end gap-0.5 truncate bg-transparent p-0 text-[11px] font-bold uppercase leading-none transition-colors ${
                           active
-                            ? "text-[#0052ff] dark:text-sky-300"
-                            : "text-slate-400 hover:text-slate-600 dark:text-slate-400 dark:hover:text-slate-200"
+                            ? "text-[#1B4BFF] dark:text-[#7FA2FF]"
+                            : "text-[#7C756B] hover:text-[#161513] dark:text-[#8D8579] dark:hover:text-[#F4EFE6]"
                         }`}
                       >
                         <span className="truncate">{header}</span>
@@ -914,7 +914,7 @@ export default function LeaderboardPage() {
                   return (
                     <div
                       key={header}
-                      className={`truncate text-[11px] font-bold uppercase text-slate-500 ${
+                      className={`truncate text-[10px] font-bold uppercase tracking-[0.14em] text-[#57524A] dark:text-[#BFB8AC] ${
                         index === 0 ? "" : index === 1 ? "" : "text-right"
                       }`}
                     >
@@ -924,14 +924,14 @@ export default function LeaderboardPage() {
                 })}
               </div>
 
-              <div className="p-2 sm:p-3">
+              <div className="p-2.5 sm:p-3.5">
                 {refreshNotice ? (
-                  <div className="mb-3 flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-800 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="mb-3 flex flex-col gap-2 rounded-[12px] border border-[#C9D6FF] bg-[#E8EEFF] px-3 py-3 text-sm text-[#102A7A] sm:flex-row sm:items-center sm:justify-between dark:border-[#4F7BFF]/35 dark:bg-[#172554]/50 dark:text-[#E8EEFF]">
                     <span>{refreshNotice}</span>
                     <button
                       type="button"
                       onClick={() => void loadLeaderboard({ manual: true })}
-                      className="inline-flex items-center justify-center rounded-full border border-amber-200 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100"
+                      className="inline-flex items-center justify-center rounded-full border border-[#C9D6FF] bg-[#FCFBF8] px-3 py-1.5 text-xs font-bold text-[#1B4BFF] transition-colors hover:bg-[#E8EEFF] dark:border-[#4F7BFF]/40 dark:bg-[#1A1815] dark:text-[#7FA2FF]"
                     >
                       Retry
                     </button>
@@ -941,12 +941,12 @@ export default function LeaderboardPage() {
                 {shouldShowBoardSkeleton ? <SkeletonTable type={selectedBoard} /> : null}
 
                 {!shouldShowBoardSkeleton && error ? (
-                  <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-3 text-sm text-rose-700">
+                  <div className="rounded-[12px] border border-[#F5C2C7] bg-[#FFF5F5] px-3 py-3 text-sm text-[#B42318] dark:border-[#5C2329] dark:bg-[#2A1517] dark:text-[#F87171]">
                     <p>{error}</p>
                     <button
                       type="button"
                       onClick={() => void loadLeaderboard({ manual: true })}
-                      className="mt-3 inline-flex items-center justify-center rounded-full border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
+                      className="mt-3 inline-flex items-center justify-center rounded-full border border-[#F5C2C7] bg-[#FCFBF8] px-3 py-1.5 text-xs font-bold text-[#B42318] transition-colors hover:bg-[#FFF5F5] dark:border-[#5C2329] dark:bg-[#1A1815] dark:text-[#F87171]"
                     >
                       Retry leaderboard
                     </button>
@@ -954,7 +954,7 @@ export default function LeaderboardPage() {
                 ) : null}
 
                 {!shouldShowBoardSkeleton && !error && !hasVisibleEntries ? (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-5 text-center text-sm text-slate-500">
+                  <div className="rounded-[12px] border border-[#DDD5C7] bg-[#F4EFE6] px-3 py-5 text-center text-sm text-[#7C756B] dark:border-[#2E2A24] dark:bg-[#23201B]">
                     No leaderboard data yet.
                   </div>
                 ) : null}
@@ -999,12 +999,12 @@ export default function LeaderboardPage() {
               </div>
 
               {!shouldShowBoardSkeleton && !error && totalPages > 1 ? (
-                <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 px-3 pb-3 sm:px-4">
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 px-3 pb-4 sm:px-4">
                   <button
                     type="button"
                     onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
                     disabled={currentPage <= 1}
-                    className="flex !h-[0.8cm] !max-h-[0.8cm] !min-h-0 items-center justify-center rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold leading-none text-slate-700 transition-colors hover:border-sky-200 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-45"
+                    className="flex !h-[32px] !max-h-[32px] !min-h-0 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#FCFBF8] px-3 text-xs font-bold leading-none text-[#57524A] transition-colors hover:border-[#1B4BFF] hover:text-[#161513] disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
                   >
                     Prev
                   </button>
@@ -1013,7 +1013,7 @@ export default function LeaderboardPage() {
                     page === "ellipsis" ? (
                       <span
                         key={`ellipsis-${index}`}
-                        className="flex h-[0.8cm] max-h-[0.8cm] w-[0.8cm] items-center justify-center text-xs font-semibold leading-none text-slate-400"
+                        className="flex h-[32px] w-[32px] items-center justify-center text-xs font-semibold leading-none text-[#7C756B]"
                       >
                         ...
                       </span>
@@ -1022,10 +1022,10 @@ export default function LeaderboardPage() {
                         key={page}
                         type="button"
                         onClick={() => setCurrentPage(page)}
-                        className={`flex !h-[0.8cm] !max-h-[0.8cm] !min-h-0 w-[0.8cm] !min-w-0 items-center justify-center rounded-full border text-xs font-semibold leading-none transition-colors ${
+                        className={`flex !h-[32px] !max-h-[32px] !min-h-0 w-[32px] !min-w-0 items-center justify-center rounded-full border font-mono text-xs font-bold leading-none transition-colors ${
                           page === currentPage
-                            ? "border-[#0052ff] bg-[#0052ff] text-white"
-                            : "border-slate-200 bg-white text-slate-700 hover:border-sky-200 hover:text-slate-950"
+                            ? "border-[#1B4BFF] bg-[#1B4BFF] text-white dark:border-[#4F7BFF] dark:bg-[#4F7BFF]"
+                            : "border-[#DDD5C7] bg-[#FCFBF8] text-[#57524A] hover:border-[#1B4BFF] hover:text-[#161513] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
                         }`}
                       >
                         {page}
@@ -1037,7 +1037,7 @@ export default function LeaderboardPage() {
                     type="button"
                     onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
                     disabled={currentPage >= totalPages}
-                    className="flex !h-[0.8cm] !max-h-[0.8cm] !min-h-0 items-center justify-center rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold leading-none text-slate-700 transition-colors hover:border-sky-200 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-45"
+                    className="flex !h-[32px] !max-h-[32px] !min-h-0 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#FCFBF8] px-3 text-xs font-bold leading-none text-[#57524A] transition-colors hover:border-[#1B4BFF] hover:text-[#161513] disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
                   >
                     Next
                   </button>
@@ -1047,6 +1047,6 @@ export default function LeaderboardPage() {
           )}
         </div>
       </section>
-    </main>
+    </div>
   );
 }

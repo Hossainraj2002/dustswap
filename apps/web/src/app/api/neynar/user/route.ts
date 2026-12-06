@@ -7,19 +7,38 @@ const DEFAULT_API_URL = "http://localhost:3001";
 // abuse of the (rate-limited, billable) Neynar API key via this proxy.
 const NEYNAR_RATE_LIMIT = 60;
 const NEYNAR_RATE_WINDOW_MS = 60_000;
+const NEYNAR_RATE_MAX_KEYS = 5_000;
+const EVM_ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
 const neynarRateCounters = new Map<string, { count: number; expiresAt: number }>();
 
 function getClientIp(request: Request) {
+  const cf = request.headers.get('cf-connecting-ip')?.trim();
+  if (cf) return cf;
+  const real = request.headers.get('x-real-ip')?.trim();
+  if (real) return real;
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
     const first = forwarded.split(',')[0]?.trim();
     if (first) return first;
   }
-  return request.headers.get('cf-connecting-ip') || request.headers.get('x-real-ip') || 'unknown';
+  return 'unknown';
 }
 
 function isRateLimited(ip: string) {
   const now = Date.now();
+  if (neynarRateCounters.size > NEYNAR_RATE_MAX_KEYS) {
+    for (const [key, entry] of neynarRateCounters) {
+      if (entry.expiresAt <= now) {
+        neynarRateCounters.delete(key);
+      }
+    }
+    if (neynarRateCounters.size > NEYNAR_RATE_MAX_KEYS) {
+      const oldestKey = neynarRateCounters.keys().next().value;
+      if (oldestKey !== undefined) {
+        neynarRateCounters.delete(oldestKey);
+      }
+    }
+  }
   const existing = neynarRateCounters.get(ip);
   if (!existing || existing.expiresAt <= now) {
     neynarRateCounters.set(ip, { count: 1, expiresAt: now + NEYNAR_RATE_WINDOW_MS });
@@ -62,11 +81,12 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const address = searchParams.get('address');
+  const rawAddress = searchParams.get('address')?.trim();
 
-  if (!address) {
-    return NextResponse.json({ error: 'Address is required' }, { status: 400 });
+  if (!rawAddress || !EVM_ADDRESS_RE.test(rawAddress)) {
+    return NextResponse.json({ error: 'Valid wallet address is required' }, { status: 400 });
   }
+  const address = rawAddress.toLowerCase();
 
   const apiKey = process.env.NEYNAR_API_KEY;
   if (!apiKey) {
@@ -75,7 +95,7 @@ export async function GET(request: Request) {
 
   try {
     const response = await fetch(
-      `https://api.neynar.com/v2/farcaster/user/bulk-by-address?addresses=${address}`,
+      `https://api.neynar.com/v2/farcaster/user/bulk-by-address?addresses=${encodeURIComponent(address)}`,
       {
         headers: {
           accept: 'application/json',
@@ -83,6 +103,13 @@ export async function GET(request: Request) {
         },
       }
     );
+
+    if (!response.ok) {
+      return NextResponse.json(
+        { error: 'Failed to fetch user profile' },
+        { status: response.status === 404 ? 404 : 502 }
+      );
+    }
 
     const data = await response.json();
     

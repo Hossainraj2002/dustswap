@@ -2,17 +2,20 @@ import Image from "next/image";
 
 const APP_URL = "https://app.dustswap.wtf";
 const X_URL = "https://x.com/DustswapOnBase";
-const DISCORD_URL = "https://app.dustswap.wtf/discord";
+const DISCORD_URL = "https://app.dustswap.wtf/profile";
 const DOCS_URL = "https://docs.dustswap.wtf";
 const INVESTOR_DECK_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSdH1DhID6_N2N8T9WDiiwjZLT2IskC2Ax0Djoz_5CqvRrW7LQ/viewform?usp=publish-editor";
 
 const footerProductLinks = [
-  { label: "Footprint Drop", href: APP_URL },
+  { label: "DustSweep", href: `${APP_URL}/dustsweep` },
+  { label: "Swap & Bridge", href: `${APP_URL}/swap` },
   { label: "Profile", href: `${APP_URL}/profile` },
-  { label: "Swap", href: `${APP_URL}/swap` },
   { label: "Quests", href: `${APP_URL}/quests` },
+  { label: "Spin", href: `${APP_URL}/spin` },
   { label: "Leaderboard", href: `${APP_URL}/leaderboard` },
+  { label: "Claim", href: `${APP_URL}/claim` },
+  { label: "Footprint Drop", href: APP_URL },
 ] as const;
 
 const navItems = [
@@ -25,12 +28,12 @@ const navItems = [
 const whyCards = [
   {
     title: "Utility",
-    body: "Swap and bridge when you need it.",
+    body: "Sweep wallet dust, swap, and bridge across Base when you need it.",
     icon: "M7 12h10M12 7l5 5-5 5",
   },
   {
     title: "Progression",
-    body: "Track PP, rank, volume, and account momentum.",
+    body: "Track PP, rank, volume, and account momentum in one calm workspace.",
     icon: "M5 17l4-4 3 3 7-8",
   },
   {
@@ -101,7 +104,7 @@ const faqItems = [
   {
     question: "What is DustSwap?",
     answer:
-      "DustSwap is a Base-first product that combines swap utility, progression, rewards, and daily engagement in one connected app.",
+      "DustSwap is a Base-first product that combines dust sweeping, swap utility, progression, rewards, and daily engagement in one connected app.",
   },
   {
     question: "Is this the app?",
@@ -116,7 +119,7 @@ const faqItems = [
   {
     question: "What can I do in the app?",
     answer:
-      "Check Footprint Drop, view Profile, check in, swap, complete quests, use spin tickets, and track leaderboard progress.",
+      "Sweep dust tokens into ETH or USDC, check Footprint Drop, view Profile, check in, swap, complete quests, use spin tickets, and track leaderboard progress.",
   },
 ] as const;
 
@@ -144,7 +147,7 @@ function XIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-xs font-black uppercase tracking-[0.22em] text-sky-600">
+    <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#1B4BFF]">
       {children}
     </p>
   );
@@ -160,7 +163,7 @@ function PrimaryButton({
   return (
     <a
       href={href}
-      className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-[#145df5] px-6 py-3 text-sm font-black text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-[#0f4ed2] focus:outline-none focus:ring-4 focus:ring-sky-200"
+      className="inline-flex min-h-12 items-center justify-center rounded-[14px] bg-[#1B4BFF] px-6 py-3 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-[#153ED9] focus:outline-none focus:ring-4 focus:ring-[#1B4BFF]/20"
     >
       {children}
     </a>
@@ -177,7 +180,7 @@ function SecondaryButton({
   return (
     <a
       href={href}
-      className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 py-3 text-sm font-black text-slate-900 shadow-[0_12px_28px_rgba(44,83,132,0.08)] transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-sky-50 focus:outline-none focus:ring-4 focus:ring-sky-100"
+      className="inline-flex min-h-12 items-center justify-center rounded-[14px] border border-[#DDD5C7] bg-[#FCFBF8] px-6 py-3 text-sm font-bold text-[#161513] shadow-card transition hover:-translate-y-0.5 hover:border-[#1B4BFF] hover:text-[#1B4BFF] focus:outline-none focus:ring-4 focus:ring-[#1B4BFF]/15"
     >
       {children}
     </a>
@@ -188,23 +191,23 @@ function VisualFrame({
   src,
   alt,
   label,
-  tone = "blue",
+  tone = "cobalt",
 }: {
   src: string;
   alt: string;
   label: string;
-  tone?: "blue" | "amber" | "green";
+  tone?: "cobalt" | "stone" | "forest";
 }) {
   const toneClass = {
-    blue: "from-sky-50 to-white text-sky-700",
-    amber: "from-amber-50 to-white text-amber-700",
-    green: "from-emerald-50 to-white text-emerald-700",
+    cobalt: "bg-[#E8EEFF]/75 text-[#102A7A]",
+    stone: "bg-[#EFE9DC] text-[#161513]",
+    forest: "bg-[#DFF2E8]/85 text-[#157347]",
   }[tone];
 
   return (
-    <figure className="rounded-[30px] border border-white bg-white p-3 shadow-card">
-      <div className={`rounded-[24px] bg-gradient-to-br ${toneClass} p-3`}>
-        <div className="overflow-hidden rounded-[20px] border border-white bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+    <figure className="rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] p-3 shadow-card">
+      <div className={`rounded-[18px] p-3 ${toneClass}`}>
+        <div className="overflow-hidden rounded-[14px] border border-[#DDD5C7] bg-[#FCFBF8]">
           <Image
             src={src}
             alt={alt}
@@ -213,7 +216,7 @@ function VisualFrame({
             className="h-auto w-full object-cover"
           />
         </div>
-        <figcaption className="px-2 pt-3 text-xs font-black uppercase tracking-[0.18em]">
+        <figcaption className="px-2 pt-3 text-xs font-bold uppercase tracking-[0.18em]">
           {label}
         </figcaption>
       </div>
@@ -223,7 +226,7 @@ function VisualFrame({
 
 function Header() {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/80 bg-white/82 shadow-[0_12px_34px_rgba(44,83,132,0.08)] backdrop-blur-2xl">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-[#DDD5C7] bg-[#F4EFE6]/95 backdrop-blur-md">
       <div className="mx-auto flex h-[var(--header-height)] w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a href="#top" className="inline-flex items-center" aria-label="DustSwap home">
           <Image
@@ -232,16 +235,16 @@ function Header() {
             width={176}
             height={44}
             priority
-            className="h-auto w-[132px] sm:w-[154px]"
+            className="h-auto w-[132px] sm:w-[152px]"
           />
         </a>
 
-        <nav className="hidden items-center gap-1 rounded-2xl border border-slate-200/70 bg-white/70 p-1 md:flex">
+        <nav className="hidden items-center gap-1 rounded-full border border-[#DDD5C7] bg-[#EFE9DC] p-1 md:flex">
           {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="rounded-xl px-4 py-2 text-sm font-bold text-slate-600 transition hover:bg-sky-50 hover:text-slate-950"
+              className="rounded-full px-4 py-2 text-sm font-semibold text-[#57524A] transition hover:bg-[#FCFBF8] hover:text-[#161513]"
             >
               {item.label}
             </a>
@@ -250,7 +253,7 @@ function Header() {
             href={DOCS_URL}
             target="_blank"
             rel="noreferrer"
-            className="rounded-xl px-4 py-2 text-sm font-bold text-slate-600 transition hover:bg-sky-50 hover:text-slate-950"
+            className="rounded-full px-4 py-2 text-sm font-semibold text-[#57524A] transition hover:bg-[#FCFBF8] hover:text-[#161513]"
           >
             Docs
           </a>
@@ -260,7 +263,7 @@ function Header() {
             rel="noreferrer"
             aria-label="DustSwap on X"
             title="DustSwap on X"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-sky-50 hover:text-slate-950 focus:outline-none focus:ring-4 focus:ring-sky-100"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-[#57524A] transition hover:bg-[#FCFBF8] hover:text-[#161513] focus:outline-none focus:ring-2 focus:ring-[#1B4BFF]/20"
           >
             <XIcon />
           </a>
@@ -272,20 +275,20 @@ function Header() {
 
         <details className="relative md:hidden">
           <summary
-            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-[0_10px_24px_rgba(44,83,132,0.1)]"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[12px] border border-[#DDD5C7] bg-[#FCFBF8] text-[#161513] shadow-card"
             aria-label="Open navigation"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none">
               <path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
           </summary>
-          <div className="absolute right-0 top-14 w-[min(82vw,320px)] rounded-[24px] border border-white bg-white/96 p-3 shadow-soft backdrop-blur-2xl">
+          <div className="absolute right-0 top-14 w-[min(82vw,320px)] rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] p-3 shadow-soft">
             <div className="grid gap-1">
               {navItems.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
-                  className="rounded-2xl px-4 py-3 text-sm font-bold text-slate-700 hover:bg-sky-50"
+                  className="rounded-[12px] px-4 py-3 text-sm font-semibold text-[#57524A] hover:bg-[#EFE9DC] hover:text-[#161513]"
                 >
                   {item.label}
                 </a>
@@ -294,7 +297,7 @@ function Header() {
                 href={DOCS_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-2xl px-4 py-3 text-sm font-bold text-slate-700 hover:bg-sky-50"
+                className="rounded-[12px] px-4 py-3 text-sm font-semibold text-[#57524A] hover:bg-[#EFE9DC] hover:text-[#161513]"
               >
                 Docs
               </a>
@@ -302,7 +305,7 @@ function Header() {
                 href={X_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold text-slate-700 hover:bg-sky-50"
+                className="flex items-center gap-3 rounded-[12px] px-4 py-3 text-sm font-semibold text-[#57524A] hover:bg-[#EFE9DC] hover:text-[#161513]"
               >
                 <XIcon />
                 <span>X</span>
@@ -321,31 +324,22 @@ function Header() {
 function HeroVisual() {
   return (
     <div className="relative mx-auto w-full max-w-[540px]">
-      <Image
-        src="/marketing/hero-bg-mesh.png"
-        alt=""
-        width={1200}
-        height={900}
-        priority
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full rounded-[34px] object-cover opacity-70"
-      />
-      <div className="relative rounded-[34px] border border-white/90 bg-white/70 p-3 shadow-soft backdrop-blur-xl sm:p-4">
+      <div className="relative rounded-[26px] border border-[#DDD5C7] bg-[#EFE9DC] p-3 shadow-soft sm:p-4">
         <Image
           src="/marketing/hero-app-stack.png"
           alt="DustSwap profile, quests, and swap app stack"
           width={1200}
           height={1000}
           priority
-          className="h-auto w-full rounded-[28px] border border-white bg-white object-cover shadow-card"
+          className="h-auto w-full rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] object-cover shadow-card"
         />
-        <div className="pointer-events-none absolute -left-2 top-16 hidden rounded-2xl border border-sky-100 bg-white px-4 py-3 text-sm font-black text-sky-700 shadow-card sm:block">
+        <div className="pointer-events-none absolute -left-2 top-16 hidden rounded-[14px] border border-[#C9D6FF] bg-[#FCFBF8] px-4 py-2.5 font-mono text-sm font-bold text-[#1B4BFF] shadow-card sm:block">
           PP +2,400
         </div>
-        <div className="pointer-events-none absolute -right-2 top-28 hidden rounded-2xl border border-amber-100 bg-white px-4 py-3 text-sm font-black text-amber-700 shadow-card sm:block">
+        <div className="pointer-events-none absolute -right-2 top-28 hidden rounded-[14px] border border-[#102A7A] bg-[#102A7A] px-4 py-2.5 font-mono text-sm font-bold text-white shadow-card sm:block">
           Rank #128
         </div>
-        <div className="pointer-events-none absolute bottom-8 left-8 hidden rounded-2xl border border-emerald-100 bg-white px-4 py-3 text-sm font-black text-emerald-700 shadow-card sm:block">
+        <div className="pointer-events-none absolute bottom-8 left-8 hidden rounded-[14px] border border-[#B6E2CA] bg-[#DFF2E8] px-4 py-2.5 text-sm font-bold text-[#157347] shadow-card sm:block">
           Spin Tickets
         </div>
       </div>
@@ -359,22 +353,22 @@ function Hero() {
       <div className="mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(420px,0.92fr)]">
         <div>
           <Eyebrow>Built on Base</Eyebrow>
-          <h1 className="mt-5 max-w-3xl text-5xl font-black leading-[1.03] text-slate-950 sm:text-6xl lg:text-7xl">
+          <h1 className="font-editorial mt-4 max-w-3xl text-5xl font-medium leading-[1.04] tracking-[-0.025em] text-[#161513] sm:text-6xl lg:text-7xl">
             A better daily DeFi experience on Base.
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600 sm:text-xl">
-            DustSwap combines swapping, progression, rewards, and daily engagement
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-[#57524A] sm:text-xl">
+            DustSwap combines dust sweeping, swapping, progression, rewards, and daily engagement
             into one Base-first product built for active onchain users.
           </p>
 
           <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <PrimaryButton>Open App</PrimaryButton>
-            <SecondaryButton>Check Footprint Drop</SecondaryButton>
+            <PrimaryButton href={`${APP_URL}/dustsweep`}>Open App</PrimaryButton>
+            <SecondaryButton href={APP_URL}>Check Footprint Drop</SecondaryButton>
           </div>
 
-          <p className="mt-6 max-w-2xl text-sm font-bold leading-6 text-slate-500">
-            Built for Base <span aria-hidden="true">&bull;</span> Powered by OpenOcean{" "}
-            <span aria-hidden="true">&bull;</span> Social + onchain quests{" "}
+          <p className="mt-6 max-w-2xl text-sm font-semibold leading-6 text-[#7C756B]">
+            Built for Base <span aria-hidden="true">&bull;</span> Multi-token DustSweep{" "}
+            <span aria-hidden="true">&bull;</span> Powered by OpenOcean{" "}
             <span aria-hidden="true">&bull;</span> Daily progression loop
           </p>
         </div>
@@ -391,11 +385,11 @@ function WhyDustSwap() {
       <div className="mx-auto max-w-7xl">
         <div className="max-w-3xl">
           <Eyebrow>Why DustSwap</Eyebrow>
-          <h2 className="mt-4 text-3xl font-black leading-tight text-slate-950 sm:text-5xl">
+          <h2 className="font-editorial mt-3 text-3xl font-medium leading-tight tracking-[-0.02em] text-[#161513] sm:text-5xl">
             Most onchain products optimize for one action. DustSwap is built for return.
           </h2>
-          <p className="mt-5 text-base leading-8 text-slate-600 sm:text-lg">
-            Users already swap, bridge, claim rewards, and explore opportunities on Base.
+          <p className="mt-5 text-base leading-8 text-[#57524A] sm:text-lg">
+            Users already sweep dust, swap, bridge, claim rewards, and explore opportunities on Base.
             The problem is that most products end the session after one action. DustSwap
             adds progression, visibility, and daily reasons to come back.
           </p>
@@ -405,13 +399,13 @@ function WhyDustSwap() {
           {whyCards.map((card) => (
             <article
               key={card.title}
-              className="rounded-[28px] border border-white bg-white/88 p-6 shadow-card"
+              className="rounded-[22px] border border-[#DDD5C7] bg-[#FCFBF8] p-6 shadow-card"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-100 bg-sky-50 text-sky-600">
+              <div className="flex h-12 w-12 items-center justify-center rounded-[14px] border border-[#C9D6FF] bg-[#E8EEFF] text-[#1B4BFF]">
                 <IconPath d={card.icon} />
               </div>
-              <h3 className="mt-5 text-xl font-black text-slate-950">{card.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-600">{card.body}</p>
+              <h3 className="font-editorial mt-5 text-2xl font-medium text-[#161513]">{card.title}</h3>
+              <p className="mt-2.5 text-sm leading-6 text-[#57524A]">{card.body}</p>
             </article>
           ))}
         </div>
@@ -427,11 +421,11 @@ function ProductLoop() {
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
             <Eyebrow>How it works</Eyebrow>
-            <h2 className="mt-4 text-3xl font-black leading-tight text-slate-950 sm:text-5xl">
+            <h2 className="font-editorial mt-3 text-3xl font-medium leading-tight tracking-[-0.02em] text-[#161513] sm:text-5xl">
               One product. Multiple reasons to come back.
             </h2>
           </div>
-          <p className="max-w-md text-base leading-7 text-slate-600">
+          <p className="max-w-md text-base leading-7 text-[#57524A]">
             A clear loop moves users from first discovery to daily product behavior.
           </p>
         </div>
@@ -440,17 +434,17 @@ function ProductLoop() {
           {loopSteps.map((step, index) => (
             <article
               key={step.title}
-              className="relative rounded-[28px] border border-white bg-white/88 p-6 shadow-card"
+              className="relative rounded-[22px] border border-[#DDD5C7] bg-[#FCFBF8] p-6 shadow-card"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#145df5] text-sm font-black text-white">
+              <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#1B4BFF] font-mono text-sm font-bold text-white shadow-[0_2px_0_#102A7A]">
                 {index + 1}
               </div>
-              <h3 className="mt-5 text-lg font-black text-slate-950">{step.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-600">{step.body}</p>
+              <h3 className="mt-5 text-lg font-bold text-[#161513]">{step.title}</h3>
+              <p className="mt-2.5 text-sm leading-6 text-[#57524A]">{step.body}</p>
               {index < loopSteps.length - 1 ? (
                 <span
                   aria-hidden="true"
-                  className="absolute -right-3 top-1/2 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-sky-100 bg-white text-sky-500 shadow-[0_8px_20px_rgba(44,83,132,0.12)] lg:flex"
+                  className="absolute -right-3 top-1/2 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#FCFBF8] text-[#1B4BFF] lg:flex"
                 >
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
                     <path d="M8 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -471,17 +465,17 @@ function FootprintDrop() {
       <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(420px,1fr)]">
         <div>
           <Eyebrow>Attraction layer</Eyebrow>
-          <h2 className="mt-4 text-3xl font-black leading-tight text-slate-950 sm:text-5xl">
+          <h2 className="font-editorial mt-3 text-3xl font-medium leading-tight tracking-[-0.02em] text-[#161513] sm:text-5xl">
             Footprint Drop brings the right users in.
           </h2>
-          <p className="mt-5 text-base leading-8 text-slate-600 sm:text-lg">
+          <p className="mt-5 text-base leading-8 text-[#57524A] sm:text-lg">
             DustSwap offers PP drops to Base-active wallets based on onchain activity.
             It gives users a low-friction way to discover the product before moving
             deeper into check-ins, quests, and onchain actions.
           </p>
-          <div className="mt-6 grid gap-3 text-sm font-bold text-slate-700 sm:grid-cols-3">
-            {["check wallet eligibility", "simple entry point", "built for active Base users"].map((item) => (
-              <div key={item} className="rounded-2xl border border-sky-100 bg-white/82 px-4 py-3 shadow-[0_10px_26px_rgba(44,83,132,0.07)]">
+          <div className="mt-6 grid gap-3 text-sm font-semibold text-[#161513] sm:grid-cols-3">
+            {["Check wallet eligibility", "Simple entry point", "Built for active Base users"].map((item) => (
+              <div key={item} className="rounded-[14px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-3 shadow-card">
                 {item}
               </div>
             ))}
@@ -495,6 +489,7 @@ function FootprintDrop() {
           src="/marketing/footprint-ui.png"
           alt="DustSwap Footprint Drop eligibility preview"
           label="Footprint Drop"
+          tone="cobalt"
         />
       </div>
     </section>
@@ -509,27 +504,27 @@ function SwapBridge() {
           src="/marketing/swap-ui.png"
           alt="DustSwap swap and bridge interface preview"
           label="Swap and Bridge"
-          tone="green"
+          tone="forest"
         />
 
         <div>
           <Eyebrow>Utility layer</Eyebrow>
-          <h2 className="mt-4 text-3xl font-black leading-tight text-slate-950 sm:text-5xl">
+          <h2 className="font-editorial mt-3 text-3xl font-medium leading-tight tracking-[-0.02em] text-[#161513] sm:text-5xl">
             Real utility behind the experience.
           </h2>
-          <p className="mt-5 text-base leading-8 text-slate-600 sm:text-lg">
-            DustSwap is not just a rewards surface. Swap and bridge are core parts
-            of the product, giving users a real reason to return beyond campaigns
-            and check-ins.
+          <p className="mt-5 text-base leading-8 text-[#57524A] sm:text-lg">
+            DustSwap is not just a rewards surface. Multi-token DustSweep, swaps, and
+            cross-chain bridges are core parts of the product, giving users a real reason
+            to return beyond campaigns and check-ins.
           </p>
-          <p className="mt-5 text-base font-black text-slate-950">
+          <p className="mt-5 text-base font-bold text-[#161513]">
             Powered by OpenOcean for trusted routing.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            {["Swap on Base", "Bridge across chains", "Utility meets progression"].map((chip) => (
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            {["Sweep dust in one tx", "Swap on Base", "Bridge across chains"].map((chip) => (
               <span
                 key={chip}
-                className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700 shadow-[0_10px_26px_rgba(44,83,132,0.07)]"
+                className="rounded-full border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-2 text-sm font-semibold text-[#161513] shadow-card"
               >
                 {chip}
               </span>
@@ -547,10 +542,10 @@ function ProfileActivation() {
       <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(420px,1fr)]">
         <div>
           <Eyebrow>Activation layer</Eyebrow>
-          <h2 className="mt-4 text-3xl font-black leading-tight text-slate-950 sm:text-5xl">
+          <h2 className="font-editorial mt-3 text-3xl font-medium leading-tight tracking-[-0.02em] text-[#161513] sm:text-5xl">
             The profile turns activity into momentum.
           </h2>
-          <p className="mt-5 text-base leading-8 text-slate-600 sm:text-lg">
+          <p className="mt-5 text-base leading-8 text-[#57524A] sm:text-lg">
             Profile is where users track PP, rank, swap volume, referral progress,
             and daily account status. Check-in becomes the first real activation
             moment, unlocking more of the product over time.
@@ -559,10 +554,10 @@ function ProfileActivation() {
             {profileCards.map((card) => (
               <article
                 key={card.title}
-                className="rounded-[24px] border border-white bg-white/88 p-5 shadow-card"
+                className="rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] p-5 shadow-card"
               >
-                <h3 className="text-base font-black text-slate-950">{card.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-600">{card.body}</p>
+                <h3 className="text-base font-bold text-[#161513]">{card.title}</h3>
+                <p className="mt-2.5 text-sm leading-6 text-[#57524A]">{card.body}</p>
               </article>
             ))}
           </div>
@@ -572,7 +567,7 @@ function ProfileActivation() {
           src="/marketing/profile-ui.png"
           alt="DustSwap profile and check-in interface preview"
           label="Profile Hub"
-          tone="amber"
+          tone="stone"
         />
       </div>
     </section>
@@ -585,37 +580,38 @@ function SpinQuests() {
       <div className="mx-auto max-w-7xl">
         <div className="max-w-3xl">
           <Eyebrow>Engagement layer</Eyebrow>
-          <h2 className="mt-4 text-3xl font-black leading-tight text-slate-950 sm:text-5xl">
+          <h2 className="font-editorial mt-3 text-3xl font-medium leading-tight tracking-[-0.02em] text-[#161513] sm:text-5xl">
             Lightweight rewards. Real repeat engagement.
           </h2>
         </div>
 
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          <article className="rounded-[30px] border border-white bg-white/88 p-4 shadow-card sm:p-5">
+          <article className="rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] p-4 shadow-card sm:p-5">
             <VisualFrame
               src="/marketing/spin-ui.png"
               alt="DustSwap spin reward interface preview"
               label="Spin"
-              tone="amber"
+              tone="stone"
             />
             <div className="px-2 pt-6">
-              <h3 className="text-2xl font-black text-slate-950">Spin</h3>
-              <p className="mt-3 text-base leading-7 text-slate-600">
+              <h3 className="font-editorial text-2xl font-medium text-[#161513]">Spin</h3>
+              <p className="mt-2.5 text-base leading-7 text-[#57524A]">
                 Spin adds a fun reward loop on top of daily activity. Users receive
                 tickets through participation and use them to keep their account moving.
               </p>
             </div>
           </article>
 
-          <article className="rounded-[30px] border border-white bg-white/88 p-4 shadow-card sm:p-5">
+          <article className="rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] p-4 shadow-card sm:p-5">
             <VisualFrame
               src="/marketing/quests-ui.png"
               alt="DustSwap quests interface preview"
               label="Quests"
+              tone="cobalt"
             />
             <div className="px-2 pt-6">
-              <h3 className="text-2xl font-black text-slate-950">Quests</h3>
-              <p className="mt-3 text-base leading-7 text-slate-600">
+              <h3 className="font-editorial text-2xl font-medium text-[#161513]">Quests</h3>
+              <p className="mt-2.5 text-base leading-7 text-[#57524A]">
                 Quests turn activity into structured progress. DustSwap combines
                 social and onchain tasks to guide users through the product and keep
                 the experience active over time.
@@ -637,10 +633,10 @@ function Leaderboard() {
             {["PP", "Referral", "Volume"].map((tab, index) => (
               <span
                 key={tab}
-                className={`rounded-2xl border px-4 py-2 text-xs font-black uppercase tracking-[0.16em] ${
+                className={`rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] ${
                   index === 0
-                    ? "border-sky-200 bg-sky-50 text-sky-700"
-                    : "border-slate-200 bg-white text-slate-500"
+                    ? "border-[#1B4BFF] bg-[#1B4BFF] text-white"
+                    : "border-[#DDD5C7] bg-[#FCFBF8] text-[#57524A]"
                 }`}
               >
                 {tab}
@@ -651,22 +647,23 @@ function Leaderboard() {
             src="/marketing/leaderboard-ui.png"
             alt="DustSwap leaderboard interface preview"
             label="Leaderboard"
+            tone="cobalt"
           />
         </div>
 
         <div>
           <Eyebrow>Progression layer</Eyebrow>
-          <h2 className="mt-4 text-3xl font-black leading-tight text-slate-950 sm:text-5xl">
+          <h2 className="font-editorial mt-3 text-3xl font-medium leading-tight tracking-[-0.02em] text-[#161513] sm:text-5xl">
             Progress should be visible.
           </h2>
-          <p className="mt-5 text-base leading-8 text-slate-600 sm:text-lg">
+          <p className="mt-5 text-base leading-8 text-[#57524A] sm:text-lg">
             DustSwap makes rank, PP, volume, and activity visible so users can feel
             account movement over time. The leaderboard adds competitive energy
             without losing connection to real product activity.
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            {["visible rank", "user momentum", "community competition"].map((item) => (
-              <div key={item} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-700 shadow-[0_10px_26px_rgba(44,83,132,0.07)]">
+            {["Visible rank", "User momentum", "Community competition"].map((item) => (
+              <div key={item} className="rounded-[14px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-3 text-sm font-semibold text-[#161513] shadow-card">
                 {item}
               </div>
             ))}
@@ -683,7 +680,7 @@ function WhyUsersStay() {
       <div className="mx-auto max-w-7xl">
         <div className="max-w-3xl">
           <Eyebrow>Why it works</Eyebrow>
-          <h2 className="mt-4 text-3xl font-black leading-tight text-slate-950 sm:text-5xl">
+          <h2 className="font-editorial mt-3 text-3xl font-medium leading-tight tracking-[-0.02em] text-[#161513] sm:text-5xl">
             Utility gets users in. Progression keeps them active.
           </h2>
         </div>
@@ -692,13 +689,13 @@ function WhyUsersStay() {
           {stayCards.map((card) => (
             <article
               key={card.title}
-              className="rounded-[28px] border border-white bg-white/88 p-6 shadow-card"
+              className="rounded-[22px] border border-[#DDD5C7] bg-[#FCFBF8] p-6 shadow-card"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-sky-100 bg-sky-50 text-sky-600">
+              <div className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-[#C9D6FF] bg-[#E8EEFF] text-[#1B4BFF]">
                 <IconPath d={card.icon} />
               </div>
-              <h3 className="mt-5 text-xl font-black text-slate-950">{card.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-600">{card.body}</p>
+              <h3 className="font-editorial mt-5 text-2xl font-medium text-[#161513]">{card.title}</h3>
+              <p className="mt-2.5 text-sm leading-6 text-[#57524A]">{card.body}</p>
             </article>
           ))}
         </div>
@@ -711,13 +708,13 @@ function Trust() {
   return (
     <section className="px-4 py-16 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <div className="grid gap-8 rounded-[34px] border border-white bg-white/78 p-6 shadow-card sm:p-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:p-10">
+        <div className="grid gap-8 rounded-[26px] border border-[#DDD5C7] bg-[#FCFBF8] p-6 shadow-card sm:p-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:p-10">
           <div>
             <Eyebrow>Trust layer</Eyebrow>
-            <h2 className="mt-4 text-3xl font-black leading-tight text-slate-950 sm:text-5xl">
+            <h2 className="font-editorial mt-3 text-3xl font-medium leading-tight tracking-[-0.02em] text-[#161513] sm:text-5xl">
               Built to feel simple. Powered by proven rails.
             </h2>
-            <p className="mt-5 text-base leading-8 text-slate-600 sm:text-lg">
+            <p className="mt-5 text-base leading-8 text-[#57524A] sm:text-lg">
               DustSwap is designed to make everyday onchain activity easier to
               understand, easier to repeat, and easier to track.
             </p>
@@ -732,7 +729,7 @@ function Trust() {
             ].map((item) => (
               <div
                 key={item}
-                className="rounded-2xl border border-slate-200 bg-white px-4 py-4 text-sm font-black text-slate-700 shadow-[0_10px_26px_rgba(44,83,132,0.06)]"
+                className="flex items-center rounded-[16px] border border-[#DDD5C7] bg-[#F4EFE6] px-4 py-4 text-sm font-bold text-[#161513]"
               >
                 {item}
               </div>
@@ -750,7 +747,7 @@ function FAQ() {
       <div className="mx-auto max-w-4xl">
         <div className="text-center">
           <Eyebrow>FAQ</Eyebrow>
-          <h2 className="mt-4 text-3xl font-black leading-tight text-slate-950 sm:text-5xl">
+          <h2 className="font-editorial mt-3 text-3xl font-medium leading-tight tracking-[-0.02em] text-[#161513] sm:text-5xl">
             Clear answers before you open the app.
           </h2>
         </div>
@@ -759,15 +756,15 @@ function FAQ() {
           {faqItems.map((item) => (
             <details
               key={item.question}
-              className="group rounded-[24px] border border-white bg-white/88 p-5 shadow-card"
+              className="group rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] p-5 shadow-card"
             >
               <summary className="flex cursor-pointer items-center justify-between gap-4">
-                <span className="text-base font-black text-slate-950">{item.question}</span>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 transition group-open:rotate-45">
+                <span className="text-base font-bold text-[#161513]">{item.question}</span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDD5C7] bg-[#EFE9DC] text-[#57524A] transition group-open:rotate-45">
                   +
                 </span>
               </summary>
-              <p className="mt-4 border-t border-slate-100 pt-4 text-sm leading-7 text-slate-600">
+              <p className="mt-4 border-t border-[#DDD5C7] pt-4 text-sm leading-7 text-[#57524A]">
                 {item.answer}
               </p>
             </details>
@@ -781,7 +778,8 @@ function FAQ() {
 function FinalCTA() {
   return (
     <section className="px-4 py-16 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl overflow-hidden rounded-[36px] border border-white bg-[linear-gradient(135deg,#ffffff_0%,#edf7ff_58%,#fff7e8_100%)] px-6 py-12 text-center shadow-soft sm:px-10 sm:py-16">
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[28px] border border-[#DDD5C7] bg-[#FCFBF8] px-6 py-12 text-center shadow-soft sm:px-10 sm:py-16">
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#1B4BFF]" />
         <Image
           src="/brand/longlogo.png"
           alt="DustSwap"
@@ -789,27 +787,27 @@ function FinalCTA() {
           height={48}
           className="mx-auto h-auto w-[150px]"
         />
-        <h2 className="mx-auto mt-7 max-w-3xl text-3xl font-black leading-tight text-slate-950 sm:text-5xl">
+        <h2 className="font-editorial mx-auto mt-7 max-w-3xl text-3xl font-medium leading-tight tracking-[-0.02em] text-[#161513] sm:text-5xl">
           Start with your wallet. Stay for the product.
         </h2>
-        <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
-          Check your Footprint Drop, explore the app, and see how DustSwap turns
+        <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-[#57524A] sm:text-lg">
+          Sweep dust tokens, check your Footprint Drop, and see how DustSwap turns
           one-time activity into visible momentum.
         </p>
         <div className="mt-8">
-          <PrimaryButton>Open App</PrimaryButton>
+          <PrimaryButton href={`${APP_URL}/dustsweep`}>Open App</PrimaryButton>
         </div>
-        <div className="mt-8 flex flex-wrap justify-center gap-5 text-sm font-bold text-slate-500">
-          <a href={DOCS_URL} target="_blank" rel="noreferrer" className="hover:text-sky-700">
+        <div className="mt-8 flex flex-wrap justify-center gap-5 text-sm font-semibold text-[#57524A]">
+          <a href={DOCS_URL} target="_blank" rel="noreferrer" className="hover:text-[#1B4BFF]">
             Docs
           </a>
-          <a href={X_URL} target="_blank" rel="noreferrer" className="hover:text-sky-700">
+          <a href={X_URL} target="_blank" rel="noreferrer" className="hover:text-[#1B4BFF]">
             X
           </a>
-          <a href={DISCORD_URL} className="hover:text-sky-700">
-            Discord
+          <a href={DISCORD_URL} className="hover:text-[#1B4BFF]">
+            Community
           </a>
-          <a href={APP_URL} className="hover:text-sky-700">
+          <a href={APP_URL} className="hover:text-[#1B4BFF]">
             App
           </a>
         </div>
@@ -820,7 +818,7 @@ function FinalCTA() {
 
 function Footer() {
   return (
-    <footer className="border-t border-slate-200/80 bg-white/78 px-4 py-12 sm:px-6 lg:px-8">
+    <footer className="border-t border-[#DDD5C7] bg-[#EFE9DC]/65 px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <div>
@@ -831,48 +829,48 @@ function Footer() {
               height={44}
               className="h-auto w-[142px]"
             />
-            <p className="mt-5 max-w-sm text-sm leading-7 text-slate-500">
-              DustSwap turns swapping, quests, check-ins, referrals, and account
+            <p className="mt-5 max-w-sm text-sm leading-7 text-[#57524A]">
+              DustSwap turns dust sweeping, swapping, quests, check-ins, referrals, and account
               progress into one connected Base-first experience.
             </p>
           </div>
 
           <div className="grid gap-8 sm:grid-cols-2">
             <div>
-              <h3 className="text-sm font-black text-slate-950">Product</h3>
-              <div className="mt-4 grid gap-3 text-sm text-slate-500">
+              <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#161513]">Product</h3>
+              <div className="mt-4 grid gap-2.5 text-sm text-[#57524A]">
                 {footerProductLinks.map((item) => (
-                  <a key={item.label} href={item.href} className="hover:text-sky-700">
+                  <a key={item.label} href={item.href} className="hover:text-[#1B4BFF]">
                     {item.label}
                   </a>
                 ))}
               </div>
             </div>
             <div>
-              <h3 className="text-sm font-black text-slate-950">Company</h3>
-              <div className="mt-4 grid gap-3 text-sm text-slate-500">
-                <a href="#product" className="hover:text-sky-700">
+              <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#161513]">Company</h3>
+              <div className="mt-4 grid gap-2.5 text-sm text-[#57524A]">
+                <a href="#product" className="hover:text-[#1B4BFF]">
                   About
                 </a>
                 <a
                   href={DOCS_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-sky-700"
+                  className="hover:text-[#1B4BFF]"
                 >
                   Docs
                 </a>
-                <a href={X_URL} target="_blank" rel="noreferrer" className="hover:text-sky-700">
+                <a href={X_URL} target="_blank" rel="noreferrer" className="hover:text-[#1B4BFF]">
                   X
                 </a>
-                <a href={DISCORD_URL} className="hover:text-sky-700">
-                  Discord
+                <a href={DISCORD_URL} className="hover:text-[#1B4BFF]">
+                  Community
                 </a>
                 <a
                   href={INVESTOR_DECK_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-sky-700"
+                  className="hover:text-[#1B4BFF]"
                 >
                   Request Investor Deck
                 </a>
@@ -881,7 +879,7 @@ function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-slate-200/70 pt-6 text-sm font-bold text-slate-500">
+        <div className="mt-10 border-t border-[#DDD5C7] pt-6 text-sm font-semibold text-[#7C756B]">
           DustSwap &mdash; a better daily DeFi experience on Base.
         </div>
       </div>
@@ -891,7 +889,7 @@ function Footer() {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen overflow-x-clip bg-cloud text-ink">
+    <div className="min-h-screen overflow-x-clip bg-paper text-ink">
       <Header />
       <main>
         <Hero />

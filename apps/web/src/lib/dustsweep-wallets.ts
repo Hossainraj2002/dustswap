@@ -1,6 +1,7 @@
 import { base } from "viem/chains";
 import {
   getEthereumProviderCandidates,
+  getEthereumProviderInfo,
   hasInjectedMetaMaskWallet,
   isBitgetEthereumProvider,
   isOkxEthereumProvider,
@@ -287,10 +288,11 @@ function getWindowEthereumProviders(walletKey?: DustSweepWalletKey): WalletRpcPr
   }
 
   return uniqueProviders.filter((provider) => {
+    const providerInfo = getEthereumProviderInfo(provider);
     const providerSignal = buildWalletSignal({
-      walletClientType: provider.info?.rdns,
+      walletClientType: providerInfo?.rdns,
       connectorId: provider.name,
-      connectorName: provider.info?.name,
+      connectorName: providerInfo?.name,
       walletName: undefined,
     });
     return (

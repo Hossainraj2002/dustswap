@@ -15,23 +15,23 @@ type SpinWheelProps = {
 };
 
 const DARK_SEGMENT_FILLS = [
-  "#0b6978",
-  "#0d465f",
-  "#102a52",
-  "#0f5756",
-  "#15376a",
-  "#123f72",
-  "#0b3b5b",
+  "#3B6BFF",
+  "#23201B",
+  "#172554",
+  "#143726",
+  "#2A2620",
+  "#1E3A8A",
+  "#1A1815",
 ] as const;
 
 const DARK_REWARD_ACCENTS = [
-  "#ffffff",
-  "#ccfbf1",
-  "#bae6fd",
-  "#99f6e4",
-  "#93c5fd",
-  "#bfdbfe",
-  "#dbeafe",
+  "#FCFBF8",
+  "#F4EFE6",
+  "#E8EEFF",
+  "#4ADE80",
+  "#F4EFE6",
+  "#DCE5FF",
+  "#BFB8AC",
 ] as const;
 
 const VIEWBOX = 400;
@@ -74,18 +74,17 @@ export function SpinWheel({
     <div className="relative mx-auto aspect-square w-full max-w-[420px]">
       <div className="pointer-events-none absolute inset-x-0 top-[1.5%] z-30 flex justify-center">
         <div className="relative">
-          <div className="absolute left-1/2 top-0 h-14 w-14 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.2),transparent_72%)] blur-xl" />
           <svg
             width="44"
             height="38"
             viewBox="0 0 44 38"
-            className="relative drop-shadow-[0_10px_22px_rgba(15,23,42,0.32)]"
+            className="relative drop-shadow-[0_6px_14px_rgba(22,21,19,0.22)]"
             aria-hidden="true"
           >
             <path
               d="M6 5 L38 5 L25 29.5 Q22 34.5 19 29.5 Z"
-              fill="#0f172a"
-              stroke="rgba(255,255,255,0.92)"
+              fill={isDark ? "#F4EFE6" : "#161513"}
+              stroke={isDark ? "#12110F" : "#FCFBF8"}
               strokeWidth="2.5"
               strokeLinejoin="round"
             />
@@ -93,8 +92,8 @@ export function SpinWheel({
         </div>
       </div>
 
-      <div className="spin-wheel-shell absolute inset-[3%] rounded-full bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.95),rgba(191,219,254,0.7)_45%,rgba(147,197,253,0.25)_68%,rgba(14,165,233,0.14)_100%)] p-3 shadow-[0_28px_80px_rgba(59,130,246,0.22)]">
-        <div className="spin-wheel-face relative h-full w-full overflow-hidden rounded-full border border-white/80 shadow-[inset_0_2px_0_rgba(255,255,255,0.95),inset_0_-14px_32px_rgba(191,219,254,0.55)]">
+      <div className="spin-wheel-shell absolute inset-[3%] rounded-full border border-[#DDD5C7] bg-[#EFE9DC] p-3 shadow-[0_3px_0_#DDD5C7,0_20px_48px_rgba(22,21,19,0.08)] dark:border-[#2E2A24] dark:bg-[#23201B] dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+        <div className="spin-wheel-face relative h-full w-full overflow-hidden rounded-full border border-[#C5BBAE] dark:border-[#433E35]">
           <svg
             viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}
             className="absolute inset-0 h-full w-full"
@@ -112,9 +111,9 @@ export function SpinWheel({
                 <feDropShadow
                   dx="0"
                   dy="0"
-                  stdDeviation="8"
-                  floodColor="#38bdf8"
-                  floodOpacity="0.7"
+                  stdDeviation="6"
+                  floodColor={isDark ? "#4F7BFF" : "#1B4BFF"}
+                  floodOpacity="0.55"
                 />
               </filter>
             </defs>
@@ -144,8 +143,8 @@ export function SpinWheel({
                   y1={inner.y}
                   x2={outer.x}
                   y2={outer.y}
-                  stroke={isDark ? "rgba(2,6,23,0.55)" : "rgba(255,255,255,0.95)"}
-                  strokeWidth="2"
+                  stroke={isDark ? "rgba(18,17,15,0.65)" : "#DDD5C7"}
+                  strokeWidth="1.75"
                   strokeLinecap="round"
                 />
               );
@@ -156,7 +155,7 @@ export function SpinWheel({
               cy={CENTER}
               r={HUB_RING_RADIUS}
               fill="none"
-              stroke={isDark ? "rgba(125,211,252,0.25)" : "rgba(255,255,255,0.85)"}
+              stroke={isDark ? "#433E35" : "#DDD5C7"}
               strokeWidth="1.5"
             />
 
@@ -167,8 +166,8 @@ export function SpinWheel({
                   (activeIndex + 1) * SPIN_SEGMENT_ANGLE,
                   RIM_INNER_EDGE
                 )}
-                fill="rgba(255,255,255,0.16)"
-                stroke={isDark ? "#7dd3fc" : "#38bdf8"}
+                fill="rgba(27,75,255,0.12)"
+                stroke={isDark ? "#648BFF" : "#1B4BFF"}
                 strokeWidth="3"
                 strokeLinejoin="round"
                 filter="url(#spinActiveGlow)"
@@ -180,7 +179,7 @@ export function SpinWheel({
               cy={CENTER}
               r={RIM_RADIUS}
               fill="none"
-              stroke={isDark ? "rgba(226,232,240,0.85)" : "#ffffff"}
+              stroke={isDark ? "#1A1815" : "#FCFBF8"}
               strokeWidth={RIM_WIDTH}
             />
             <circle
@@ -188,7 +187,7 @@ export function SpinWheel({
               cy={CENTER}
               r={RIM_INNER_EDGE}
               fill="none"
-              stroke={isDark ? "rgba(125,211,252,0.35)" : "rgba(186,230,253,0.9)"}
+              stroke={isDark ? "#433E35" : "#DDD5C7"}
               strokeWidth="2"
             />
 
@@ -201,8 +200,8 @@ export function SpinWheel({
                   cx={stud.x}
                   cy={stud.y}
                   r={STUD_SIZE}
-                  fill="#38bdf8"
-                  stroke="rgba(255,255,255,0.9)"
+                  fill={isDark ? "#4F7BFF" : "#1B4BFF"}
+                  stroke={isDark ? "#1A1815" : "#FCFBF8"}
                   strokeWidth="1.5"
                 />
               );
@@ -224,9 +223,9 @@ export function SpinWheel({
                   dominantBaseline="central"
                   className="spin-reward-text"
                   fill={isDark ? DARK_REWARD_ACCENTS[index] : segment.accent}
-                  fontSize={active ? 25 : 23}
+                  fontSize={active ? 24 : 22}
                   fontWeight="800"
-                  letterSpacing="1.5"
+                  letterSpacing="1.2"
                 >
                   {segment.label}
                 </text>
@@ -236,16 +235,18 @@ export function SpinWheel({
 
           <div className="spin-wheel-gloss pointer-events-none absolute inset-0 rounded-full" />
 
-          <div className="spin-center-white absolute left-1/2 top-1/2 z-20 h-[23%] w-[23%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-slate-100 bg-white shadow-[0_16px_34px_rgba(59,130,246,0.18)]">
-            <div className="spin-center-white absolute inset-[8%] rounded-full border border-sky-100 bg-white" />
+          <div className="spin-center-white absolute left-1/2 top-1/2 z-20 h-[23%] w-[23%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#DDD5C7] bg-[#FCFBF8] shadow-[0_6px_18px_rgba(22,21,19,0.12)] dark:border-[#433E35] dark:bg-[#1A1815]">
+            <div className="spin-center-white absolute inset-[8%] rounded-full border border-[#EFE9DC] bg-[#FCFBF8] dark:border-[#2E2A24] dark:bg-[#1A1815]" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <Image
-                src="/logo.png"
-                alt="DustSwap"
-                width={40}
-                height={40}
-                className="h-[46%] w-[46%]"
-              />
+              <span className="flex h-[56%] w-[56%] items-center justify-center overflow-hidden rounded-full bg-[#FCFBF8] shadow-[0_1px_4px_rgba(22,21,19,0.14)] ring-1 ring-[#DDD5C7] dark:bg-[#FCFBF8] dark:ring-[#433E35]">
+                <Image
+                  src="/logo.png"
+                  alt="DustSwap"
+                  width={44}
+                  height={44}
+                  className="h-full w-full object-cover"
+                />
+              </span>
             </div>
           </div>
         </div>

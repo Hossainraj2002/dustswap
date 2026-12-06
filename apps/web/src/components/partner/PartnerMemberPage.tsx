@@ -97,7 +97,7 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[30px] border border-white/70 bg-white/86 px-5 py-5 shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur sm:px-6 sm:py-6">
+    <section className="rounded-[30px] border border-white/70 bg-white/85 px-5 py-5 shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur sm:px-6 sm:py-6">
       <p className="text-[10px] font-black uppercase tracking-[0.28em] text-sky-600">
         {eyebrow}
       </p>
@@ -418,7 +418,7 @@ export function PartnerMemberPage() {
         className="theme-page relative overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.12),transparent_26%),radial-gradient(circle_at_bottom_right,rgba(251,191,36,0.12),transparent_22%),linear-gradient(180deg,#f8fbff,#fef7ed_46%,#eef6ff)] px-4 py-10"
         style={{ minHeight: "calc(100dvh - 4rem)" }}
       >
-        <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center rounded-[34px] border border-white/80 bg-white/82 px-6 py-12 text-center shadow-[0_32px_96px_rgba(15,23,42,0.12)] backdrop-blur">
+        <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center rounded-[34px] border border-white/80 bg-white/85 px-6 py-12 text-center shadow-[0_32px_96px_rgba(15,23,42,0.12)] backdrop-blur">
           <div className="rounded-full border border-sky-100 bg-sky-50 px-4 py-1 text-[11px] font-black uppercase tracking-[0.26em] text-sky-700">
             Hidden Partner Surface
           </div>
@@ -459,7 +459,7 @@ export function PartnerMemberPage() {
           </div>
         ) : null}
 
-        <section className="rounded-[32px] border border-white/80 bg-white/84 px-5 py-5 shadow-[0_28px_96px_rgba(15,23,42,0.08)] backdrop-blur sm:px-6 sm:py-6">
+        <section className="rounded-[32px] border border-white/80 bg-white/85 px-5 py-5 shadow-[0_28px_96px_rgba(15,23,42,0.08)] backdrop-blur sm:px-6 sm:py-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="flex items-center gap-4">
               {profileDisplay.avatarUrl ? (
@@ -470,7 +470,7 @@ export function PartnerMemberPage() {
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <div className="flex h-14 w-14 items-center justify-center rounded-[18px] border border-sky-200 bg-[linear-gradient(135deg,#0ea5e9,#2563eb)] text-xl font-black text-white shadow-[0_12px_30px_rgba(37,99,235,0.2)]">
+                <div className="flex h-14 w-14 items-center justify-center rounded-[16px] border border-[#102A7A] bg-[#1B4BFF] font-mono text-xl font-bold text-white shadow-[0_2px_0_#102A7A]">
                   {profileDisplay.initials}
                 </div>
               )}
@@ -649,7 +649,7 @@ export function PartnerMemberPage() {
               </div>
             </SectionCard>
 
-            <section className="rounded-[24px] border border-white/80 bg-white/88 px-4 py-4 shadow-[0_18px_56px_rgba(15,23,42,0.06)] backdrop-blur">
+            <section className="rounded-[24px] border border-white/80 bg-white/90 px-4 py-4 shadow-[0_18px_56px_rgba(15,23,42,0.06)] backdrop-blur">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] font-black uppercase tracking-[0.24em] text-sky-600">

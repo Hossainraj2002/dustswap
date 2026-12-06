@@ -134,7 +134,7 @@ export function ProfileCompletionModal({
   }
 
   return (
-    <div className="fixed left-0 right-0 top-0 z-[90] flex items-end justify-center bg-slate-950/42 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-sm bottom-[calc(var(--ds-mobile-fixed-bottom-offset)+10px)] sm:bottom-0 sm:items-center sm:py-6">
+    <div className="fixed left-0 right-0 top-0 z-[90] flex items-end justify-center bg-[#161513]/45 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-sm bottom-[calc(var(--ds-mobile-fixed-bottom-offset)+10px)] sm:bottom-0 sm:items-center sm:py-6">
       <button
         type="button"
         aria-label="Close profile completion"
@@ -147,40 +147,40 @@ export function ProfileCompletionModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="profile-completion-modal-title"
-        className="relative w-full max-w-sm overflow-hidden rounded-[24px] border border-white/80 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.12),transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.99),rgba(239,246,255,0.97))] shadow-[0_28px_80px_rgba(15,23,42,0.2)] sm:max-w-md sm:rounded-[26px]"
+        className="relative w-full max-w-sm overflow-hidden rounded-[22px] border border-[#DDD5C7] bg-[#FCFBF8] shadow-[0_3px_0_#DDD5C7,0_24px_64px_rgba(22,21,19,0.2)] sm:max-w-md sm:rounded-[24px] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-[0_28px_80px_rgba(0,0,0,0.5)]"
       >
-        <div className="h-[3px] bg-[linear-gradient(90deg,#2563eb,#38bdf8,#60a5fa)]" />
+        <div className="h-[3px] bg-[#1B4BFF] dark:bg-[#4F7BFF]" />
 
         <div className="px-4 py-4 sm:px-5 sm:py-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-[9px] font-black uppercase tracking-[0.28em] text-sky-600">
+              <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#1B4BFF] dark:text-[#7FA2FF]">
                 Profile completion
               </p>
               <h2
                 id="profile-completion-modal-title"
-                className="mt-1.5 text-lg font-black tracking-tight text-slate-950 sm:text-xl"
+                className="font-editorial mt-1.5 text-xl font-medium tracking-[-0.02em] text-[#161513] sm:text-2xl dark:text-[#F4EFE6]"
               >
                 Complete your profile
               </h2>
-              <p className="mt-1 text-xs leading-5 text-slate-600 sm:text-sm">
+              <p className="mt-1 text-xs leading-5 text-[#57524A] sm:text-sm dark:text-[#BFB8AC]">
                 Finish 3 quick steps to unlock your profile and claim 1,000 PP.
               </p>
             </div>
 
-            <div className="shrink-0 rounded-[16px] border border-sky-200 bg-white/92 px-2.5 py-2 text-right shadow-sm">
-              <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-500">
+            <div className="shrink-0 rounded-[14px] border border-[#DDD5C7] bg-[#EFE9DC] px-2.5 py-2 text-right dark:border-[#2E2A24] dark:bg-[#23201B]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#7C756B] dark:text-[#8D8579]">
                 Progress
               </p>
-              <p className="mt-0.5 text-base font-black tracking-tight text-slate-950 sm:text-lg">
+              <p className="mt-0.5 font-mono text-base font-bold tracking-tight tabular-nums text-[#161513] sm:text-lg dark:text-[#F4EFE6]">
                 {guide.completionPercent}%
               </p>
             </div>
           </div>
 
-          <div className="mt-3 h-2 rounded-full bg-slate-200/80">
+          <div className="mt-3 h-2 rounded-full bg-[#EFE9DC] dark:bg-[#23201B]">
             <div
-              className="h-full rounded-full bg-[linear-gradient(90deg,#2563eb,#0ea5e9)] transition-[width] duration-300"
+              className="h-full rounded-full bg-[#1B4BFF] transition-[width] duration-300 dark:bg-[#4F7BFF]"
               style={{ width: `${guide.completionPercent}%` }}
             />
           </div>
@@ -193,26 +193,26 @@ export function ProfileCompletionModal({
               return (
                 <div
                   key={step.key}
-                  className={`flex min-h-[60px] flex-col items-start justify-center gap-1 rounded-[16px] border px-2.5 py-2 ${
+                  className={`flex min-h-[60px] flex-col items-start justify-center gap-1 rounded-[14px] border px-2.5 py-2 ${
                     complete
-                      ? "border-emerald-200 bg-emerald-50/80 text-emerald-800"
+                      ? "border-[#B6E2CA] bg-[#DFF2E8] text-[#157347] dark:border-[#157347]/40 dark:bg-[#157347]/20 dark:text-[#4ADE80]"
                       : active
-                        ? "border-sky-300 bg-white text-slate-950 shadow-[0_10px_24px_rgba(37,99,235,0.08)]"
-                        : "border-slate-200 bg-white/85 text-slate-700"
+                        ? "border-[#1B4BFF] bg-[#E8EEFF]/70 text-[#161513] dark:border-[#4F7BFF] dark:bg-[#172554]/50 dark:text-[#F4EFE6]"
+                        : "border-[#DDD5C7] bg-[#F4EFE6] text-[#57524A] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
                   }`}
                 >
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
                       complete
-                        ? "border-emerald-200 bg-white text-emerald-600"
+                        ? "border-[#B6E2CA] bg-[#FCFBF8] text-[#157347] dark:border-[#157347]/40 dark:bg-[#1A1815] dark:text-[#4ADE80]"
                         : active
-                          ? "border-sky-200 bg-sky-50 text-sky-600"
-                          : "border-slate-200 bg-slate-50 text-slate-400"
+                          ? "border-[#C9D6FF] bg-[#FCFBF8] text-[#1B4BFF] dark:border-[#4F7BFF]/40 dark:bg-[#1A1815] dark:text-[#7FA2FF]"
+                          : "border-[#DDD5C7] bg-[#FCFBF8] text-[#7C756B] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#8D8579]"
                     }`}
                   >
                     <StepStatusIcon complete={complete} />
                   </span>
-                  <p className="text-[12px] font-black leading-4 tracking-tight">
+                  <p className="text-[12px] font-bold leading-4 tracking-tight">
                     {step.label}
                   </p>
                 </div>
@@ -220,7 +220,7 @@ export function ProfileCompletionModal({
             })}
           </div>
 
-          <p className="mt-2 text-[11px] leading-4 text-slate-500 sm:text-xs">
+          <p className="mt-2.5 text-[11px] leading-4 text-[#7C756B] sm:text-xs dark:text-[#8D8579]">
             You can continue anytime from your profile.
           </p>
 
@@ -228,7 +228,7 @@ export function ProfileCompletionModal({
             <button
               type="button"
               onClick={onDismiss}
-              className="min-h-[40px] rounded-[14px] border border-slate-200 bg-white px-3 py-2 text-[13px] font-bold text-slate-600 transition hover:bg-slate-50"
+              className="min-h-[40px] rounded-[12px] border border-[#DDD5C7] bg-[#EFE9DC] px-3 py-2 text-[13px] font-bold text-[#57524A] transition hover:border-[#C5BBAE] hover:text-[#161513] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
             >
               Not now
             </button>
@@ -241,10 +241,10 @@ export function ProfileCompletionModal({
                 }
               }}
               disabled={!action.step || isBusy}
-              className={`min-h-[40px] rounded-[14px] px-3 py-2 text-[13px] font-black transition ${
+              className={`min-h-[40px] rounded-[12px] px-3 py-2 text-[13px] font-bold transition ${
                 !action.step || isBusy
-                  ? "cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400"
-                  : "bg-[linear-gradient(135deg,#2563eb,#0ea5e9)] text-white shadow-[0_10px_24px_rgba(37,99,235,0.18)]"
+                  ? "cursor-not-allowed border border-[#DDD5C7] bg-[#EFE9DC] text-[#7C756B] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#8D8579]"
+                  : "bg-[#1B4BFF] text-white shadow-[0_2px_0_#102A7A] hover:bg-[#153ED9] dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
               }`}
             >
               {isBusy && action.step === "claim_reward" ? "Claiming..." : action.label}

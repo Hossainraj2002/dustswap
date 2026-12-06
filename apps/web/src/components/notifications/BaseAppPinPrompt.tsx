@@ -127,17 +127,17 @@ export function BaseAppPinPromptView({
           // The mobile shell nav is fixed at the bottom, so the sheet has to end
           // above it or the action buttons land underneath it. AppShell already
           // publishes its height as --ds-mobile-fixed-bottom-offset; the nav is
-          // md:hidden, so the reserve is dropped again at md.
-          className="overflow-hidden rounded-t-[24px] border-x border-t border-slate-200 bg-white pb-[calc(var(--ds-mobile-fixed-bottom-offset,0px)+0.75rem)] dark:border-white/10 dark:bg-[#0d1117] md:pb-[env(safe-area-inset-bottom)]"
+          // lg:hidden, so the reserve is dropped again at lg.
+          className="overflow-hidden rounded-t-[24px] border-x border-t border-[#DDD5C7] bg-[#FCFBF8] pb-[calc(var(--ds-mobile-fixed-bottom-offset,0px)+0.75rem)] dark:border-[#2E2A24] dark:bg-[#1A1815] lg:pb-[env(safe-area-inset-bottom)]"
           // Inline rather than a shadow-[...] utility: globals.css normalises
           // every arbitrary shadow to the flat card shadow in dark mode.
           style={{ boxShadow: "0 -20px 60px rgba(15,23,42,0.22)" }}
         >
-          <div className="h-[3px] bg-[linear-gradient(90deg,#0ea5e9,#2563eb,#22c55e)]" />
+          <div className="h-[3px] bg-[#1B4BFF] dark:bg-[#4F7BFF]" />
 
           <div className="px-5 pb-5 pt-5">
             <div className="flex items-start gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[13px] border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/[0.06]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[13px] border border-[#DDD5C7] bg-[#EFE9DC] dark:border-[#2E2A24] dark:bg-[#23201B]">
                 <Image
                   src="/logo.png"
                   alt=""
@@ -148,12 +148,12 @@ export function BaseAppPinPromptView({
               </span>
 
               <div className="min-w-0 flex-1">
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-sky-600 dark:text-sky-400">
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#1B4BFF] dark:text-[#7FA2FF]">
                   {copy.eyebrow}
                 </p>
                 <h2
                   id="baseapp-pin-title"
-                  className="mt-1 text-[19px] font-black leading-tight tracking-[-0.01em] text-slate-900 dark:text-white"
+                  className="mt-1 font-editorial text-[21px] font-semibold leading-tight tracking-[-0.01em] text-[var(--ds-text-primary)]"
                 >
                   {copy.title}
                 </h2>
@@ -179,7 +179,7 @@ export function BaseAppPinPromptView({
             <ul className="mt-4 space-y-2.5">
               {benefits.map((benefit) => (
                 <li key={benefit.label} className="flex items-center gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sky-600 dark:bg-sky-400/10 dark:text-sky-400">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E8EEFF] text-[#1B4BFF] dark:bg-[#172554]/60 dark:text-[#7FA2FF]">
                     <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d={BENEFIT_ICONS[benefit.icon]} />
                     </svg>
@@ -197,7 +197,7 @@ export function BaseAppPinPromptView({
             </ul>
             )}
 
-            <p className="mt-4 rounded-[13px] border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[12.5px] font-semibold leading-snug text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300">
+            <p className="mt-4 rounded-[13px] border border-[#DDD5C7] bg-[#EFE9DC] px-3.5 py-2.5 text-[12.5px] font-semibold leading-snug text-[#57524A] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]">
               {copy.hint}
             </p>
 
@@ -205,15 +205,15 @@ export function BaseAppPinPromptView({
               <button
                 type="button"
                 onClick={onComplete}
-                className="min-h-[46px] rounded-[14px] bg-[linear-gradient(135deg,#0ea5e9,#2563eb)] px-4 text-[14px] font-black text-white transition active:scale-[0.98]"
-                style={{ boxShadow: "0 10px 24px rgba(37,99,235,0.28)" }}
+                className="min-h-[46px] rounded-[14px] bg-[#1B4BFF] px-4 text-[14px] font-semibold text-white transition hover:bg-[#153ED9] active:scale-[0.98] dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
+                style={{ boxShadow: "0 2px 0 #102A7A" }}
               >
                 {copy.confirm}
               </button>
               <button
                 type="button"
                 onClick={onDismiss}
-                className="min-h-[46px] rounded-[14px] border border-slate-200 bg-white px-4 text-[14px] font-bold text-slate-600 transition hover:bg-slate-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.1]"
+                className="min-h-[46px] rounded-[14px] border border-[#DDD5C7] bg-[#EFE9DC] px-4 text-[14px] font-bold text-[#57524A] transition hover:text-[#161513] active:scale-[0.98] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC] dark:hover:text-[#F4EFE6]"
               >
                 Not now
               </button>

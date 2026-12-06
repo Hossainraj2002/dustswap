@@ -1,11 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ThemeLongLogo } from "@/components/ThemeLongLogo";
-import { WalletConnectButton } from "@/components/wallet/WalletConnectButton";
-import { fetchProfileSettings } from "@/lib/profileSettings";
 import { useAccount, usePublicClient, useWalletClient } from "wagmi";
 import { encodeFunctionData, type Address, type Hex } from "viem";
 import { useBaseChainSwitch } from "@/hooks/useBaseChainSwitch";
@@ -313,18 +309,16 @@ export function ClaimPanel() {
     phase === "eligible" || phase === "claiming" || phase === "claimed";
 
   return (
-    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[#f4f7fc] px-5 py-12 dark:bg-[#070d1a]">
+    <div className="relative flex min-h-[calc(100dvh-138px)] flex-col items-center justify-center overflow-hidden bg-[#F4EFE6] px-5 py-10 lg:min-h-[calc(100dvh-var(--ds-desktop-header-height))] dark:bg-[#12110F]">
       <Backdrop />
 
       {preview ? <PreviewPills scenario={scenario} onChange={setScenario} /> : null}
 
-      <div className="relative w-full max-w-[400px]">
-        <ClaimHeader address={connected ? shownAddress ?? null : null} />
-
-        <div className="rounded-[26px] border border-slate-200/80 bg-white/90 p-7 text-center shadow-[0_24px_70px_rgba(15,23,42,0.10)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[0_24px_70px_rgba(0,0,0,0.5)]">
+      <div className="relative w-full max-w-[420px]">
+        <div className="rounded-[24px] border border-[#DDD5C7] bg-[#FCFBF8] p-7 text-center shadow-[0_2px_0_#DDD5C7,0_12px_30px_rgba(22,21,19,0.05)] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-[0_20px_48px_rgba(0,0,0,0.45)]">
           <Coin />
 
-          <h1 className="mt-5 text-[26px] font-semibold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-editorial mt-5 text-[30px] font-medium tracking-[-0.02em] text-[#161513] dark:text-[#F4EFE6]">
             Claim {CLAIM_TOKEN_SYMBOL}
           </h1>
 
@@ -332,7 +326,7 @@ export function ClaimPanel() {
 
           <div className="mt-8">
             {windowClosed ? (
-              <p className="text-[15px] text-slate-500 dark:text-white/60">Claim window closed.</p>
+              <p className="text-[15px] text-[#57524A] dark:text-[#BFB8AC]">Claim window closed.</p>
             ) : !connected ? (
               <Action label="Connect Wallet" onClick={handleConnect} />
             ) : phase === "not-eligible" ? (
@@ -348,13 +342,13 @@ export function ClaimPanel() {
                   onClick={handleClaim}
                 />
                 {claimHold ? (
-                  <p className="mt-4 text-[13px] text-slate-500 dark:text-white/50">{claimHold}</p>
+                  <p className="mt-4 text-[13px] text-[#57524A] dark:text-[#BFB8AC]">{claimHold}</p>
                 ) : null}
               </>
             ) : phase === "claimed" ? (
               <>
                 <Amount value={allocation?.amount ?? PREVIEW_AMOUNT} />
-                <p className="mb-5 text-[15px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <p className="mb-5 text-[15px] font-semibold text-[#157347] dark:text-[#4ADE80]">
                   Claimed
                 </p>
                 {claimTx ? (
@@ -362,7 +356,7 @@ export function ClaimPanel() {
                     href={explorerTxUrl(claimTx)}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-mono text-[12px] text-slate-400 underline dark:text-white/40"
+                    className="font-mono text-[12px] text-[#1B4BFF] underline dark:text-[#7FA2FF]"
                   >
                     {short(claimTx)}
                   </a>
@@ -371,7 +365,7 @@ export function ClaimPanel() {
             ) : (
               <>
                 {shownAddress ? (
-                  <p className="mb-5 font-mono text-[13px] text-slate-400 dark:text-white/45">
+                  <p className="mb-5 font-mono text-[13px] text-[#7C756B] dark:text-[#8D8579]">
                     {short(shownAddress)}
                   </p>
                 ) : null}
@@ -383,13 +377,13 @@ export function ClaimPanel() {
                   onClick={handleCheck}
                 />
                 {checkHold ? (
-                  <p className="mt-4 text-[13px] text-slate-400 dark:text-white/50">{checkHold}</p>
+                  <p className="mt-4 text-[13px] text-[#7C756B] dark:text-[#8D8579]">{checkHold}</p>
                 ) : null}
               </>
             )}
 
             {error ? (
-              <p className="mt-5 text-[13px] text-red-500 dark:text-red-400">{error}</p>
+              <p className="mt-5 text-[13px] text-[#B42318] dark:text-[#F87171]">{error}</p>
             ) : null}
           </div>
         </div>
@@ -404,28 +398,29 @@ export function ClaimPanel() {
 
 // --------------------------------------------------------------------------------------------
 
-/** Soft brand wash behind the card. Purely decorative. */
+/** Architectural warm paper hairline grid behind the card. */
 function Backdrop() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute left-1/2 top-[14%] h-[340px] w-[340px] -translate-x-1/2 rounded-full bg-[#2775CA] opacity-[0.16] blur-[110px] dark:opacity-25" />
-      <div className="absolute bottom-[6%] left-[12%] h-[260px] w-[260px] rounded-full bg-[#0052ff] opacity-[0.10] blur-[110px] dark:opacity-20" />
-    </div>
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden opacity-45 dark:opacity-20"
+      style={{
+        backgroundImage:
+          "linear-gradient(to right, rgba(197,187,174,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(197,187,174,0.22) 1px, transparent 1px)",
+        backgroundSize: "56px 56px",
+      }}
+    />
   );
 }
 
 function Coin() {
   return (
-    <div className="relative mx-auto h-[76px] w-[76px]">
-      <div
-        className="absolute inset-0 rounded-full blur-[18px]"
-        style={{ background: "#2775CA", opacity: 0.4 }}
-      />
+    <div className="relative mx-auto flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#DDD5C7] bg-[#EFE9DC] p-1.5 dark:border-[#2E2A24] dark:bg-[#23201B]">
       <Image
         src="/usdc.svg"
         alt="USDC"
-        width={76}
-        height={76}
+        width={64}
+        height={64}
         priority
         className="relative rounded-full"
       />
@@ -446,14 +441,14 @@ function Stepper({ current, failed }: { current: number; failed: boolean }) {
             <div className="flex w-[94px] flex-col items-center">
               <div
                 className={[
-                  "flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-semibold transition",
+                  "flex h-8 w-8 items-center justify-center rounded-full font-mono text-[13px] font-bold transition",
                   isFailed
-                    ? "bg-red-500 text-white"
+                    ? "bg-[#B42318] text-white"
                     : done
-                      ? "bg-[#0052ff] text-white"
+                      ? "bg-[#157347] text-white"
                       : active
-                        ? "bg-[#0052ff] text-white shadow-[0_0_0_4px_rgba(0,82,255,0.16)]"
-                        : "bg-slate-200 text-slate-400 dark:bg-white/10 dark:text-white/40",
+                        ? "bg-[#1B4BFF] text-white shadow-[0_0_0_4px_rgba(27,75,255,0.16)] dark:bg-[#4F7BFF]"
+                        : "border border-[#DDD5C7] bg-[#EFE9DC] text-[#7C756B] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#8D8579]",
                 ].join(" ")}
               >
                 {done ? "✓" : n}
@@ -462,10 +457,10 @@ function Stepper({ current, failed }: { current: number; failed: boolean }) {
                 className={[
                   "mt-2 text-[11px] leading-tight",
                   isFailed
-                    ? "text-red-500 dark:text-red-400"
+                    ? "text-[#B42318] dark:text-[#F87171]"
                     : active || done
-                      ? "font-medium text-slate-700 dark:text-white/85"
-                      : "text-slate-400 dark:text-white/40",
+                      ? "font-semibold text-[#161513] dark:text-[#F4EFE6]"
+                      : "text-[#7C756B] dark:text-[#8D8579]",
                 ].join(" ")}
               >
                 {label}
@@ -475,7 +470,7 @@ function Stepper({ current, failed }: { current: number; failed: boolean }) {
               <div
                 className={[
                   "mt-4 h-[2px] w-5 shrink-0 rounded-full",
-                  done ? "bg-[#0052ff]" : "bg-slate-200 dark:bg-white/10",
+                  done ? "bg-[#157347]" : "bg-[#DDD5C7] dark:bg-[#2E2A24]",
                 ].join(" ")}
               />
             ) : null}
@@ -489,84 +484,20 @@ function Stepper({ current, failed }: { current: number; failed: boolean }) {
 function Amount({ value }: { value: bigint }) {
   return (
     <div className="mb-5">
-      <p className="text-[46px] font-bold leading-none tracking-tight text-slate-900 dark:text-white">
+      <p className="font-mono text-[44px] font-bold leading-none tracking-tight tabular-nums text-[#161513] dark:text-[#F4EFE6]">
         {formatClaimAmount(value)}
       </p>
-      <p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:text-white/45">
+      <p className="mt-2 text-[12px] font-bold uppercase tracking-[0.16em] text-[#7C756B] dark:text-[#8D8579]">
         {CLAIM_TOKEN_SYMBOL}
       </p>
     </div>
   );
 }
 
-/**
- * Page header: DustSwap wordmark on the left, the connected identity on the right. The wallet
- * button doubles as connect and, once connected, opens the disconnect menu, so the whole flow is
- * reachable without leaving this page.
- */
-function ClaimHeader({ address }: { address: string | null }) {
-  const [pfp, setPfp] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!address) {
-      setPfp(null);
-      return;
-    }
-    let cancelled = false;
-    void fetchProfileSettings(address)
-      .then((res) => {
-        if (!cancelled) setPfp(res?.profile?.pfpUrl ?? null);
-      })
-      .catch(() => {
-        // A missing avatar is not worth surfacing; the initial stands in.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [address]);
-
-  const initial = address ? address.slice(2, 3).toUpperCase() : "";
-
-  return (
-    <div className="mb-5 flex items-center justify-between gap-3">
-      <Link href="/profile" aria-label="DustSwap">
-        <ThemeLongLogo
-          alt="DustSwap"
-          width={178}
-          height={42}
-          priority
-          className="h-auto w-[124px] sm:w-[150px]"
-        />
-      </Link>
-
-      <div className="flex items-center gap-2">
-        {address ? (
-          pfp ? (
-            <Image
-              src={pfp}
-              alt=""
-              width={32}
-              height={32}
-              unoptimized
-              className="h-8 w-8 rounded-full border border-slate-200 object-cover dark:border-white/15"
-            />
-          ) : (
-            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[12px] font-semibold text-slate-600 dark:border-white/15 dark:bg-white/10 dark:text-white/70">
-              {initial}
-            </span>
-          )
-        ) : null}
-
-        <WalletConnectButton showDisconnect connectLabel="Connect" />
-      </div>
-    </div>
-  );
-}
-
 function EligibilityBreakdown({ stats }: { stats: ClaimStats }) {
   return (
-    <div className="mt-4 rounded-[22px] border border-slate-200/80 bg-white/90 p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-white/45">
+    <div className="mt-4 rounded-[20px] border border-[#DDD5C7] bg-[#FCFBF8] p-5 shadow-[0_2px_0_#DDD5C7] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7C756B] dark:text-[#8D8579]">
         Why you qualified
       </p>
 
@@ -595,11 +526,11 @@ function EligibilityBreakdown({ stats }: { stats: ClaimStats }) {
 
 function CommunityBadge() {
   return (
-    <div className="mb-1 flex items-center gap-2 border-b border-slate-200/70 pb-3 pt-1 dark:border-white/[0.07]">
-      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0052ff] text-[11px] font-bold text-white">
+    <div className="mb-1 flex items-center gap-2 border-b border-[#DDD5C7] pb-3 pt-1 dark:border-[#2E2A24]">
+      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1B4BFF] text-[11px] font-bold text-white dark:bg-[#4F7BFF]">
         {"✓"}
       </span>
-      <span className="text-[13px] font-semibold text-slate-900 dark:text-white">
+      <span className="text-[13px] font-semibold text-[#161513] dark:text-[#F4EFE6]">
         Active community member
       </span>
     </div>
@@ -621,20 +552,20 @@ function Row({
     <div
       className={[
         "flex items-center justify-between py-2.5 text-[13px]",
-        last ? "" : "border-b border-slate-200/70 dark:border-white/[0.07]",
+        last ? "" : "border-b border-[#DDD5C7] dark:border-[#2E2A24]",
       ].join(" ")}
     >
-      <span className="flex items-center gap-2 text-slate-500 dark:text-white/55">
+      <span className="flex items-center gap-2 text-[#57524A] dark:text-[#BFB8AC]">
         {hit ? (
-          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[9px] font-bold text-white">
+          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#157347] text-[9px] font-bold text-white dark:bg-[#22C55E] dark:text-[#12110F]">
             {"✓"}
           </span>
         ) : (
-          <span className="h-4 w-4 rounded-full border border-slate-300 dark:border-white/20" />
+          <span className="h-4 w-4 rounded-full border border-[#C5BBAE] dark:border-[#433E35]" />
         )}
         {label}
       </span>
-      <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{value}</span>
+      <span className="font-mono font-semibold tabular-nums text-[#161513] dark:text-[#F4EFE6]">{value}</span>
     </div>
   );
 }
@@ -642,12 +573,12 @@ function Row({
 function NotEligible() {
   return (
     <div>
-      <p className="text-[15px] font-medium text-slate-900 dark:text-white">
+      <p className="text-[15px] font-semibold text-[#161513] dark:text-[#F4EFE6]">
         Sorry, you are not eligible for the airdrop.
       </p>
 
-      <div className="mt-6 rounded-2xl border border-red-200 bg-red-50/70 px-4 py-4 text-left dark:border-red-500/25 dark:bg-red-500/[0.08]">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-red-500 dark:text-red-400">
+      <div className="mt-6 rounded-[18px] border border-[#F5C2C7] bg-[#FFF5F5] px-4 py-4 text-left dark:border-[#5C2329] dark:bg-[#2A1517]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B42318] dark:text-[#F87171]">
           Minimum eligibility criteria
         </p>
         <ul className="mt-3 space-y-2">
@@ -662,8 +593,8 @@ function NotEligible() {
 
 function Criterion({ children }: { children: React.ReactNode }) {
   return (
-    <li className="flex items-start gap-2 text-[13.5px] text-red-600 dark:text-red-300">
-      <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-red-500 dark:bg-red-400" />
+    <li className="flex items-start gap-2 text-[13.5px] text-[#B42318] dark:text-[#FCA5A5]">
+      <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#B42318] dark:bg-[#F87171]" />
       <span>{children}</span>
     </li>
   );
@@ -687,7 +618,7 @@ function Action({
       type="button"
       onClick={onClick}
       disabled={busy || disabled}
-      className="w-full rounded-xl bg-[#0052ff] py-3.5 text-[15px] font-semibold text-white shadow-[0_8px_22px_rgba(0,82,255,0.30)] transition hover:bg-[#0047e0] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+      className="w-full rounded-[14px] bg-[#1B4BFF] py-3.5 text-[15px] font-bold text-white shadow-[0_2px_0_#102A7A] transition hover:-translate-y-0.5 hover:bg-[#153ED9] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none disabled:hover:translate-y-0 dark:bg-[#4F7BFF] dark:hover:bg-[#648BFF]"
     >
       {busy ? (busyLabel ?? label) : label}
     </button>
@@ -702,7 +633,7 @@ function PreviewPills({
   onChange: (next: PreviewScenario) => void;
 }) {
   return (
-    <div className="relative z-50 mb-4 flex w-full max-w-[400px] flex-wrap justify-center gap-1.5">
+    <div className="relative z-50 mb-4 flex w-full max-w-[420px] flex-wrap justify-center gap-1.5">
       {PREVIEW_SCENARIOS.map((option) => (
         <button
           key={option.id}
@@ -714,10 +645,10 @@ function PreviewPills({
             window.history.replaceState(null, "", url.toString());
           }}
           className={[
-            "rounded-full px-2.5 py-1 text-[10px] font-medium transition",
+            "rounded-full border px-2.5 py-1 text-[10px] font-semibold transition",
             option.id === scenario
-              ? "bg-[#0052ff] text-white"
-              : "bg-slate-200/80 text-slate-600 dark:bg-white/10 dark:text-white/60",
+              ? "border-[#1B4BFF] bg-[#1B4BFF] text-white"
+              : "border-[#DDD5C7] bg-[#FCFBF8] text-[#57524A] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#BFB8AC]",
           ].join(" ")}
         >
           {option.label}

@@ -39,13 +39,13 @@ export function UnavailablePanel({
   if (tokens.length === 0) return null;
 
   return (
-    <div className="rounded-[16px] border border-slate-200/70 bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:border-white/10 dark:bg-white/[0.04]">
+    <div className="rounded-[16px] border border-[#DDD5C7] bg-[#FCFBF8] px-3.5 py-3 shadow-[0_2px_0_#DDD5C7] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-none">
       <div className="mb-2.5 flex items-center justify-between gap-3">
-        <h3 className="text-[13px] font-semibold text-slate-600 dark:text-slate-300">Hidden or unavailable</h3>
+        <h3 className="text-[13px] font-semibold text-[#57524A] dark:text-[#BFB8AC]">Hidden or unavailable</h3>
         <button
           type="button"
           onClick={onClearAll}
-          className="min-h-0 rounded-[9px] px-2 py-1 text-sm font-semibold text-[#0052ff] transition hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-400/10"
+          className="min-h-0 rounded-[9px] px-2 py-1 text-sm font-bold text-[#1B4BFF] transition hover:bg-[#E8EEFF] dark:text-[#7FA2FF] dark:hover:bg-[#172554]/55"
         >
           Clear all
         </button>
@@ -56,17 +56,17 @@ export function UnavailablePanel({
           <div
             key={token.address}
             title={reasonBadge(token.reason)}
-            className="inline-flex h-[32px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-slate-50 pl-1.5 pr-1 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300"
+            className="inline-flex h-[32px] items-center gap-1.5 rounded-[10px] border border-[#DDD5C7] bg-[#EFE9DC] pl-1.5 pr-1 text-sm text-[#57524A] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#BFB8AC]"
           >
             <TokenLogo token={token} size="sm" muted chainId={chainId} />
             <span className="font-semibold">{token.symbol}</span>
-            <span className="text-red-400">
+            <span className="text-[#B42318] dark:text-[#F87171]">
               <InfoIcon />
             </span>
             <button
               type="button"
               onClick={() => onRemove(token.address)}
-              className="flex h-6 w-6 items-center justify-center rounded-[8px] text-slate-400 transition hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-white"
+              className="flex h-6 w-6 items-center justify-center rounded-[8px] text-[#7C756B] transition hover:bg-[#DDD5C7] hover:text-[#161513] dark:hover:bg-[#2E2A24] dark:hover:text-[#F4EFE6]"
               aria-label={`Remove unavailable ${token.symbol}`}
             >
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

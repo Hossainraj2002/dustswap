@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAccount } from "wagmi";
 import { type WalletListEntry } from "@privy-io/react-auth";
@@ -12,7 +11,6 @@ import {
 } from "@/lib/ethereumProviders";
 import { getOneClickSweepWalletLabels } from "@/lib/eip7702";
 import { isDustSweepApprovalBatchingEnabled } from "@/lib/dustsweep-feature-flags";
-import { WalletConnectButton } from "@/components/wallet/WalletConnectButton";
 import { RouteDisplay } from "@/components/sweep/RouteDisplay";
 import { SlippageSettings } from "@/components/sweep/SlippageSettings";
 import { SweepButton } from "@/components/sweep/SweepButton";
@@ -229,12 +227,12 @@ function BalanceScanStatus({
     return (
       <div className="flex items-center justify-between gap-3 rounded-[16px] border border-emerald-200 bg-emerald-50 px-4 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:border-emerald-400/20 dark:bg-emerald-400/10">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-emerald-500 text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#157347] text-white">
             <CheckMiniIcon className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-bold text-emerald-800 dark:text-emerald-200">Scan complete</p>
-            <p className="truncate text-xs text-emerald-700 dark:text-emerald-300">
+            <p className="text-sm font-bold text-[#157347] dark:text-[#4ADE80]">Scan complete</p>
+            <p className="truncate text-xs text-[#157347]/80 dark:text-[#4ADE80]/80">
               {discoveredCount} balance{discoveredCount === 1 ? "" : "s"} scanned
               {sweepableCount > 0 ? ` · ${sweepableCount} sweepable` : ""}
             </p>
@@ -253,19 +251,19 @@ function BalanceScanStatus({
   const seconds = Math.max(1, Math.round(elapsed));
 
   return (
-    <div className="rounded-[16px] border border-blue-100 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:border-blue-400/20 dark:bg-white/[0.04]">
+    <div className="rounded-2xl border border-[var(--ds-border-soft)] bg-[var(--ds-bg-elevated)] px-4 py-3.5 shadow-[var(--ds-shadow-card)]">
       <div className="flex items-center gap-3">
         <span className="sweep-radar flex h-10 w-10 shrink-0 items-center justify-center">
-          <span className="relative z-[1] h-1.5 w-1.5 rounded-full bg-[#0052ff] dark:bg-blue-300" />
+          <span className="relative z-[1] h-1.5 w-1.5 rounded-full bg-[#1B4BFF] dark:bg-[#4F7BFF]" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-3">
-            <p className="truncate text-sm font-bold text-slate-900 dark:text-white">Scanning your wallet</p>
-            <span className="shrink-0 text-xs font-bold tabular-nums text-[#0052ff] dark:text-blue-300">
+            <p className="truncate text-sm font-bold text-[var(--ds-text-primary)]">Scanning your wallet</p>
+            <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-[#1B4BFF] dark:text-[#4F7BFF]">
               {Math.round(progress)}%
             </span>
           </div>
-          <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{message}</p>
+          <p className="mt-0.5 truncate text-xs text-[var(--ds-text-muted)]">{message}</p>
         </div>
       </div>
 
@@ -273,14 +271,14 @@ function BalanceScanStatus({
         <ScanPhaseStepper stage={stage} />
       </div>
 
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-blue-100 dark:bg-white/10">
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--ds-bg-muted)]">
         <div
-          className="sweep-bar-shimmer h-full rounded-full bg-gradient-to-r from-blue-600 to-[#0052ff] transition-[width] duration-200 ease-out"
+          className="sweep-bar-shimmer h-full rounded-full bg-[#1B4BFF] transition-[width] duration-200 ease-out dark:bg-[#4F7BFF]"
           style={{ width: `${progress}%` }}
         />
       </div>
 
-      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+      <p className="mt-2 text-xs text-[var(--ds-text-muted)]">
         {elapsed > 6
           ? "Large wallets take a few seconds — your funds aren't touched while we scan."
           : `Checking balances, prices, and routes · ${seconds}s`}
@@ -485,12 +483,7 @@ export default function DustSweepPage() {
     !isDustSweepApprovalBatchingEnabled(sweep.walletProfile.walletKey);
 
   return (
-    <div className="theme-page relative flex min-h-screen flex-col bg-gradient-to-b from-blue-50 via-white to-slate-50 px-3 py-5 sm:px-6 sm:py-8">
-      {/* Ambient brand glow — subtle depth behind the centered widget */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute left-1/2 top-[16%] h-[480px] w-[480px] -translate-x-1/2 rounded-full bg-[#0052ff]/[0.07] blur-[130px] dark:bg-[#3b82f6]/[0.10]" />
-      </div>
-
+    <div className="theme-page relative flex min-h-[calc(100dvh-138px)] flex-col bg-[var(--ds-bg-app)] px-3 py-4 sm:px-6 sm:py-8 lg:min-h-[calc(100dvh-var(--ds-desktop-header-height))]">
       <SweepGuideModal />
 
       <TokenSelectModal
@@ -546,37 +539,34 @@ export default function DustSweepPage() {
         />
       ) : null}
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[600px] flex-1 flex-col pb-[calc(69px+var(--safe-area-bottom))] sm:pb-8">
-        {/* ── Header ── */}
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <Image
-              src="/logo.png"
-              alt="DustSwap"
-              width={40}
-              height={40}
-              priority
-              className="h-8 w-8 shrink-0 rounded-[11px] shadow-[0_8px_18px_-6px_rgba(37,99,235,0.45)] sm:h-10 sm:w-10 sm:rounded-[13px]"
-            />
-            <span className="text-lg font-bold tracking-[-0.02em] text-slate-900 dark:text-white sm:text-[22px]">
-              Sweep
+      <div className="relative z-10 mx-auto flex w-full max-w-[640px] flex-1 flex-col pb-4 sm:pb-8">
+        {/* ── Swiss Editorial Header ── */}
+        <div className="mb-5 text-center">
+          <h1 className="font-editorial text-[34px] font-semibold leading-[1.08] tracking-[-0.025em] text-[var(--ds-text-primary)] sm:text-[44px]">
+            Sweep Wallet Dust
+          </h1>
+          <p className="mt-1.5 text-sm text-[var(--ds-text-secondary)]">
+            Convert leftover token balances into clean USDC or ETH in one transaction.
+          </p>
+        </div>
+
+        {/* ── Unified Centered Network Selection Dropdown ── */}
+        {enabledSweepChains.length > 0 ? (
+          <section
+            aria-label="Network selection"
+            className="mb-5 flex flex-col items-center justify-center"
+          >
+            <span className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7C756B] dark:text-[#8E877C]">
+              Select Network
             </span>
-          </div>
-          <div className="relative flex shrink-0 items-center gap-2">
             <SweepNetworkSelect
               chains={enabledSweepChains}
               chainId={sweepChainId}
               onChainChange={setSweepChainId}
               disabled={sweep.isSweeping || sweep.isSwitchingChain}
             />
-            <WalletConnectButton
-              connectedLabel={address ? shortAddress(address) : undefined}
-              walletList={DUST_SWEEP_PRIVY_WALLET_LIST}
-              showDisconnect
-              className="whitespace-nowrap rounded-full border-slate-200/80 bg-white/80 px-2.5 py-2 text-xs font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.05)] backdrop-blur hover:border-slate-300 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/10 sm:px-3.5 sm:text-[13px]"
-            />
-          </div>
-        </div>
+          </section>
+        ) : null}
 
         {campaign.enabled ? (
           <SweepCampaignBar
@@ -621,8 +611,6 @@ export default function DustSweepPage() {
             sweepableCount={sweep.swappableTokens.length}
           />
 
-          {/* Network selection now lives inside the "Select tokens" modal (chain chips). */}
-
           {/* Unified trade card: From → merge → To → receiver */}
           <div className="sweep-card space-y-1.5 p-2.5">
             <TokenFromPanel
@@ -653,9 +641,9 @@ export default function DustSweepPage() {
             />
 
             {/* Receiver address */}
-            <div className="flex items-center justify-between border-t border-slate-100/80 px-2 pb-1 pt-3 dark:border-white/5">
-              <span className="text-[12.5px] text-slate-400 dark:text-slate-500">Receiver</span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[12.5px] font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+            <div className="flex items-center justify-between border-t border-[#E6DFD2] px-2 pb-1 pt-3 dark:border-[#2E2A24]">
+              <span className="text-[12.5px] text-[#7C756B] dark:text-[#8E877C]">Receiver</span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[12.5px] font-semibold tabular-nums text-[#161513] dark:text-[#F4EFE6]">
                 {address ? shortAddress(address) : "Not connected"}
               </span>
             </div>
@@ -663,7 +651,7 @@ export default function DustSweepPage() {
 
           {/* Quote/sweep errors */}
           {sweep.quoteError ? (
-            <div className="flex items-center justify-between gap-3 rounded-[14px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="flex items-center justify-between gap-3 rounded-[14px] border border-[#F5C2C7] bg-[#FFF5F5] px-4 py-3 text-sm text-[#B42318] dark:border-[#5C2329] dark:bg-[#2A1517] dark:text-[#FCA5A5]">
               <span>Could not get quote.</span>
               <button
                 type="button"
@@ -676,7 +664,7 @@ export default function DustSweepPage() {
           ) : null}
 
           {sweep.error ? (
-            <div className="rounded-[14px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="rounded-[14px] border border-[#F5C2C7] bg-[#FFF5F5] px-4 py-3 text-sm text-[#B42318] dark:border-[#5C2329] dark:bg-[#2A1517] dark:text-[#FCA5A5]">
               {sweep.error}
             </div>
           ) : null}
@@ -684,7 +672,7 @@ export default function DustSweepPage() {
           {/* Route section */}
           {sweep.selectedTokens.length > 0 ? (
             <div className="space-y-2">
-              <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.09em] text-slate-400 dark:text-slate-500">
+              <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#7C756B] dark:text-[#8E877C]">
                 Route
               </p>
               {sweep.quote ? (
@@ -694,10 +682,10 @@ export default function DustSweepPage() {
                   selectedTokens={sweep.selectedTokens}
                 />
               ) : (
-                <div className="flex items-center justify-center gap-2 rounded-[16px] border border-dashed border-slate-200 bg-white py-6 text-sm text-slate-400 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-500">
+                <div className="flex items-center justify-center gap-2 rounded-[16px] border border-dashed border-[#DDD5C7] bg-[#FCFBF8] py-6 text-sm text-[#7C756B] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#8E877C]">
                   {sweep.isQuoting ? (
                     <>
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-400 border-t-transparent" />
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#1B4BFF] border-t-transparent dark:border-[#4F7BFF]" />
                       Finding the best route...
                     </>
                   ) : (
@@ -710,7 +698,7 @@ export default function DustSweepPage() {
 
           {/* Slippage / Fee / Price Impact */}
           {sweep.quote ? (
-            <div className="rounded-[16px] border border-slate-200/70 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="rounded-[16px] border border-[#DDD5C7] bg-[#FCFBF8] px-4 py-3.5 shadow-[0_2px_0_#DDD5C7] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-[0_2px_0_#2E2A24]">
               <SweepDetails
                 quote={sweep.quote}
                 slippageBps={sweep.slippageBps}
@@ -733,7 +721,7 @@ export default function DustSweepPage() {
               aggregator rescue routing). Revisit later. */}
 
           {walletModeNotice ? (
-            <div className="rounded-[14px] border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-700">
+            <div className="rounded-[14px] border border-[#BFD1FF] bg-[#E8EEFF] px-4 py-3 text-sm font-medium text-[#102A7A] dark:border-[#4F7BFF]/35 dark:bg-[#172554]/55 dark:text-[#BFD1FF]">
               {walletModeNotice}
             </div>
           ) : null}
