@@ -29,6 +29,7 @@ export const BSC_CHAIN_ID = 56;
 export const ROBINHOOD_CHAIN_ID = 4663;
 export const ARBITRUM_CHAIN_ID = 42161;
 export const OPTIMISM_CHAIN_ID = 10;
+export const ARC_CHAIN_ID = 5042;
 const BASE_CHAIN_ID = 8453;
 
 // viem (2.46/2.52 in this workspace) ships no Robinhood Chain definition — define it locally.
@@ -40,6 +41,21 @@ const robinhoodChain: Chain = defineChain({
   rpcUrls: { default: { http: ["https://rpc.mainnet.chain.robinhood.com"] } },
   blockExplorers: {
     default: { name: "Blockscout", url: "https://robinhoodchain.blockscout.com" },
+  },
+});
+
+// Arc Mainnet (Circle L1, chainId 5042 / 0x13b2). Native gas currency is USDC (18-dec EVM gas
+// balance, 6-dec ERC-20 interface at 0x3600000000000000000000000000000000000000).
+const arcChain: Chain = defineChain({
+  id: ARC_CHAIN_ID,
+  name: "Arc",
+  nativeCurrency: { name: "USDC", symbol: "USDC", decimals: 18 },
+  rpcUrls: { default: { http: ["https://rpc.mainnet.arc.io"] } },
+  blockExplorers: {
+    default: { name: "Arc Explorer", url: "https://explorer.arc.io" },
+  },
+  contracts: {
+    multicall3: { address: "0xcA11bde05977b3631167028862bE2a173976CA11" },
   },
 });
 
@@ -172,6 +188,29 @@ const CHAIN_RPC_SETTINGS: Record<number, ChainRpcSettings> = {
     // true only after one keyed eth_chainId test with the live Railway BLOCKSCOUT_API_KEYS.
     // NOTE this is the hosted JSON-RPC only — it is unrelated to the (working, keyless)
     // arbitrum.blockscout.com REST v2 discovery lane configured in sweepChains.ts.
+    blockscoutSupported: false,
+  },
+  [ARC_CHAIN_ID]: {
+    chainId: ARC_CHAIN_ID,
+    chain: arcChain,
+    publicRpcUrl: "https://rpc.mainnet.arc.io",
+    additionalPublicRpcUrls: [
+      "https://rpc.drpc.mainnet.arc.io",
+      "https://rpc.quicknode.mainnet.arc.io",
+      "https://rpc.blockdaemon.mainnet.arc.io",
+      "https://arc.drpc.org",
+      "https://arc-rpc.publicnode.com",
+    ],
+    // Alchemy edge verified live (arc-mainnet.g.alchemy.com). Ensure Arc Mainnet is enabled on the
+    // production Alchemy app before enabling chain 5042 in DUST_SWEEP_ENABLED_CHAIN_IDS.
+    alchemyHost: "arc-mainnet.g.alchemy.com",
+    alchemyKeyEnvs: ["ALCHEMY_ARC_RPC_KEYS", "ALCHEMY_ARC_RPC_KEY"],
+    alchemyUrlEnvs: ["ALCHEMY_ARC_RPC_URLS", "ALCHEMY_ARC_RPC"],
+    rpcUrlEnvs: ["ARC_RPC_URLS", "ARC_RPC_URL"],
+    rotationCallsEnv: "ARC_RPC_ROTATION_CALLS",
+    publicFallbackEnv: "ARC_RPC_PUBLIC_FALLBACK",
+    dedicatedOnlyEnv: "ALCHEMY_ARC_RPC_DEDICATED_ONLY",
+    // Hosted api.blockscout.com/5042/json-rpc is key-gated; keep off in the generic RPC pool.
     blockscoutSupported: false,
   },
 };

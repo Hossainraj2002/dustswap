@@ -17,6 +17,7 @@ export type UnavailableReason =
   | "UNKNOWN_PRICE"
   | "SPAM_OR_DENYLISTED"
   | "NATIVE_WRAP_REQUIRED"
+  | "NATIVE_GAS_INPUT_UNSUPPORTED"
   | "CANT_TRANSFER"
   | "OUTPUT_ASSET";
 

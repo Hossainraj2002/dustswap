@@ -5,6 +5,7 @@ export const SWEEP_NETWORK_ICONS: Record<number, { src: string; label: string }>
   4663: { src: "/dex/robinhood.png", label: "Robinhood" },
   42161: { src: "/dex/arbitrum.png", label: "Arbitrum" },
   10: { src: "/dex/optimism.png", label: "Optimism" },
+  5042: { src: "/dex/arc.svg", label: "Arc" },
 };
 
 export function SweepNetworkIcon({

@@ -680,6 +680,7 @@ export default function DustSweepPage() {
                   quote={sweep.quote}
                   tokenOut={sweep.tokenOut}
                   selectedTokens={sweep.selectedTokens}
+                  chainId={sweep.chainId}
                 />
               ) : (
                 <div className="flex items-center justify-center gap-2 rounded-[16px] border border-dashed border-[#DDD5C7] bg-[#FCFBF8] py-6 text-sm text-[#7C756B] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:text-[#8E877C]">
@@ -753,8 +754,11 @@ export default function DustSweepPage() {
           sweep.quote.gasEstimateUSD > 0 &&
           (sweep.quote.gasToBasketRatio ?? 0) >= getGasWarnRatio() ? (
             <div className="mb-2 rounded-[12px] border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 dark:border-amber-400/40 dark:bg-amber-400/10 dark:text-amber-300">
-              Network fee ≈ ${sweep.quote.gasEstimateUSD.toFixed(2)} (~
-              {Math.round((sweep.quote.gasToBasketRatio ?? 0) * 100)}% of your basket). Gas can
+              Network fee ≈{" "}
+              {sweep.quote.gasEstimateUSD < 0.01
+                ? "<$0.01"
+                : `$${sweep.quote.gasEstimateUSD.toFixed(2)}`}{" "}
+              (~{Math.round((sweep.quote.gasToBasketRatio ?? 0) * 100)}% of your basket). Gas can
               exceed the value of small dust — consider sweeping fewer, higher-value tokens.
             </div>
           ) : null}

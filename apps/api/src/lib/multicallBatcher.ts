@@ -93,7 +93,7 @@ type PendingCall = {
 // against ONE chain's RPC pool). Base traffic keeps its own queue exactly as before.
 type ChainQueue = { queue: PendingCall[]; flushTimer: NodeJS.Timeout | null };
 const chainQueues = new Map<number, ChainQueue>();
-let breakerUntil = 0;
+const breakerUntilByChain = new Map<number, number>();
 // Cumulative savings counters, logged periodically so the CU reduction is visible in prod logs.
 let totalBatchedCalls = 0;
 let totalFlushes = 0;
@@ -107,8 +107,11 @@ function getChainQueue(chainId: number): ChainQueue {
   return entry;
 }
 
-export function isMulticallBatchingEnabled() {
-  return process.env.DUST_SWEEP_MULTICALL_BATCHING !== "false" && Date.now() >= breakerUntil;
+export function isMulticallBatchingEnabled(chainId: number = DEFAULT_CHAIN_ID) {
+  return (
+    process.env.DUST_SWEEP_MULTICALL_BATCHING !== "false" &&
+    Date.now() >= (breakerUntilByChain.get(chainId) ?? 0)
+  );
 }
 
 /** Enqueue one eth_call; resolves with its returnData, rejects like a direct call would. */
@@ -202,9 +205,11 @@ async function executeBatch(items: PendingCall[], chainId: number) {
       });
     }
   } catch (batchError) {
-    // NEVER degrade below the direct path: re-run every item individually and cool off batching.
-    breakerUntil = Date.now() + BREAKER_COOL_OFF_MS;
+    // NEVER degrade below the direct path: re-run every item individually and cool off batching
+    // ONLY for this chain so one chain's Multicall3 hiccup never degrades Base or other chains.
+    breakerUntilByChain.set(chainId, Date.now() + BREAKER_COOL_OFF_MS);
     console.warn("[dustsweep/multicall] batch flush failed — falling back to direct calls", {
+      chainId,
       batchSize: items.length,
       coolOffMs: BREAKER_COOL_OFF_MS,
       message: batchError instanceof Error ? batchError.message : String(batchError),

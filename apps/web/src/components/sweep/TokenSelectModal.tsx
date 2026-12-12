@@ -49,6 +49,7 @@ function reasonText(reason: UnavailableToken["reason"]) {
   if (reason === "CANT_TRANSFER") return "Can't transfer";
   if (reason === "QUOTE_FAILED") return "Quote failed";
   if (reason === "NATIVE_WRAP_REQUIRED") return "Wrap to WETH required";
+  if (reason === "NATIVE_GAS_INPUT_UNSUPPORTED") return "Keep for network gas";
   if (reason === "OUTPUT_ASSET") return "Output asset";
   if (reason === "UNKNOWN_PRICE") return "No price";
   if (reason === "SPAM_OR_DENYLISTED") return "Blocked token";
@@ -471,7 +472,7 @@ export function TokenSelectModal({
                       <span className="ml-2 text-xs font-normal text-slate-400 dark:text-slate-500">{visibleUnavailable.length} tokens</span>
                     </p>
                     <p className="text-xs text-slate-400 dark:text-slate-500">
-                      Below $0.01, no price, output assets, native ETH, or risk-filtered.
+                      Below $0.01, no price, output assets, native {activeChain?.chain.nativeCurrency.symbol ?? "ETH"}, or risk-filtered.
                     </p>
                   </div>
                   <div className="space-y-0.5">

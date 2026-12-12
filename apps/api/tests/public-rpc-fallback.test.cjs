@@ -22,6 +22,7 @@ const chainEnvs = [
   [10, "OPTIMISM", "opt-mainnet"],
   [42161, "ARBITRUM", "arb-mainnet"],
   [4663, "ROBINHOOD", "robinhood-mainnet"],
+  [5042, "ARC", "arc-mainnet"],
 ];
 
 function resetModules() {
@@ -70,7 +71,7 @@ test("healthy public nodes handle every request despite overdue keys and legacy 
     for (let i = 0; i < 12; i++) assert.equal(await chainRpc.chainRpcRequest(id, "eth_gasPrice"), "0x1");
     assert.deepEqual(new Set(calls.slice(start).map((call) => call.url)), new Set(publicUrls));
   }
-  assert.equal(calls.length, 72);
+  assert.equal(calls.length, chainEnvs.length * 12);
 });
 
 test("a rate-limited public primary retries another public operator before Alchemy", async () => {

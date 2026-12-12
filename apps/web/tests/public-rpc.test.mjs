@@ -11,6 +11,7 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
 }).outputText;
 const robinhood = { id: 4663, rpcUrls: { default: { http: ["https://rpc.mainnet.chain.robinhood.com"] } } };
+const arc = { id: 5042, rpcUrls: { default: { http: ["https://rpc.mainnet.arc.io"] } } };
 const ALCHEMY = "https://base-mainnet.g.alchemy.com/v2/overdue-key";
 const PUBLIC = "https://public.example/rpc";
 
@@ -27,6 +28,7 @@ function loadWeb3({ env = {}, fetch = async () => Response.json({ result: "0x1" 
         : (url, options) => ({ url, ...options }) };
       if (name === "wagmi/chains") return chains;
       if (name === "./robinhoodChain") return { robinhood };
+      if (name === "./arcChain") return { arc };
       throw new Error(`Unexpected dependency: ${name}`);
     },
     process: { env }, fetch, URL, setTimeout, clearTimeout, AbortController, Math: math, console, ...timers,
@@ -66,6 +68,7 @@ test("Alchemy keys and explicitly configured Alchemy URLs cannot replace public 
     NEXT_PUBLIC_BSC_RPC_URL: "https://bnb-mainnet.g.alchemy.com/v2/overdue-key",
     NEXT_PUBLIC_AVALANCHE_RPC_URL: "https://avax-mainnet.g.alchemy.com/v2/overdue-key",
     NEXT_PUBLIC_ROBINHOOD_RPC_URL: "https://robinhood-mainnet.g.alchemy.com/v2/overdue-key",
+    NEXT_PUBLIC_ARC_RPC_URL: "https://arc-mainnet.g.alchemy.com/v2/overdue-key",
   } });
   for (const chain of api.INITIAL_WAGMI_CHAINS) {
     const urls = Array.from(api.getRpcUrlsForChain(chain.id));

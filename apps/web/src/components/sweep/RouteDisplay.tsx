@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { formatUnits } from "viem";
-import { WETH_ADDRESS } from "@/lib/tokens";
+import { BASE_CHAIN_ID, getSweepChain } from "@/config/sweepChainConfig";
 import {
   type DustSweepQuoteResponse,
   type DustSweepRoute,
@@ -207,10 +207,12 @@ export function RouteDisplay({
   quote,
   tokenOut,
   selectedTokens,
+  chainId,
 }: {
   quote: DustSweepQuoteResponse | null;
   tokenOut: Token | null;
   selectedTokens: SelectedToken[];
+  chainId?: number;
 }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -224,9 +226,11 @@ export function RouteDisplay({
     .filter((item): item is { route: DustSweepRoute; token: SelectedToken } => Boolean(item.token));
 
   // WETH → ETH unwrap: shown as its own pill (1:1, fee-free, executed as a direct
-  // WETH.withdraw from the user's wallet — not a router route).
+  // WETH.withdraw from the user's wallet — not a router route). Resolve the active chain's
+  // wrapped native address so non-Base chains (and Arc's bridged WETH) never match Base WETH.
+  const activeChainWeth = getSweepChain(chainId ?? quote.chainId ?? BASE_CHAIN_ID).weth;
   const unwrapToken = quote.wethUnwrap
-    ? selectedTokens.find((item) => item.address.toLowerCase() === WETH_ADDRESS.toLowerCase())
+    ? selectedTokens.find((item) => item.address.toLowerCase() === activeChainWeth.toLowerCase())
     : undefined;
   if (unwrapToken && quote.wethUnwrap) {
     routeItems.push({

@@ -3,6 +3,7 @@ import type { Chain } from "wagmi/chains";
 import { type Address } from "viem";
 import { type Token } from "@/types/dustsweep";
 import { robinhood } from "./robinhoodChain";
+import { arc } from "./arcChain";
 
 /**
  * Frontend per-chain sweep configuration for DustSweep.
@@ -19,12 +20,13 @@ export const BSC_CHAIN_ID = 56;
 export const ROBINHOOD_CHAIN_ID = 4663;
 export const ARBITRUM_CHAIN_ID = 42161;
 export const OPTIMISM_CHAIN_ID = 10;
+export const ARC_CHAIN_ID = 5042;
 
 const NATIVE_TOKEN_SENTINEL = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE" as Address;
 
 export type SweepChain = {
   id: number;
-  key: "base" | "ethereum" | "bsc" | "robinhood" | "arbitrum" | "optimism";
+  key: "base" | "ethereum" | "bsc" | "robinhood" | "arbitrum" | "optimism" | "arc";
   label: string;
   chain: Chain;
   weth: Address;
@@ -247,6 +249,41 @@ const OPTIMISM_OUTPUT_TOKENS: Token[] = [
   },
 ];
 
+// Arc Mainnet uses native USDC for gas (18-dec EVM native balance mirrored 1:1 by the 6-dec
+// 0x3600…0000 ERC-20 predeploy). Settling directly to 0x3600…0000 credits the user's native gas
+// USDC balance with zero wrapper/unwrap step; NO 0xEeee… sentinel output is offered here.
+// WETH on Arc is bridged ETH (ordinary ERC-20, 18 dec), EURC is 6 dec, cirBTC is 8 dec.
+const ARC_OUTPUT_TOKENS: Token[] = [
+  {
+    address: "0x3600000000000000000000000000000000000000" as Address,
+    symbol: "USDC",
+    name: "USD Coin",
+    decimals: 6,
+    logoURI: "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/logo.png",
+  },
+  {
+    address: "0x128cC466B61f542da60c70e3aA11c10e19B84EDB" as Address,
+    symbol: "WETH",
+    name: "Wrapped Ether",
+    decimals: 18,
+    logoURI: "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/info/logo.png",
+  },
+  {
+    address: "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1" as Address,
+    symbol: "EURC",
+    name: "EURC",
+    decimals: 6,
+    logoURI: "https://static.debank.com/image/eth_token/logo_url/0x1abaea1f7c830bd89acc67ec4af516284b1bc33c/790d0c3a6da87111b66255c0d57108fa.png",
+  },
+  {
+    address: "0x171A4217b86A807A64eB94757Db6849fb4bDbAA0" as Address,
+    symbol: "cirBTC",
+    name: "Circle Wrapped Bitcoin",
+    decimals: 8,
+    logoURI: "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/bitcoin/info/logo.png",
+  },
+];
+
 export const SWEEP_CHAINS: SweepChain[] = [
   {
     id: BASE_CHAIN_ID,
@@ -338,6 +375,21 @@ export const SWEEP_CHAINS: SweepChain[] = [
     paymasterEligible: false,
     approvalWaitTimeoutMs: 90_000,
   },
+  {
+    id: ARC_CHAIN_ID,
+    key: "arc",
+    label: "Arc",
+    chain: arc,
+    weth: "0x128cC466B61f542da60c70e3aA11c10e19B84EDB" as Address, // bridged ETH (ordinary ERC-20)
+    usdc: "0x3600000000000000000000000000000000000000" as Address, // native gas USDC predeploy (6 dec)
+    outputTokens: ARC_OUTPUT_TOKENS,
+    explorerUrl: "https://explorer.arc.io",
+    explorerName: "Arc Explorer",
+    routerV3Env: "NEXT_PUBLIC_DUST_SWEEP_ROUTER_V3_ADDRESS_5042",
+    selectLimitEnv: "NEXT_PUBLIC_DUST_SWEEP_AUTO_SELECT_LIMIT_5042",
+    paymasterEligible: false,
+    approvalWaitTimeoutMs: 60_000, // sub-second deterministic finality
+  },
 ];
 
 /**
@@ -355,6 +407,7 @@ const DEFAULT_SELECT_LIMIT_BY_CHAIN: Record<number, number> = {
   [ROBINHOOD_CHAIN_ID]: 10,
   [ARBITRUM_CHAIN_ID]: 10,
   [OPTIMISM_CHAIN_ID]: 10,
+  [ARC_CHAIN_ID]: 10,
 };
 
 // NEXT_PUBLIC_* envs are inlined at build time, so read them explicitly (not via a dynamic key).
@@ -370,7 +423,9 @@ function readSelectLimit(chainId: number): number | null {
             ? process.env.NEXT_PUBLIC_DUST_SWEEP_AUTO_SELECT_LIMIT_42161
             : chainId === OPTIMISM_CHAIN_ID
               ? process.env.NEXT_PUBLIC_DUST_SWEEP_AUTO_SELECT_LIMIT_10
-              : process.env.NEXT_PUBLIC_DUST_SWEEP_AUTO_SELECT_LIMIT;
+              : chainId === ARC_CHAIN_ID
+                ? process.env.NEXT_PUBLIC_DUST_SWEEP_AUTO_SELECT_LIMIT_5042
+                : process.env.NEXT_PUBLIC_DUST_SWEEP_AUTO_SELECT_LIMIT;
   const parsed = Number(raw);
   if (Number.isFinite(parsed) && parsed > 0) return Math.floor(parsed);
   return DEFAULT_SELECT_LIMIT_BY_CHAIN[chainId] ?? null;
@@ -388,7 +443,9 @@ function readRouterV3(chainId: number): Address | null {
             ? process.env.NEXT_PUBLIC_DUST_SWEEP_ROUTER_V3_ADDRESS_42161
             : chainId === OPTIMISM_CHAIN_ID
               ? process.env.NEXT_PUBLIC_DUST_SWEEP_ROUTER_V3_ADDRESS_10
-              : process.env.NEXT_PUBLIC_DUST_SWEEP_ROUTER_V3_ADDRESS;
+              : chainId === ARC_CHAIN_ID
+                ? process.env.NEXT_PUBLIC_DUST_SWEEP_ROUTER_V3_ADDRESS_5042
+                : process.env.NEXT_PUBLIC_DUST_SWEEP_ROUTER_V3_ADDRESS;
   return raw && /^0x[0-9a-fA-F]{40}$/.test(raw) ? (raw as Address) : null;
 }
 

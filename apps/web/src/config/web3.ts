@@ -2,6 +2,7 @@ import { http } from "wagmi";
 import { base, mainnet, arbitrum, optimism, polygon, bsc, avalanche } from "wagmi/chains";
 import type { Chain } from "wagmi/chains";
 import { robinhood } from "./robinhoodChain";
+import { arc } from "./arcChain";
 
 export const DEFAULT_SOURCE_CHAIN_ID = base.id;
 const DEFAULT_RPC_ROTATION_CALLS = 100;
@@ -16,6 +17,7 @@ export const INITIAL_WAGMI_CHAINS = [
   bsc,
   avalanche,
   robinhood,
+  arc,
 ] as const satisfies readonly [Chain, ...Chain[]];
 
 export const SUPPORTED_CHAINS = {
@@ -27,6 +29,7 @@ export const SUPPORTED_CHAINS = {
   bsc: bsc.id,
   avalanche: avalanche.id,
   robinhood: robinhood.id,
+  arc: arc.id,
 } as const;
 
 function splitEnv(value?: string) {
@@ -69,6 +72,13 @@ const DEFAULT_PUBLIC_RPC_URLS: Record<number, string[]> = {
   [arbitrum.id]: ["https://arb1.arbitrum.io/rpc", "https://arbitrum.drpc.org"],
   [optimism.id]: ["https://mainnet.optimism.io", "https://optimism.drpc.org"],
   [bsc.id]: ["https://bsc-dataseed.bnbchain.org", "https://bsc-rpc.publicnode.com"],
+  [arc.id]: [
+    "https://rpc.mainnet.arc.io",
+    "https://rpc.drpc.mainnet.arc.io",
+    "https://rpc.quicknode.mainnet.arc.io",
+    "https://rpc.blockdaemon.mainnet.arc.io",
+    "https://arc-rpc.publicnode.com",
+  ],
 };
 
 // Always retain public endpoints, even when a deployment only supplies an Alchemy URL.
@@ -133,6 +143,11 @@ const rpcUrlsByChainId: Record<number, string[]> = {
   [robinhood.id]: publicFirstRpcUrls(robinhood, [
     ...splitEnv(process.env.NEXT_PUBLIC_ROBINHOOD_RPC_URLS),
     ...toRpcUrlList(process.env.NEXT_PUBLIC_ROBINHOOD_RPC_URL),
+  ]),
+  // Public RPC only in the NEXT_PUBLIC bundle — paid Alchemy Arc keys stay server-side.
+  [arc.id]: publicFirstRpcUrls(arc, [
+    ...splitEnv(process.env.NEXT_PUBLIC_ARC_RPC_URLS),
+    ...toRpcUrlList(process.env.NEXT_PUBLIC_ARC_RPC_URL),
   ]),
 };
 

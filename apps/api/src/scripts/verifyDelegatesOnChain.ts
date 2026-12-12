@@ -16,8 +16,15 @@
  * apps/web/src/lib/eip7702.ts (KNOWN_DELEGATES wallet-brand entries).
  */
 
-import { createPublicClient, http, keccak256, type Address } from "viem";
+import { createPublicClient, defineChain, http, keccak256, type Address } from "viem";
 import { arbitrum, base, mainnet } from "viem/chains";
+
+const arc = defineChain({
+  id: 5042,
+  name: "Arc",
+  nativeCurrency: { name: "USDC", symbol: "USDC", decimals: 18 },
+  rpcUrls: { default: { http: ["https://rpc.mainnet.arc.io"] } },
+});
 
 // Wallet-brand delegates worth verifying on mainnet (labels only — mirror of KNOWN_DELEGATES).
 // Reconciled 2026-08-07 against apps/web/src/lib/eip7702.ts: this list now covers every
@@ -63,6 +70,10 @@ async function main() {
     chain: arbitrum,
     transport: http(process.env.ARBITRUM_MAINNET_RPC_URL || "https://arb1.arbitrum.io/rpc"),
   });
+  const arcClient = createPublicClient({
+    chain: arc,
+    transport: http(process.env.ARC_MAINNET_RPC_URL || "https://rpc.mainnet.arc.io"),
+  });
 
   const codeHashes = new Map<string, string | undefined>();
 
@@ -71,25 +82,29 @@ async function main() {
     "present@8453".padEnd(13),
     "present@1".padEnd(10),
     "present@42161".padEnd(14),
+    "present@5042".padEnd(13),
     "codeHashEqual".padEnd(14),
     "hash@42161",
   );
-  console.log("-".repeat(100));
+  console.log("-".repeat(114));
 
   for (const { wallet, address } of DELEGATES) {
-    const [baseCode, ethCode, arbCode] = await Promise.all([
+    const [baseCode, ethCode, arbCode, arcCode] = await Promise.all([
       baseClient.getCode({ address }).catch(() => undefined),
       ethClient.getCode({ address }).catch(() => undefined),
       arbClient.getCode({ address }).catch(() => undefined),
+      arcClient.getCode({ address }).catch(() => undefined),
     ]);
     const basePresent = Boolean(baseCode && baseCode !== "0x");
     const ethPresent = Boolean(ethCode && ethCode !== "0x");
     const arbPresent = Boolean(arbCode && arbCode !== "0x");
+    const arcPresent = Boolean(arcCode && arcCode !== "0x");
 
     const hashes = [
       basePresent ? keccak256(baseCode!) : null,
       ethPresent ? keccak256(ethCode!) : null,
       arbPresent ? keccak256(arbCode!) : null,
+      arcPresent ? keccak256(arcCode!) : null,
     ].filter((hash): hash is `0x${string}` => hash !== null);
 
     // Equal across every chain where the contract is actually present (>= 2 to be meaningful).
@@ -102,6 +117,7 @@ async function main() {
       String(basePresent).padEnd(13),
       String(ethPresent).padEnd(10),
       String(arbPresent).padEnd(14),
+      String(arcPresent).padEnd(13),
       String(equal).padEnd(14),
       short(arbHash),
     );

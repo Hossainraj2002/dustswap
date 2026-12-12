@@ -31,6 +31,7 @@ export const BSC_CHAIN_ID = 56;
 export const ROBINHOOD_CHAIN_ID = 4663;
 export const ARBITRUM_CHAIN_ID = 42161;
 export const OPTIMISM_CHAIN_ID = 10;
+export const ARC_CHAIN_ID = 5042;
 
 /** Canonical Permit2 (same address on every chain). Verified live on Base. */
 export const PERMIT2_ADDRESS: Address = "0x000000000022D473030F116dDEE9F6B43aC78BA3";
@@ -64,6 +65,22 @@ export const ROBINHOOD_WETH_ADDRESS: Address = "0x0Bd7D308f8E1639FAb988df18A8011
  * WETH (Arbitrum One)", 411k holders.
  */
 export const ARBITRUM_WETH_ADDRESS: Address = "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1";
+
+/**
+ * Native USDC ERC-20 interface on Arc Mainnet (6 decimals), directly backed by the underlying
+ * 18-decimal native gas balance. No WUSDC wrapper exists on Arc.
+ */
+export const ARC_USDC_ADDRESS: Address = "0x3600000000000000000000000000000000000000";
+
+/** Bridged WETH on Arc Mainnet (18 decimals — an ordinary ERC-20, NOT wrapped native gas). */
+export const ARC_WETH_ADDRESS: Address = "0x128cC466B61f542da60c70e3aA11c10e19B84EDB";
+
+/**
+ * Official Uniswap UnsupportedProtocol stub on Arc Mainnet (53 bytes, reverts 0xea3559ef).
+ * Used as constructor weth_ for DustSwapSweepRouterArc so NATIVE_TOKEN_SENTINEL fails closed.
+ */
+export const ARC_UNSUPPORTED_WETH9_PLACEHOLDER: Address =
+  "0x8bcEaA40B9AcdfAedF85AdF4FF01F5Ad6517937f";
 
 export type DustSweepV3SpenderModel = "permit2" | "self";
 
@@ -792,6 +809,107 @@ export const OPTIMISM_DUSTSWEEP_V3_TARGETS: DustSweepV3Target[] = [
   },
 ];
 
+/**
+ * Verified Arc Mainnet (chainId 5042) targets for DustSweep V3.
+ *
+ * DECOY WARNING: canonical Ethereum Uniswap V3 addresses (0x1F98431c..., 0x68b34658..., 0x61fFE014...)
+ * are 2,747-byte decoy stubs on Arc, canonical V4 UR (0x66a9893c...) points to an empty PoolManager,
+ * and canonical LI.FI Diamond (0x1231DEB6...) has 0 bytes. Every address below matches Uniswap's
+ * official deployments/5042.md manifest or live aggregator quote/build responses on chain 5042.
+ *
+ * OpenOcean ships ENABLED at launch (Arbitrum precedent) to cover Aero CL, Aero Volatile,
+ * PancakeSwap Infinity CL, Synthra, and Uniswap V2/V3/V4. 0x AllowanceHolder is pre-allowlisted
+ * on-chain and parked off-chain pending a keyed quote/build test.
+ */
+export const ARC_DUSTSWEEP_V3_TARGETS: DustSweepV3Target[] = [
+  {
+    id: "uniswap-v3-swaprouter02",
+    name: "Uniswap V3 SwapRouter02 (Arc)",
+    target: "0x53BF6B0684Ec7eF91e1387Da3D1a1769bC5A6F77",
+    spender: "0x53BF6B0684Ec7eF91e1387Da3D1a1769bC5A6F77",
+    spenderModel: "self",
+    calldataStyle: "uniswap_v3_swaprouter02",
+    feeTiers: [100, 500, 3000, 10000],
+    enabled: true,
+    source:
+      "Official Uniswap/contracts/deployments/5042.md; verified live: 24497 B, factory()=0xf0db7b58..., " +
+      "QuoterV2 0x7DfD4F31... live-quoted cirBTC/USDC and EURC/USDC.",
+  },
+  {
+    id: "uniswap-v4-universal-router",
+    name: "Uniswap Universal Router (V4, Arc)",
+    target: "0x8702463e73f74d0b6765aBceb314Ef07aCb92650",
+    spender: PERMIT2_ADDRESS,
+    spenderModel: "permit2",
+    calldataStyle: "uniswap_universal_router",
+    feeTiers: [100, 500, 3000, 10000],
+    enabled: true,
+    source:
+      "Official Uniswap/contracts/deployments/5042.md (v2.1.2); verified live: 24380 B, " +
+      "poolManager()=0x8366a39C..., V4Quoter 0x8Dc178eF... poolManager() matches.",
+  },
+  {
+    id: "uniswap-v2-router",
+    name: "Uniswap V2 Router02 (Arc)",
+    target: "0x1f7d7550B1b028f7571E69A784071F0205FD2EfA",
+    spender: "0x1f7d7550B1b028f7571E69A784071F0205FD2EfA",
+    spenderModel: "self",
+    calldataStyle: "baseswap_router",
+    enabled: true,
+    source:
+      "Official Uniswap/contracts/deployments/5042.md; verified live: 21902 B, " +
+      "factory()=0x89e5DB8B... (890 pairs), live getAmountsOut(VIRTUAL -> USDC) ok.",
+  },
+  {
+    id: "kyber-meta-aggregation-router-v2",
+    name: "KyberSwap MetaAggregationRouterV2 (Arc)",
+    target: "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+    spender: "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+    spenderModel: "self",
+    calldataStyle: "uniswap_v3_swaprouter02",
+    enabled: true,
+    source:
+      "Verified live: /arc/api/v1/routes answered 8/8 Arc tokens with routerAddress == this address; " +
+      "eth_getCode 13724 B.",
+  },
+  {
+    id: "lifi-diamond",
+    name: "LI.FI Diamond (Arc)",
+    target: "0xA4072583658Fae592A3506A42431cb6316a8d40b",
+    spender: "0xA4072583658Fae592A3506A42431cb6316a8d40b",
+    spenderModel: "self",
+    calldataStyle: "uniswap_v3_swaprouter02",
+    enabled: true,
+    source:
+      "Verified live: li.quest/v1/chains diamondAddress & /v1/quote fromChain=5042 returned this " +
+      "chain-specific address as both approvalAddress and transactionRequest.to across 8/8 pairs.",
+  },
+  {
+    id: "openocean-exchange-proxy",
+    name: "OpenOcean Exchange Proxy (Arc)",
+    target: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64",
+    spender: "0x6352a56caadC4F1E25CD6c75970Fa768A3304e64",
+    spenderModel: "self",
+    calldataStyle: "uniswap_v3_swaprouter02",
+    enabled: true,
+    source:
+      "Verified live: v4/arc/swap returned to == this address (2161 B) across 8/8 pairs; covers " +
+      "Aero CL, Aero Volatile, PancakeSwap Infinity CL, Synthra, and Uniswap V2/V3/V4.",
+  },
+  {
+    id: "zerox-allowance-holder",
+    name: "0x AllowanceHolder (Arc, parked)",
+    target: "0x0000000000001fF3684f28c67538d4D072C22734",
+    spender: "0x0000000000001fF3684f28c67538d4D072C22734",
+    spenderModel: "self",
+    calldataStyle: "uniswap_v3_swaprouter02",
+    enabled: false,
+    source:
+      "Verified live: eth_getCode 1009 B on chain 5042. Parked via DUST_SWEEP_ENABLE_ZEROX_5042=false " +
+      "pending keyed quote/build verification.",
+  },
+];
+
 function unique(addresses: Address[]): Address[] {
   const seen = new Set<string>();
   const out: Address[] = [];
@@ -836,6 +954,7 @@ export function getDustSweepV3TargetsForChain(chainId: number): DustSweepV3Targe
   if (chainId === ROBINHOOD_CHAIN_ID) return ROBINHOOD_DUSTSWEEP_V3_TARGETS;
   if (chainId === ARBITRUM_CHAIN_ID) return ARBITRUM_DUSTSWEEP_V3_TARGETS;
   if (chainId === OPTIMISM_CHAIN_ID) return OPTIMISM_DUSTSWEEP_V3_TARGETS;
+  if (chainId === ARC_CHAIN_ID) return ARC_DUSTSWEEP_V3_TARGETS;
   return BASE_DUSTSWEEP_V3_TARGETS;
 }
 

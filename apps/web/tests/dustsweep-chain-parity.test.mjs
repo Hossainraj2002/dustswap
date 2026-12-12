@@ -16,7 +16,9 @@ const TOKEN = "0x4200000000000000000000000000000000000006";
 const ROUTER = "0x0000000000000000000000000000000000000002";
 const HASH = `0x${"ab".repeat(32)}`;
 const SUFFIX = "0x80218021";
-const CHAIN = { base: { id: 8453 }, optimism: { id: 10 } };
+const CHAIN = { base: { id: 8453 }, optimism: { id: 10 }, arc: { id: 5042 } };
+const ARC_USDC = "0x3600000000000000000000000000000000000000";
+const ARC_WETH = "0x128cC466B61f542da60c70e3aA11c10e19B84EDB";
 const calls = [
   { to: TOKEN, data: `0x095ea7b3${"00".repeat(64)}`, value: 0n },
   { to: ROUTER, data: "0x12345678", dataSuffix: SUFFIX, value: 0n },
@@ -317,4 +319,91 @@ test("an explicit live-balance failure removes its carried route while healthy r
   assert.equal(quotes.at(-1).routes.length, 1);
   assert.equal(quotes.at(-1).routes[0].tokenIn, ROUTER);
   assert.equal(unavailable[0].reason, "BALANCE_CHANGED");
+});
+
+test("Base to Arc (5042 / 0x13b2) chain switches preserve atomic batching, TokenPocket, and Arc USDC quotes", async () => {
+  // 1. OKX wallet_sendCalls switches cleanly from 0x2105 (Base) to 0x13b2 (Arc)
+  const okxRequests = [];
+  const okxRequest = async (args) => { okxRequests.push(args); return { transactionHash: HASH }; };
+  const renderAtomic = createRenderer("sendAtomicWalletCalls");
+  const cleanCalls = calls.map(({ to, data, value }) => ({ to, data, value }));
+  const okxArgs = {
+    account: ACCOUNT,
+    calls: cleanCalls,
+    walletKey: "okx",
+    usePaymasterCapabilities: false,
+    appendDataSuffixes: false,
+  };
+  await renderAtomic(context({}, CHAIN.base, okxRequest))(okxArgs);
+  await renderAtomic(context({}, CHAIN.arc, okxRequest))(okxArgs);
+  assert.deepEqual(okxRequests.map((r) => r.params[0].chainId), ["0x2105", "0x13b2"]);
+  assert.equal(okxRequests[1].params[0].atomicRequired, true);
+  assert.equal("capabilities" in okxRequests[1].params[0], false);
+
+  // 2. viem sendCalls uses chain 5042 without Base paymaster
+  const viemRequests = [];
+  const walletClient = {
+    sendCalls: async (args) => { viemRequests.push(args); return { transactionHash: HASH }; },
+    waitForCallsStatus: async () => { throw new Error("Immediate hash needs no polling"); },
+  };
+  const renderViem = createRenderer("sendAtomicWalletCalls");
+  const viemArgs = { account: ACCOUNT, calls, walletKey: "base_account", usePaymasterCapabilities: false };
+  await renderViem(context(walletClient, CHAIN.base))(viemArgs);
+  await renderViem(context(walletClient, CHAIN.arc))(viemArgs);
+  assert.deepEqual(viemRequests.map((r) => r.chain.id), [8453, 5042]);
+  assert.equal("capabilities" in viemRequests[1], false);
+
+  // 3. TokenPocket batch + raw tx follow Base -> Arc
+  const tpRequests = [];
+  const tpRequest = async (args) => {
+    tpRequests.push(args);
+    return args.method === "eth_sendTransaction" ? HASH : { transactionHash: HASH };
+  };
+  const renderTpBatch = createRenderer("sendTokenPocketWalletSendCalls");
+  const renderTpRaw = createRenderer("sendTokenPocketRawTransaction");
+  const rpcCalls = calls.map(({ to, data }) => ({ to, data, value: "0x0" }));
+  for (const chain of [CHAIN.base, CHAIN.arc]) {
+    const bindings = context({}, chain, tpRequest);
+    await renderTpBatch(bindings)(rpcCalls, true);
+    await renderTpRaw(bindings)({ to: ROUTER, data: "0x12345678" });
+  }
+  assert.deepEqual(tpRequests.map((r) => r.params[0].chainId), ["0x2105", "0x2105", "0x13b2", "0x13b2"]);
+
+  // 4. refreshQuote targets Arc chainId 5042 and USDC predeploy 0x3600...0000
+  const quoteBodies = [];
+  const quoteResults = [];
+  const renderQuote = createRenderer("refreshQuote");
+  await renderQuote({
+    address: ACCOUNT,
+    selectedTokens: [{ address: ARC_WETH, balance: "10000000000000000" }],
+    tokenOut: { address: ARC_USDC },
+    sweepChainId: 5042,
+    sweepChain: { weth: ARC_WETH },
+    slippageBps: 50,
+    removeFailedTokens: false,
+    quoteRequestSeqRef: { current: 0 },
+    carriedRoutesRef: { current: new Map() },
+    lastQuoteMetaRef: { current: null },
+    safeBigInt: (value) => BigInt(value || "0"),
+    normalizeQuotePayload: (payload) => payload,
+    setIsQuoting() {}, setQuoteError() {}, setQuoteFailedTokenAddresses() {}, setUnavailableTokens() {},
+    setQuote: (q) => quoteResults.push(q),
+    fetch: async (_url, args) => {
+      const body = JSON.parse(args.body);
+      quoteBodies.push(body);
+      return {
+        ok: true,
+        json: async () => ({
+          chainId: body.chainId,
+          routes: [{ tokenIn: ARC_WETH, amountIn: "10000000000000000" }],
+          totalEstimatedOut: "30000000",
+          totalEstimatedOutUSD: 30,
+        }),
+      };
+    },
+  })();
+  assert.equal(quoteBodies.length, 1);
+  assert.equal(quoteBodies[0].chainId, 5042);
+  assert.equal(quoteBodies[0].tokenOut, ARC_USDC);
+  assert.equal(quoteResults[0].chainId, 5042);
 });

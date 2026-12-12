@@ -9,6 +9,7 @@ function reasonBadge(reason: UnavailableToken["reason"]) {
   if (reason === "BALANCE_CHANGED") return "Balance changed";
   if (reason === "QUOTE_FAILED") return "No route";
   if (reason === "NATIVE_WRAP_REQUIRED") return "Wrap to WETH";
+  if (reason === "NATIVE_GAS_INPUT_UNSUPPORTED") return "Native gas token";
   if (reason === "OUTPUT_ASSET") return "Output asset";
   if (reason === "UNKNOWN_PRICE") return "No price";
   if (reason === "SPAM_OR_DENYLISTED") return "Blocked";

@@ -117,7 +117,7 @@ export function SweepNetworkSelect({
           id={menuId}
           role="menu"
           aria-label="Select sweep network"
-          className="animate-fade-in absolute left-1/2 top-[calc(100%+0.5rem)] z-[40] flex w-[236px] -translate-x-1/2 flex-col gap-1 rounded-[18px] border border-[#DDD5C7] bg-[#FCFBF8] p-1.5 shadow-[0_3px_0_#DDD5C7,0_18px_40px_rgba(22,21,19,0.14)] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-[0_3px_0_#2E2A24,0_18px_48px_rgba(0,0,0,0.48)]"
+          className="animate-fade-in absolute left-1/2 top-[calc(100%+0.5rem)] z-[40] flex max-h-[60dvh] w-[236px] -translate-x-1/2 flex-col gap-1 overflow-y-auto rounded-[18px] border border-[#DDD5C7] bg-[#FCFBF8] p-1.5 shadow-[0_3px_0_#DDD5C7,0_18px_40px_rgba(22,21,19,0.14)] dark:border-[#2E2A24] dark:bg-[#1A1815] dark:shadow-[0_3px_0_#2E2A24,0_18px_48px_rgba(0,0,0,0.48)]"
         >
           {chains.map((chain, index) => {
             const active = chain.id === chainId;

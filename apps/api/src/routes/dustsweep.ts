@@ -36,6 +36,7 @@ import {
 } from "../config/dustsweepV3Sources";
 import {
   ARBITRUM_CHAIN_ID,
+  ARC_CHAIN_ID,
   BASE_CONFIG,
   BSC_CHAIN_ID,
   ETHEREUM_CHAIN_ID,
@@ -155,7 +156,9 @@ function wrappedNativeSymbol(chainId: number) {
   return chainId === BSC_CHAIN_ID ? "WBNB" : "WETH";
 }
 function nativeAssetSymbol(chainId: number) {
-  return chainId === BSC_CHAIN_ID ? "BNB" : "ETH";
+  if (chainId === BSC_CHAIN_ID) return "BNB";
+  if (chainId === ARC_CHAIN_ID) return "USDC";
+  return "ETH";
 }
 const AERODROME_ROUTER_ADDRESS = (process.env.AERODROME_ROUTER_ADDRESS ||
   "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43") as Address;
@@ -357,6 +360,16 @@ const OPTIMISM_NATIVE_QUOTE_BUDGET_MS = Math.min(
   boundedEnvNumber("DUST_SWEEP_NATIVE_QUOTE_BUDGET_MS_10", 5_000, 500, 15_000),
   QUOTE_TOKEN_TIMEOUT_MS - 1_000,
 );
+const ARC_NATIVE_QUOTE_BUDGET_MS = Math.min(
+  boundedEnvNumber("DUST_SWEEP_NATIVE_QUOTE_BUDGET_MS_5042", 5_000, 500, 15_000),
+  QUOTE_TOKEN_TIMEOUT_MS - 1_000,
+);
+function isHardenedMultichain(chainId: number) {
+  return chainId === OPTIMISM_CHAIN_ID || chainId === ARC_CHAIN_ID;
+}
+function getNativeQuoteBudgetMs(chainId: number) {
+  return chainId === ARC_CHAIN_ID ? ARC_NATIVE_QUOTE_BUDGET_MS : OPTIMISM_NATIVE_QUOTE_BUDGET_MS;
+}
 // Concurrency for the build-tx pre-flight balance/allowance reads. These used to
 // run one RPC call per token in series, so a 50-token sweep took ~a minute before
 // the wallet prompt could even open. Reading them in parallel collapses that to
@@ -1382,7 +1395,7 @@ type QuoteCandidate = Omit<DustSweepRoute, "priceImpactBps"> & {
 
 type QuoteSkippedToken = {
   token: Address;
-  reason: "NO_LIQUIDITY" | "NOT_WHITELISTED" | "BELOW_THRESHOLD" | "BALANCE_CHANGED" | "QUOTE_FAILED" | "NATIVE_WRAP_REQUIRED" | "CANT_TRANSFER";
+  reason: "NO_LIQUIDITY" | "NOT_WHITELISTED" | "BELOW_THRESHOLD" | "BALANCE_CHANGED" | "QUOTE_FAILED" | "NATIVE_WRAP_REQUIRED" | "NATIVE_GAS_INPUT_UNSUPPORTED" | "CANT_TRANSFER";
   message?: string;
 };
 
@@ -1407,6 +1420,7 @@ type DiscoveryUnavailableReason =
   | "UNKNOWN_PRICE"
   | "SPAM_OR_DENYLISTED"
   | "NATIVE_WRAP_REQUIRED"
+  | "NATIVE_GAS_INPUT_UNSUPPORTED"
   | "OUTPUT_ASSET";
 
 type TokenMarketHint = {
@@ -1684,6 +1698,140 @@ function shouldRetryBlockscoutBalanceStatus(status: number) {
   return status === 429 || status >= 500;
 }
 
+function isBlockscoutAuthFailureStatus(status: number) {
+  return status === 401 || status === 402 || status === 403;
+}
+
+const BLOCKSCOUT_AUTH_FAIL_COOLDOWN_MS = 60 * 60_000;
+const BLOCKSCOUT_MAX_KEY_ROTATIONS_PER_CALL = 30;
+const BLOCKSCOUT_AUTH_PROBE_BATCH_SIZE = 5;
+const blockscoutAuthCooldownByKey = new Map<string, number>();
+
+function getBlockscoutApiKeyList(): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const key of [
+    ...splitCsvEnv(process.env.BLOCKSCOUT_API_KEYS),
+    ...splitCsvEnv(process.env.BLOCKSCOUT_API_KEY),
+  ]) {
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(key);
+    }
+  }
+  return out;
+}
+
+function markBlockscoutApiKeyAuthFailed(badKey: string) {
+  if (!badKey) return;
+  blockscoutAuthCooldownByKey.set(badKey, Date.now() + BLOCKSCOUT_AUTH_FAIL_COOLDOWN_MS);
+  blockscoutKeyCalls = 0;
+  const keys = getBlockscoutApiKeyList();
+  if (keys.length > 0) {
+    blockscoutKeyIndex = (blockscoutKeyIndex + 1) % keys.length;
+  }
+}
+
+function pinBlockscoutApiKey(goodKey: string) {
+  if (!goodKey) return;
+  blockscoutAuthCooldownByKey.delete(goodKey);
+  const keys = getBlockscoutApiKeyList();
+  const idx = keys.indexOf(goodKey);
+  if (idx >= 0) {
+    blockscoutKeyIndex = idx;
+    blockscoutKeyCalls = 1;
+  }
+}
+
+function getNextUntriedBlockscoutKeys(triedKeys: Set<string>, limit: number): string[] {
+  const keys = getBlockscoutApiKeyList();
+  if (keys.length === 0 || limit <= 0) return [];
+  const now = Date.now();
+  const start = blockscoutKeyIndex % keys.length;
+  const batch: string[] = [];
+  for (let offset = 0; offset < keys.length && batch.length < limit; offset += 1) {
+    const candidate = keys[(start + offset) % keys.length];
+    if (triedKeys.has(candidate)) continue;
+    if ((blockscoutAuthCooldownByKey.get(candidate) ?? 0) > now) continue;
+    batch.push(candidate);
+  }
+  return batch;
+}
+
+async function fetchBlockscoutWithKeyFailover(
+  baseUrl: URL,
+  signal?: AbortSignal,
+): Promise<Response> {
+  const headers = {
+    Accept: "application/json",
+    "User-Agent": "DustSwap/1.0 (+https://app.dustswap.wtf)",
+  };
+  const initialKey = getBlockscoutApiKey();
+  const initialUrl = new URL(baseUrl.toString());
+  if (initialKey) initialUrl.searchParams.set("apikey", initialKey);
+
+  const first = await fetch(initialUrl, {
+    headers,
+    signal: signal || AbortSignal.timeout(DISCOVERY_BLOCKSCOUT_BALANCE_TIMEOUT_MS),
+  });
+  if (!initialKey || !isBlockscoutAuthFailureStatus(first.status)) {
+    return first;
+  }
+
+  markBlockscoutApiKeyAuthFailed(initialKey);
+  const triedKeys = new Set<string>([initialKey]);
+  let probed = 0;
+  let lastAuthResponse = first;
+
+  while (probed < BLOCKSCOUT_MAX_KEY_ROTATIONS_PER_CALL) {
+    signal?.throwIfAborted();
+    const remaining = BLOCKSCOUT_MAX_KEY_ROTATIONS_PER_CALL - probed;
+    const batch = getNextUntriedBlockscoutKeys(
+      triedKeys,
+      Math.min(BLOCKSCOUT_AUTH_PROBE_BATCH_SIZE, remaining),
+    );
+    if (batch.length === 0) break;
+    for (const k of batch) triedKeys.add(k);
+    probed += batch.length;
+
+    const batchResults = await Promise.all(
+      batch.map(async (candidateKey) => {
+        const probeUrl = new URL(baseUrl.toString());
+        probeUrl.searchParams.set("apikey", candidateKey);
+        try {
+          const resp = await fetch(probeUrl, {
+            headers,
+            signal: signal || AbortSignal.timeout(DISCOVERY_BLOCKSCOUT_BALANCE_TIMEOUT_MS),
+          });
+          return { key: candidateKey, response: resp, error: null as Error | null };
+        } catch (err) {
+          return {
+            key: candidateKey,
+            response: null as Response | null,
+            error: err instanceof Error ? err : new Error(String(err)),
+          };
+        }
+      }),
+    );
+
+    let winner: { key: string; response: Response } | null = null;
+    for (const item of batchResults) {
+      if (item.response && isBlockscoutAuthFailureStatus(item.response.status)) {
+        markBlockscoutApiKeyAuthFailed(item.key);
+        lastAuthResponse = item.response;
+      } else if (item.response && !winner) {
+        winner = { key: item.key, response: item.response };
+      }
+    }
+    if (winner) {
+      pinBlockscoutApiKey(winner.key);
+      return winner.response;
+    }
+  }
+
+  return lastAuthResponse;
+}
+
 async function sleepForBlockscoutBalanceRetry(response: Response | null, attempt: number, signal?: AbortSignal) {
   const retryAfterSeconds = Number(response?.headers.get("retry-after") || 0);
   const waitMs =
@@ -1710,22 +1858,13 @@ async function fetchBlockscoutWalletTokenPage(
     }
   }
 
-  const apiKey = getBlockscoutApiKey();
-  if (apiKey) url.searchParams.set("apikey", apiKey);
-
   let lastError: Error | null = null;
 
   for (let attempt = 0; attempt <= DISCOVERY_BLOCKSCOUT_BALANCE_MAX_RETRIES; attempt += 1) {
     signal?.throwIfAborted();
     let response: Response;
     try {
-      response = await fetch(url, {
-        headers: {
-          Accept: "application/json",
-          "User-Agent": "DustSwap/1.0 (+https://app.dustswap.wtf)",
-        },
-        signal: signal || AbortSignal.timeout(DISCOVERY_BLOCKSCOUT_BALANCE_TIMEOUT_MS),
-      });
+      response = await fetchBlockscoutWithKeyFailover(url, signal);
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
       if (attempt < DISCOVERY_BLOCKSCOUT_BALANCE_MAX_RETRIES) {
@@ -1764,8 +1903,6 @@ async function fetchBlockscoutWalletTokenSnapshot(holder: Address, blockscoutBas
   const url = new URL(
     `${(blockscoutBaseUrl || getBlockscoutApiV2BaseUrl()).replace(/\/$/, "")}/addresses/${holder}/token-balances`,
   );
-  const apiKey = getBlockscoutApiKey();
-  if (apiKey) url.searchParams.set("apikey", apiKey);
 
   let lastError: Error | null = null;
 
@@ -1773,13 +1910,7 @@ async function fetchBlockscoutWalletTokenSnapshot(holder: Address, blockscoutBas
     signal?.throwIfAborted();
     let response: Response;
     try {
-      response = await fetch(url, {
-        headers: {
-          Accept: "application/json",
-          "User-Agent": "DustSwap/1.0 (+https://app.dustswap.wtf)",
-        },
-        signal: signal || AbortSignal.timeout(DISCOVERY_BLOCKSCOUT_BALANCE_TIMEOUT_MS),
-      });
+      response = await fetchBlockscoutWithKeyFailover(url, signal);
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
       if (attempt < DISCOVERY_BLOCKSCOUT_BALANCE_MAX_RETRIES) {
@@ -2051,6 +2182,7 @@ async function fetchWalletTokenBalances(
     chain.chainId === BASE_CHAIN_ID ? undefined : chain.blockscoutRestBaseUrl;
   const blockscoutEnabled =
     (chain.chainId === BASE_CHAIN_ID || Boolean(chainBlockscoutBaseUrl)) &&
+    (!chain.blockscoutRequiresKey || Boolean(getBlockscoutApiKey())) &&
     DISCOVERY_BLOCKSCOUT_BALANCE_FALLBACK_ENABLED;
   let publicResult: AlchemyTokenBalanceDiscovery | undefined;
   let publicError: string | undefined;
@@ -2488,6 +2620,7 @@ function getAlchemyPricesNetwork(chain: SweepChainConfig) {
   if (chain.chainId === ROBINHOOD_CHAIN_ID) return "robinhood-mainnet";
   if (chain.chainId === ARBITRUM_CHAIN_ID) return "arb-mainnet";
   if (chain.chainId === OPTIMISM_CHAIN_ID) return "opt-mainnet";
+  if (chain.chainId === ARC_CHAIN_ID) return "arc-mainnet";
   return null;
 }
 
@@ -2573,6 +2706,7 @@ function getCoinGeckoPlatform(chain: SweepChainConfig) {
   // which early-returns without a platform — confirm from Railway alongside COINGECKO_API_KEY.
   if (chain.chainId === ARBITRUM_CHAIN_ID) return "arbitrum-one";
   if (chain.chainId === OPTIMISM_CHAIN_ID) return "optimistic-ethereum";
+  if (chain.chainId === ARC_CHAIN_ID) return "arc";
   return null;
 }
 
@@ -2661,15 +2795,18 @@ async function fetchTokenMarketHints(
     };
   }
 
+  const hasWrappedNative = chain.hasWrappedNative !== false;
   if (
     uniqueAddresses.some(
       (address) =>
-        address.toLowerCase() === chain.weth.toLowerCase() ||
+        (hasWrappedNative && address.toLowerCase() === chain.weth.toLowerCase()) ||
         isNativeTokenAddress(address),
     )
   ) {
-    // Per-chain native price: BNB on BSC, ETH elsewhere. chain.weth is the wrapped NATIVE
-    // (WBNB on BSC), so pricing it at the ETH price would misvalue every WBNB sweep.
+    // Per-chain native price: BNB on BSC, USDC ($1) on Arc, ETH elsewhere. On chains with a
+    // wrapped native (WETH/WBNB), chain.weth carries that native price. On Arc (hasWrappedNative
+    // === false), chain.weth is bridged ETH — leave it unseeded here so DexScreener / CoinGecko /
+    // Alchemy price it at ETH instead of native gas USDC ($1).
     const nativeUsd = await fetchNativeUsdPrice(chain);
     const nativeHint: TokenMarketHint = {
       priceUSD: nativeUsd,
@@ -2678,7 +2815,9 @@ async function fetchTokenMarketHints(
       source: "canonical",
       confidence: "HIGH",
     };
-    hints[chain.weth.toLowerCase()] = nativeHint;
+    if (hasWrappedNative) {
+      hints[chain.weth.toLowerCase()] = nativeHint;
+    }
     hints[NATIVE_TOKEN_SENTINEL.toLowerCase()] = nativeHint;
   }
 
@@ -2779,17 +2918,22 @@ async function probeOnchainPricesForUnpriced(
   }
   if (venues.length === 0) return { probed: 0, priced: 0 };
 
-  const wethKey = chain.weth.toLowerCase();
+  const hardened = isHardenedMultichain(chain.chainId);
+  const probeQuoteIsUsdc = chain.onchainProbeQuoteAsset === "usdc";
+  const probeQuoteAsset = probeQuoteIsUsdc ? chain.usdc : chain.weth;
+  const probeQuoteDecimals = probeQuoteIsUsdc ? chain.usdcDecimals : 18;
+  const probeKey = probeQuoteAsset.toLowerCase();
+  const nativeGasKey = chain.nativeGasAssetAddress?.toLowerCase();
   const candidates: Array<{ address: Address; amountIn: bigint; decimals: number; priority: number }> = [];
   for (const balance of balances) {
-    if (chain.chainId !== OPTIMISM_CHAIN_ID && candidates.length >= DISCOVERY_ONCHAIN_PROBE_MAX_TOKENS) break;
+    if (!hardened && candidates.length >= DISCOVERY_ONCHAIN_PROBE_MAX_TOKENS) break;
     if (!isAddress(balance.contractAddress)) continue;
     const address = normalizeAddress(balance.contractAddress);
     const key = address.toLowerCase();
-    if (key === wethKey || isNativeTokenAddress(key)) continue;
+    if (key === probeKey || (nativeGasKey && key === nativeGasKey) || isNativeTokenAddress(key)) continue;
     if ((marketHints[key]?.priceUSD || 0) > 0) continue; // already priced — skip
     let priority = 0;
-    if (chain.chainId === OPTIMISM_CHAIN_ID) {
+    if (hardened) {
       const metadata = metadataByAddress.get(key) ?? whitelist.get(key);
       const fallbackLabel = `${address.slice(0, 6)}...${address.slice(-4)}`;
       const riskIfPriced = getRiskClassification({
@@ -2819,12 +2963,12 @@ async function probeOnchainPricesForUnpriced(
     });
   }
   if (candidates.length === 0) return { probed: 0, priced: 0 };
-  const probeCandidates = chain.chainId === OPTIMISM_CHAIN_ID
+  const probeCandidates = hardened
     ? candidates.sort((a, b) => b.priority - a.priority).slice(0, DISCOVERY_ONCHAIN_PROBE_MAX_TOKENS)
     : candidates;
 
-  const nativeUsd = await fetchNativeUsdPrice(chain).catch(() => 0);
-  if (!Number.isFinite(nativeUsd) || nativeUsd <= 0) return { probed: 0, priced: 0 };
+  const probeQuoteUsd = probeQuoteIsUsdc ? 1 : await fetchNativeUsdPrice(chain).catch(() => 0);
+  if (!Number.isFinite(probeQuoteUsd) || probeQuoteUsd <= 0) return { probed: 0, priced: 0 };
 
   let priced = 0;
   await pLimit(
@@ -2836,18 +2980,20 @@ async function probeOnchainPricesForUnpriced(
       // would actually route through.
       let bestOut = 0n;
       let bestDex = "UNISWAP_V3";
-      if (chain.chainId === OPTIMISM_CHAIN_ID) {
-        const best = pickBestCandidate(await getNativeQuoteCandidates(candidate.address, chain.weth, candidate.amountIn, chain));
+      if (hardened) {
+        const best = pickBestCandidate(await getNativeQuoteCandidates(candidate.address, probeQuoteAsset, candidate.amountIn, chain));
         if (best) {
           bestOut = best.amountOut;
           bestDex = best.dex === DEX.SOLIDLY_GENERIC ? "VELODROME_V2"
-            : best.dex === DEX.UNIV2_GENERIC ? "UNISWAP_V2" : "UNISWAP_V3";
+            : best.dex === DEX.UNIV2_GENERIC ? "UNISWAP_V2"
+            : best.dex === DEX.UNISWAP_V4 ? "UNISWAP_V4"
+            : "UNISWAP_V3";
         }
       } else {
         for (const venue of venues) {
           for (const fee of venue.feeTiers) {
             const amountOut = await tryQuoteV3Single(
-              venue.quoter, candidate.address, chain.weth, candidate.amountIn, fee, chain.chainId,
+              venue.quoter, candidate.address, probeQuoteAsset, candidate.amountIn, fee, chain.chainId,
             ).catch(() => null);
             if (amountOut && amountOut > bestOut) bestOut = amountOut;
           }
@@ -2855,11 +3001,11 @@ async function probeOnchainPricesForUnpriced(
       }
       if (bestOut <= 0n) return;
 
-      // bestOut is wrapped-native (18 decimals). Value the WHOLE balance, then divide back out
-      // to a unit price so downstream valueUSD math is unchanged.
+      // Value the WHOLE balance in probeQuoteAsset units, then divide back out to a unit price
+      // so downstream valueUSD math is unchanged.
       const balanceUnits = Number(formatUnits(candidate.amountIn, candidate.decimals));
       if (!Number.isFinite(balanceUnits) || balanceUnits <= 0) return;
-      const valueUsd = Number(formatUnits(bestOut, 18)) * nativeUsd;
+      const valueUsd = Number(formatUnits(bestOut, probeQuoteDecimals)) * probeQuoteUsd;
       const priceUSD = valueUsd / balanceUnits;
       if (!Number.isFinite(priceUSD) || priceUSD <= 0) return;
 
@@ -3110,7 +3256,7 @@ async function callContract(
   // batch cannot honor per-call cancellation. On any batch failure the batcher itself re-runs
   // items as direct calls, so behavior is never worse than this direct path.
   // chainRpcRequest(8453, …) / batchedEthCall(…, 8453) delegate 1:1 to the Base path.
-  if (!signal && isMulticallBatchingEnabled()) {
+  if (!signal && isMulticallBatchingEnabled(chainId)) {
     return batchedEthCall(to, data, chainId);
   }
   // 5s timeout per RPC call so one slow node doesn't block the quote pipeline
@@ -3226,7 +3372,7 @@ async function getV3QuoteCandidates(args: {
   const weth = args.weth ?? WETH_ADDRESS;
   const usdc = args.usdc ?? USDC_ADDRESS;
 
-  if (chainId === OPTIMISM_CHAIN_ID) {
+  if (isHardenedMultichain(chainId)) {
     const probes: Array<() => Promise<QuoteCandidate | null>> = [];
     const candidate = (amountOut: bigint | null, fee: number, path: Hex = "0x", label = ""): QuoteCandidate | null =>
       amountOut ? {
@@ -3256,7 +3402,7 @@ async function getV3QuoteCandidates(args: {
         }
       }
     }
-    return collectOptimismQuoteCandidates(probes, args.onTransientFailure);
+    return collectOptimismQuoteCandidates(probes, args.onTransientFailure, getNativeQuoteBudgetMs(chainId));
   }
 
   for (const fee of args.feeTiers) {
@@ -4008,6 +4154,7 @@ async function getV4QuoteCandidates(
   quoter: Address = UNISWAP_V4_QUOTER_ADDRESS,
   chainId: number = BASE_CHAIN_ID,
   feeTiers?: readonly number[],
+  onTransientFailure?: () => void,
 ): Promise<QuoteCandidate[]> {
   const candidates: QuoteCandidate[] = [];
 
@@ -4015,6 +4162,33 @@ async function getV4QuoteCandidates(
   const tiers = feeTiers
     ? V4_FEE_TICK_SPACING.filter((t) => feeTiers.includes(t.fee))
     : V4_FEE_TICK_SPACING;
+
+  if (isHardenedMultichain(chainId)) {
+    const probes = tiers.map(({ fee, tickSpacing }) => async (): Promise<QuoteCandidate | null> => {
+      const amountOut = await tryQuoteV4Single(
+        tokenIn,
+        tokenOut,
+        amountIn,
+        fee,
+        tickSpacing,
+        quoter,
+        chainId,
+      );
+      if (!amountOut) return null;
+      return {
+        tokenIn,
+        amountIn: amountIn.toString(),
+        amountOutMin: "0",
+        estimatedOut: amountOut.toString(),
+        dex: DEX.UNISWAP_V4,
+        dexName: "Uniswap V4",
+        dexData: encodeAbiParameters(V4_DEX_DATA_PARAMETERS, [fee, tickSpacing]),
+        poolFee: fee,
+        amountOut,
+      };
+    });
+    return collectOptimismQuoteCandidates(probes, onTransientFailure, getNativeQuoteBudgetMs(chainId));
+  }
 
   for (const { fee, tickSpacing } of tiers) {
     try {
@@ -4265,8 +4439,12 @@ async function getUniV2QuoteCandidates(args: {
       amountOut,
     };
   };
-  if (chain.chainId === OPTIMISM_CHAIN_ID) {
-    return collectOptimismQuoteCandidates(paths.map((path) => () => quotePath(path)), args.onTransientFailure);
+  if (isHardenedMultichain(chain.chainId)) {
+    return collectOptimismQuoteCandidates(
+      paths.map((path) => () => quotePath(path)),
+      args.onTransientFailure,
+      getNativeQuoteBudgetMs(chain.chainId),
+    );
   }
   for (const path of paths) {
     try {
@@ -4341,7 +4519,9 @@ async function getSolidlyQuoteCandidates(
         amountOut,
       };
   });
-  if (chain.chainId === OPTIMISM_CHAIN_ID) return collectOptimismQuoteCandidates(probes, onTransientFailure);
+  if (isHardenedMultichain(chain.chainId)) {
+    return collectOptimismQuoteCandidates(probes, onTransientFailure, getNativeQuoteBudgetMs(chain.chainId));
+  }
   const candidates = await Promise.all(probes.map((probe) => probe().catch(() => null)));
   return candidates.filter((candidate): candidate is QuoteCandidate => candidate !== null);
 }
@@ -4387,6 +4567,7 @@ async function getNativeQuoteCandidates(
             source.quoter,
             chain.chainId,
             source.feeTiers,
+            onTransientFailure,
           ),
         );
       } else if (source.kind === "solidly" && source.factory) {
@@ -4579,14 +4760,15 @@ async function getBestQuote(
   );
   const bestNative = pickBestCandidate(nativeCandidates);
 
-  if (chain.chainId === OPTIMISM_CHAIN_ID) {
+  if (isHardenedMultichain(chain.chainId)) {
     const nativeImpactBps = bestNative ? computeMarketImpactBps(bestNative.amountOut, market) : null;
     if (bestNative && nativeImpactBps !== null) bestNative.priceImpactBps = nativeImpactBps;
     const rescueBps = getAggregatorRescueImpactBps();
     if (bestNative && (nativeImpactBps === null || rescueBps <= 0 || nativeImpactBps <= rescueBps)) return bestNative;
 
-    // Long-tail liquidity can live on venues indexed by only one provider. Probe live OP
-    // providers together so a slow Kyber request cannot prevent LI.FI from rescuing the token.
+    // Long-tail liquidity can live on venues indexed by only one provider. Probe live
+    // providers together so a slow Kyber request cannot prevent LI.FI or OpenOcean from
+    // rescuing the token.
     let providerTemporarilyUnavailable = false;
     const aggregatorDeadline = Math.min(Date.now() + AGGREGATOR_RESCUE_BUDGET_MS, quoteDeadline);
     const probes = AGGREGATOR_LADDER.filter(({ provider, enabled }) =>
@@ -5064,6 +5246,7 @@ function buildUniswapV4UniversalRouterCalldata(args: {
   amountIn: bigint;
   amountOutMin: bigint;
   deadline: number;
+  includeMinHopPriceX36?: boolean;
 }) {
   if (args.amountIn > MAX_UINT128 || args.amountOutMin > MAX_UINT128) {
     throw new Error("Uniswap V4 route amount exceeds uint128");
@@ -5081,39 +5264,63 @@ function buildUniswapV4UniversalRouterCalldata(args: {
     hooks: ZERO_ADDRESS,
   };
 
-  const swapParam = encodeAbiParameters(
-    [
-      {
-        type: "tuple",
-        components: [
+  const poolKeyComponents = [
+    { name: "currency0", type: "address" },
+    { name: "currency1", type: "address" },
+    { name: "fee", type: "uint24" },
+    { name: "tickSpacing", type: "int24" },
+    { name: "hooks", type: "address" },
+  ] as const;
+
+  const swapParam = args.includeMinHopPriceX36
+    ? encodeAbiParameters(
+        [
           {
-            name: "poolKey",
             type: "tuple",
             components: [
-              { name: "currency0", type: "address" },
-              { name: "currency1", type: "address" },
-              { name: "fee", type: "uint24" },
-              { name: "tickSpacing", type: "int24" },
-              { name: "hooks", type: "address" },
+              { name: "poolKey", type: "tuple", components: poolKeyComponents },
+              { name: "zeroForOne", type: "bool" },
+              { name: "amountIn", type: "uint128" },
+              { name: "amountOutMinimum", type: "uint128" },
+              { name: "minHopPriceX36", type: "uint256" },
+              { name: "hookData", type: "bytes" },
             ],
           },
-          { name: "zeroForOne", type: "bool" },
-          { name: "amountIn", type: "uint128" },
-          { name: "amountOutMinimum", type: "uint128" },
-          { name: "hookData", type: "bytes" },
         ],
-      },
-    ],
-    [
-      {
-        poolKey,
-        zeroForOne: tokenInIsCurrency0,
-        amountIn: args.amountIn,
-        amountOutMinimum: args.amountOutMin,
-        hookData: "0x" as Hex,
-      },
-    ],
-  );
+        [
+          {
+            poolKey,
+            zeroForOne: tokenInIsCurrency0,
+            amountIn: args.amountIn,
+            amountOutMinimum: args.amountOutMin,
+            minHopPriceX36: 0n,
+            hookData: "0x" as Hex,
+          },
+        ],
+      )
+    : encodeAbiParameters(
+        [
+          {
+            type: "tuple",
+            components: [
+              { name: "poolKey", type: "tuple", components: poolKeyComponents },
+              { name: "zeroForOne", type: "bool" },
+              { name: "amountIn", type: "uint128" },
+              { name: "amountOutMinimum", type: "uint128" },
+              { name: "hookData", type: "bytes" },
+            ],
+          },
+        ],
+        [
+          {
+            poolKey,
+            zeroForOne: tokenInIsCurrency0,
+            amountIn: args.amountIn,
+            amountOutMinimum: args.amountOutMin,
+            hookData: "0x" as Hex,
+          },
+        ],
+      );
   const settleParam = encodeAbiParameters(
     [{ type: "address" }, { type: "uint256" }],
     [args.route.tokenIn, args.amountIn],
@@ -5192,11 +5399,11 @@ function buildV2Route(
       [{ type: "address" }, { type: "address[]" }],
       route.dexData as Hex,
     );
-    if (chain.chainId === OPTIMISM_CHAIN_ID) {
+    if (isHardenedMultichain(chain.chainId)) {
       const configured = chain.nativeSources?.some(
         (source) => source.kind === "univ2" && source.router.toLowerCase() === router.toLowerCase(),
       );
-      if (!configured) throw new Error("Uniswap V2 router is not in the Optimism native allowlist");
+      if (!configured) throw new Error(`Uniswap V2 router is not in the ${chain.name} native allowlist`);
       if (
         path.length < 2 || path.length > 3 ||
         path[0].toLowerCase() !== route.tokenIn.toLowerCase() ||
@@ -5241,13 +5448,13 @@ function buildV2Route(
             ? ROBINHOOD_UNISWAP_V3_SWAP_ROUTER
             : chain.chainId === ARBITRUM_CHAIN_ID
               ? ARBITRUM_UNISWAP_V3_SWAP_ROUTER
-              : chain.chainId === OPTIMISM_CHAIN_ID
+              : isHardenedMultichain(chain.chainId)
                 ? chain.nativeSources!.find((source) => source.kind === "uniswap_v3")!.router
                 : UNISWAP_V3_SWAP_ROUTER_ADDRESS;
     const v3 = decodeV3DexData(route.dexData as Hex);
-    if (chain.chainId === OPTIMISM_CHAIN_ID) {
+    if (isHardenedMultichain(chain.chainId)) {
       const tiers = chain.nativeSources?.find((source) => source.kind === "uniswap_v3")?.feeTiers ?? UNISWAP_FEE_TIERS;
-      if (!tiers.includes(v3.fee)) throw new Error("Uniswap V3 fee tier is not configured on Optimism");
+      if (!tiers.includes(v3.fee)) throw new Error(`Uniswap V3 fee tier is not configured on ${chain.name}`);
       if (v3.isMultiHop) {
         const packed = v3.path.slice(2);
         const tokenCount = (packed.length / 2 - 20) / 23 + 1;
@@ -5337,12 +5544,24 @@ function buildV2Route(
   }
 
   if (route.dex === DEX.UNISWAP_V4) {
+    const v4Source = chain.nativeSources?.find((source) => source.kind === "uniswap_v4");
+    if (isHardenedMultichain(chain.chainId)) {
+      if (!v4Source) throw new Error(`Uniswap V4 is not configured on ${chain.name}`);
+      const { fee, tickSpacing } = decodeV4DexData(route.dexData as Hex);
+      const allowedTiers = v4Source.feeTiers
+        ? V4_FEE_TICK_SPACING.filter((t) => v4Source.feeTiers!.includes(t.fee))
+        : V4_FEE_TICK_SPACING;
+      if (!allowedTiers.some((t) => t.fee === fee && t.tickSpacing === tickSpacing)) {
+        throw new Error(`Uniswap V4 fee tier/tick spacing is not configured on ${chain.name}`);
+      }
+    }
     const data = buildUniswapV4UniversalRouterCalldata({
       route,
       tokenOut,
       amountIn,
       amountOutMin,
       deadline,
+      includeMinHopPriceX36: Boolean(v4Source?.v4IncludeMinHopPriceX36),
     });
 
     return {
@@ -5477,14 +5696,14 @@ function buildV2Route(
     if (!isAddress(decoded.target) || !isAddress(decoded.spender) || !isHex(decoded.data)) {
       throw new Error("Malformed generic route data");
     }
-    if (chain.chainId === OPTIMISM_CHAIN_ID) {
+    if (isHardenedMultichain(chain.chainId)) {
       const providers: AggregatorProviderId[] = ["kyber", "zerox", "lifi", "openocean"];
       const configured = getDustSweepV3TargetsForChain(chain.chainId).some((source) =>
         providers.some((provider) => source.id.includes(provider) && isAggregatorLiveForChain(provider, () => false, chain)) &&
         source.target.toLowerCase() === decoded.target.toLowerCase() &&
         source.spender.toLowerCase() === decoded.spender.toLowerCase(),
       );
-      if (!configured) throw new Error("Aggregator route provider is disabled or not configured on Optimism");
+      if (!configured) throw new Error(`Aggregator route provider is disabled or not configured on ${chain.name}`);
     }
 
     return {
@@ -5669,19 +5888,40 @@ function getBlockscoutMaxRequestsPerKey() {
     : DEFAULT_BLOCKSCOUT_MAX_REQUESTS_PER_KEY;
 }
 
-function getBlockscoutApiKey() {
-  const keys = [
-    ...splitCsvEnv(process.env.BLOCKSCOUT_API_KEYS),
-    ...splitCsvEnv(process.env.BLOCKSCOUT_API_KEY),
-  ];
+function getBlockscoutApiKey(excludedKeys?: Set<string>) {
+  const keys = getBlockscoutApiKeyList();
   if (keys.length === 0) return "";
 
-  const key = keys[blockscoutKeyIndex % keys.length];
+  const now = Date.now();
+  const start = blockscoutKeyIndex % keys.length;
+  let chosenIndex = -1;
+
+  for (let offset = 0; offset < keys.length; offset += 1) {
+    const idx = (start + offset) % keys.length;
+    const candidate = keys[idx];
+    if (excludedKeys?.has(candidate)) continue;
+    const cooldownUntil = blockscoutAuthCooldownByKey.get(candidate) ?? 0;
+    if (cooldownUntil > now) continue;
+    chosenIndex = idx;
+    break;
+  }
+
+  if (chosenIndex === -1) {
+    if (excludedKeys) return "";
+    chosenIndex = start;
+  }
+
+  if (chosenIndex !== start) {
+    blockscoutKeyIndex = chosenIndex;
+    blockscoutKeyCalls = 0;
+  }
+
+  const key = keys[chosenIndex];
   blockscoutKeyCalls += 1;
 
   if (blockscoutKeyCalls >= getBlockscoutMaxRequestsPerKey()) {
     blockscoutKeyCalls = 0;
-    blockscoutKeyIndex = (blockscoutKeyIndex + 1) % keys.length;
+    blockscoutKeyIndex = (chosenIndex + 1) % keys.length;
   }
 
   return key;
@@ -5908,8 +6148,11 @@ async function fetchBnbUsdPrice() {
   return 0;
 }
 
-/** The sweep chain's NATIVE asset price in USD (BNB on BSC, ETH on Base/Ethereum). */
+/** The sweep chain's NATIVE asset price in USD (BNB on BSC, fixed $1 USDC on Arc, ETH elsewhere). */
 async function fetchNativeUsdPrice(chain: SweepChainConfig) {
+  if (typeof chain.nativeGasPriceUsd === "number" && chain.nativeGasPriceUsd > 0) {
+    return chain.nativeGasPriceUsd;
+  }
   return chain.chainId === BSC_CHAIN_ID ? fetchBnbUsdPrice() : fetchEthUsdPrice();
 }
 
@@ -7759,15 +8002,31 @@ async function handleDustSweepTokensRequest(c: Context, rawAddress?: string) {
         // ── Classification logic ──
         // USDC, USDT can be swept
 
+        // Native gas ERC-20 predeploy (Arc's USDC 0x3600…0000): shares the account's native gas
+        // balance. Sweeping 100% of it as an ERC-20 input collides with upfront EVM gas prepayment
+        // and reverts, so keep it out of sweepable inputs.
+        if (
+          chain.nativeGasAssetAddress &&
+          tokenAddress.toLowerCase() === chain.nativeGasAssetAddress.toLowerCase()
+        ) {
+          excludedOutputAssets.push({
+            ...baseToken,
+            status: "EXCLUDED_OUTPUT_ASSET",
+            reason: "NATIVE_GAS_INPUT_UNSUPPORTED",
+          });
+          continue;
+        }
+
         // WETH visibility is per-chain:
-        //   - Passthrough chains (Ethereum, upgraded router): WETH is a FIRST-CLASS sweepable
-        //     input — swappable to any ERC-20, and unwrapped to native ETH by the router.
-        //   - Non-passthrough chains (Base, original router): WETH stays parked in the
-        //     excluded-output-assets bucket (the in-bundle wallet-side unwrap flow still applies),
+        //   - Passthrough chains (Ethereum, upgraded router) and chains without a wrapped native
+        //     (Arc, where WETH is bridged ETH): WETH is a FIRST-CLASS sweepable input.
+        //   - Non-passthrough wrapped-native chains (Base, original router): WETH stays parked in
+        //     the excluded-output-assets bucket (the in-bundle wallet-side unwrap flow still applies),
         //     exactly as before. Re-enable on those chains via DUST_SWEEP_EXCLUDE_WETH_INPUT=false.
         if (
           tokenAddress.toLowerCase() === chain.weth.toLowerCase() &&
           !chain.supportsWethPassthrough &&
+          chain.hasWrappedNative !== false &&
           process.env.DUST_SWEEP_EXCLUDE_WETH_INPUT !== "false"
         ) {
           excludedOutputAssets.push({
@@ -7935,9 +8194,9 @@ async function computeSweepGasEstimate(
   ]);
   const ethCost = Number(formatUnits(gasUnits * gasPriceWei, 18));
   const usd = nativeUsd > 0 && Number.isFinite(ethCost) ? ethCost * nativeUsd : 0;
-  // OP execution gas is frequently below one cent. Preserve that positive estimate so
-  // the UI can show <$0.01 and compare it honestly with a small dust basket.
-  return { eth: ethCost.toFixed(8), usd: chain.chainId === OPTIMISM_CHAIN_ID ? usd : Math.round(usd * 100) / 100 };
+  // Sub-cent L2/Arc execution gas is preserved so the UI can show <$0.01 and compare it
+  // honestly with a small dust basket.
+  return { eth: ethCost.toFixed(8), usd: isHardenedMultichain(chain.chainId) ? usd : Math.round(usd * 100) / 100 };
 }
 
 dustsweepRoutes.post("/quote", async (c) => {
@@ -7978,8 +8237,17 @@ dustsweepRoutes.post("/quote", async (c) => {
   }
 
   const tokenOut = normalizeAddress(body.tokenOut);
-  const actualTokenOut = tokenOut.toLowerCase() === NATIVE_TOKEN_SENTINEL.toLowerCase() ? chain.weth : tokenOut;
   const isNativeOutput = isNativeTokenAddress(tokenOut);
+  if (chain.hasWrappedNative === false && isNativeOutput) {
+    return c.json(
+      errorJson(
+        `Native sentinel output is unsupported on ${chain.name}; select ${nativeAssetSymbol(chain.chainId)} (${chain.usdc}) instead.`,
+        { code: "NATIVE_OUTPUT_UNSUPPORTED" },
+      ),
+      400,
+    );
+  }
+  const actualTokenOut = isNativeOutput ? chain.weth : tokenOut;
   const requestedSlippageBps = Number(body.slippageBps ?? 50);
   if (!Number.isFinite(requestedSlippageBps)) {
     return c.json(errorJson("slippageBps must be a finite number"), 400);
@@ -8049,8 +8317,24 @@ dustsweepRoutes.post("/quote", async (c) => {
       continue;
     }
 
+    // Skip native gas ERC-20 predeploy (e.g. Arc's USDC 0x3600…0000): shares the gas balance,
+    // so sweeping it as an ERC-20 input collides with upfront EVM gas prepayment.
+    if (
+      chain.nativeGasAssetAddress &&
+      tokenIn.toLowerCase() === chain.nativeGasAssetAddress.toLowerCase()
+    ) {
+      skippedTokens.push({
+        token: tokenIn,
+        reason: "NATIVE_GAS_INPUT_UNSUPPORTED",
+        message: `Native gas ${nativeAssetSymbol(chain.chainId)} is reserved for transaction fees and cannot be swept as an input.`,
+      });
+      continue;
+    }
+
     const unwrapToNative =
-      isNativeOutput && tokenIn.toLowerCase() === chain.weth.toLowerCase();
+      chain.hasWrappedNative !== false &&
+      isNativeOutput &&
+      tokenIn.toLowerCase() === chain.weth.toLowerCase();
 
     let amountIn: bigint;
     try {
@@ -8167,7 +8451,7 @@ dustsweepRoutes.post("/quote", async (c) => {
   const quoteTasks = readyToQuote.map(
     ({ tokenIn, amountIn }) =>
       async () => {
-        const cacheKey = `routeability:${chain.chainId}:${tokenIn.toLowerCase()}:${tokenOut.toLowerCase()}${chain.chainId === OPTIMISM_CHAIN_ID ? `:${amountIn.toString()}` : ""}`;
+        const cacheKey = `routeability:${chain.chainId}:${tokenIn.toLowerCase()}:${tokenOut.toLowerCase()}${isHardenedMultichain(chain.chainId) ? `:${amountIn.toString()}` : ""}`;
 
         // 1. Check runtime memory cache (fastest)
         const memCached = runtimeCache.get<{ status: string; checkedAt: number }>(cacheKey);
@@ -8407,11 +8691,11 @@ dustsweepRoutes.post("/quote", async (c) => {
   const gasEstimate = await computeSweepGasEstimate(chain, cappedRoutes.length);
   // Basket value the gas is compared against (net of fee): the UI warns when gas is a large
   // fraction of it. On Base gas is ~0 so the ratio is negligible and nothing changes.
-  const basketValueForGas = chain.chainId === OPTIMISM_CHAIN_ID && Number.isFinite(netEstimatedOutUSD) && netEstimatedOutUSD > 0
+  const basketValueForGas = isHardenedMultichain(chain.chainId) && Number.isFinite(netEstimatedOutUSD) && netEstimatedOutUSD > 0
     ? netEstimatedOutUSD
     : Math.max(0.01, Math.round(netEstimatedOutUSD * 100) / 100);
   const gasToBasketRatio = gasEstimate.usd > 0
-    ? chain.chainId === OPTIMISM_CHAIN_ID
+    ? isHardenedMultichain(chain.chainId)
       ? Number((gasEstimate.usd / basketValueForGas).toPrecision(6))
       : Math.round((gasEstimate.usd / basketValueForGas) * 1000) / 1000
     : 0;
@@ -8540,6 +8824,28 @@ dustsweepRoutes.post("/build-tx", async (c) => {
       errorJson("Native ETH must be wrapped to WETH before sweeping.", {
         code: "NATIVE_INPUT_UNSUPPORTED",
       }),
+      400,
+    );
+  }
+  if (
+    chain.nativeGasAssetAddress &&
+    routes.some((route) => route.tokenIn.toLowerCase() === chain.nativeGasAssetAddress!.toLowerCase())
+  ) {
+    return c.json(
+      errorJson(
+        `Native gas ${nativeAssetSymbol(chain.chainId)} is reserved for transaction fees and cannot be swept as an input.`,
+        { code: "NATIVE_GAS_INPUT_UNSUPPORTED" },
+      ),
+      400,
+    );
+  }
+  const buildTokenOutPreview = normalizeAddress(body.tokenOut);
+  if (chain.hasWrappedNative === false && isNativeTokenAddress(buildTokenOutPreview)) {
+    return c.json(
+      errorJson(
+        `Native sentinel output is unsupported on ${chain.name}; select ${nativeAssetSymbol(chain.chainId)} (${chain.usdc}) instead.`,
+        { code: "NATIVE_OUTPUT_UNSUPPORTED" },
+      ),
       400,
     );
   }
@@ -9001,7 +9307,7 @@ async function getDbRouteability(
   try {
     // Optimism negatives require the exact amount. The versioned prefix ignores earlier
     // lossy buckets, which conflated both nearby amounts and different decimal magnitudes.
-    const amountBucket = chainId === OPTIMISM_CHAIN_ID ? `v2:${amountIn.toString()}` : amountIn.toString().slice(0, 3);
+    const amountBucket = isHardenedMultichain(chainId) ? `v2:${amountIn.toString()}` : amountIn.toString().slice(0, 3);
     const { data } = await postgresDb
       .from("dustsweep_routeability_cache")
       .select("*")
@@ -9029,7 +9335,7 @@ async function setDbRouteability(
   chainId: number = BASE_CHAIN_ID,
 ) {
   try {
-    const amountBucket = chainId === OPTIMISM_CHAIN_ID ? `v2:${amountIn.toString()}` : amountIn.toString().slice(0, 3);
+    const amountBucket = isHardenedMultichain(chainId) ? `v2:${amountIn.toString()}` : amountIn.toString().slice(0, 3);
     await postgresDb.from("dustsweep_routeability_cache").upsert({
       chain_id: chainId,
       token_in: tokenIn.toLowerCase(),

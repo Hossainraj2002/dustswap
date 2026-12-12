@@ -1,6 +1,8 @@
 import { isAddress, type Address } from "viem";
 import {
   ARBITRUM_WETH_ADDRESS,
+  ARC_USDC_ADDRESS,
+  ARC_WETH_ADDRESS,
   BSC_WBNB_ADDRESS,
   ETHEREUM_WETH_ADDRESS,
   OPTIMISM_WETH_ADDRESS,
@@ -28,6 +30,7 @@ export const BSC_CHAIN_ID = 56;
 export const ROBINHOOD_CHAIN_ID = 4663;
 export const ARBITRUM_CHAIN_ID = 42161;
 export const OPTIMISM_CHAIN_ID = 10;
+export const ARC_CHAIN_ID = 5042;
 
 export const NATIVE_TOKEN_SENTINEL =
   "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE" as Address;
@@ -49,6 +52,13 @@ export type NativeSourceSpec = {
   quoter?: Address;
   factory?: Address;
   feeTiers?: readonly number[];
+  /**
+   * For `uniswap_v4` sources only: set true when the chain's deployed Universal Router uses the
+   * newer v4-periphery `IV4Router.ExactInputSingleParams` struct with `uint256 minHopPriceX36`
+   * before `bytes hookData` (e.g. UniversalRouter v2.1.2 on Arc Mainnet 5042).
+   * Older UniversalRouter v2.0.0 deployments (e.g. Base 8453) omit `minHopPriceX36`.
+   */
+  v4IncludeMinHopPriceX36?: boolean;
 };
 
 export type SweepGasModel = {
@@ -66,7 +76,7 @@ export type AggregatorEnableFlags = {
 
 export type SweepChainConfig = {
   chainId: number;
-  slug: "base" | "ethereum" | "bsc" | "robinhood" | "arbitrum" | "optimism";
+  slug: "base" | "ethereum" | "bsc" | "robinhood" | "arbitrum" | "optimism" | "arc";
   name: string;
   explorerUrl: string;
 
@@ -130,6 +140,18 @@ export type SweepChainConfig = {
    * Base keeps resolving its URL from BLOCKSCOUT_BASE_API_V2_URL exactly as before.
    */
   blockscoutRestBaseUrl?: string;
+  /** True when blockscoutRestBaseUrl requires a Blockscout API key (skip keyless 402 hop). */
+  blockscoutRequiresKey?: boolean;
+
+  // ── native gas / non-WETH chain overrides (undefined = standard ETH/BNB wrapped-native model) ──
+  /** False on chains like Arc where native gas is an ERC-20 predeploy with no WETH9 wrapper. */
+  hasWrappedNative?: boolean;
+  /** ERC-20 address directly backed by the native gas balance (excluded from sweepable inputs). */
+  nativeGasAssetAddress?: Address;
+  /** Fixed USD price of the native gas token (e.g. 1 on Arc USDC-gas); undefined uses ETH/BNB oracle. */
+  nativeGasPriceUsd?: number;
+  /** Quote anchor for on-chain discovery price rescue ("weth" default; "usdc" on Arc). */
+  onchainProbeQuoteAsset?: "weth" | "usdc";
 };
 
 function envAddress(name: string): Address {
@@ -690,6 +712,100 @@ function optimismConfig(): SweepChainConfig {
   };
 }
 
+// Arc Mainnet (Circle L1, chainId 5042) is V3-only and stays disabled until explicitly listed in
+// DUST_SWEEP_ENABLED_CHAIN_IDS. Native gas is USDC: 18-dec EVM gas balance paired with the 6-dec
+// ERC-20 interface at 0x3600000000000000000000000000000000000000 (no WUSDC/WETH9 wrapper exists).
+// Sweeping into 0x3600...0000 credits the user's native gas USDC directly via ERC-20 transfer.
+function arcConfig(): SweepChainConfig {
+  const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000" as Address;
+  const customBlockscoutUrl = (process.env.BLOCKSCOUT_ARC_API_V2_URL || "").trim();
+  return {
+    chainId: ARC_CHAIN_ID,
+    slug: "arc",
+    name: "Arc",
+    explorerUrl: "https://explorer.arc.io",
+    weth: ARC_WETH_ADDRESS, // Bridged 18-dec WETH (ordinary ERC-20, NOT native gas)
+    usdc: ARC_USDC_ADDRESS, // Native gas USDC ERC-20 interface (6 decimals)
+    usdt: ZERO_ADDRESS,
+    dai: ZERO_ADDRESS,
+    wbtc: "0x171A4217b86A807A64eB94757Db6849fb4bDbAA0" as Address, // cirBTC (8 decimals)
+    extraStables: [], // EURC is EUR-pegged (~$1.08), so deliberately NOT in $1 extraStables
+    usdcDecimals: 6,
+    routerV3Env: "DUST_SWEEP_ROUTER_V3_ADDRESS_5042",
+    supportsLegacyLanes: false,
+    supportsWethPassthrough: false,
+    hasWrappedNative: false,
+    nativeGasAssetAddress: ARC_USDC_ADDRESS,
+    nativeGasPriceUsd: 1,
+    onchainProbeQuoteAsset: "usdc",
+    routeMaxCap: numberEnv("DUST_SWEEP_ROUTE_MAX_CAP_5042", 10, 1, 50),
+    minValueUsd: numberEnv("DUST_SWEEP_MIN_VALUE_USD_5042", 0.01, 0, 1_000),
+    gasModel: {
+      baseUnits: numberEnv("DUST_SWEEP_GAS_UNITS_BASE_5042", 120_000, 21_000, 5_000_000),
+      perRouteUnits: numberEnv("DUST_SWEEP_GAS_UNITS_PER_ROUTE_5042", 180_000, 21_000, 2_000_000),
+    },
+    kyberSlug: "arc",
+    openOceanSlug: "arc",
+    dexscreenerSlug: "arc",
+    openOceanGasPriceGwei: numberEnv("DUST_SWEEP_OPENOCEAN_GAS_PRICE_GWEI_5042", 25, 0.001, 5_000),
+    aggregators: {
+      kyber: boolEnv("DUST_SWEEP_ENABLE_KYBER_5042", true),
+      zerox: boolEnv("DUST_SWEEP_ENABLE_ZEROX_5042", false),
+      lifi: boolEnv("DUST_SWEEP_ENABLE_LIFI_5042", true),
+      // Enabled at launch (Arbitrum precedent) to cover Aero CL, Aero Volatile,
+      // PancakeSwap Infinity CL, Synthra, and Uniswap V2/V3/V4.
+      openocean: boolEnv("DUST_SWEEP_ENABLE_OPENOCEAN_5042", true),
+    },
+    allowedAggregatorTargetsEnv: "DUST_SWEEP_ALLOWED_AGGREGATOR_TARGETS_5042",
+    nativeSources: [
+      {
+        kind: "uniswap_v3",
+        dexName: "Uniswap V3",
+        router:
+          envAddress("UNISWAP_V3_SWAP_ROUTER_ADDRESS_5042") !== ZERO_ADDRESS
+            ? envAddress("UNISWAP_V3_SWAP_ROUTER_ADDRESS_5042")
+            : ("0x53BF6B0684Ec7eF91e1387Da3D1a1769bC5A6F77" as Address),
+        quoter:
+          envAddress("UNISWAP_V3_QUOTER_ADDRESS_5042") !== ZERO_ADDRESS
+            ? envAddress("UNISWAP_V3_QUOTER_ADDRESS_5042")
+            : ("0x7DfD4F31be6814D2906BDE155c3e1B146EAc1468" as Address),
+        factory:
+          envAddress("UNISWAP_V3_FACTORY_ADDRESS_5042") !== ZERO_ADDRESS
+            ? envAddress("UNISWAP_V3_FACTORY_ADDRESS_5042")
+            : ("0xf0db7b58379503491d857dB50AC9ece64c653918" as Address),
+        feeTiers: [100, 500, 3000, 10000],
+      },
+      {
+        kind: "uniswap_v4",
+        dexName: "Uniswap V4",
+        router:
+          envAddress("UNISWAP_V4_UNIVERSAL_ROUTER_ADDRESS_5042") !== ZERO_ADDRESS
+            ? envAddress("UNISWAP_V4_UNIVERSAL_ROUTER_ADDRESS_5042")
+            : ("0x8702463e73f74d0b6765aBceb314Ef07aCb92650" as Address),
+        quoter:
+          envAddress("UNISWAP_V4_QUOTER_ADDRESS_5042") !== ZERO_ADDRESS
+            ? envAddress("UNISWAP_V4_QUOTER_ADDRESS_5042")
+            : ("0x8Dc178eFB8111BB0973Dd9d722ebeFF267c98F94" as Address),
+        factory: "0x8366a39CC670B4001A1121B8F6A443A643e40951" as Address,
+        feeTiers: [100, 500, 3000, 10000],
+        // Verified live via Sourcify + Arc fork test: Arc's UniversalRouter v2.1.2
+        // (0x8702463e...) requires uint256 minHopPriceX36 in IV4Router.ExactInputSingleParams.
+        v4IncludeMinHopPriceX36: true,
+      },
+      {
+        kind: "univ2",
+        dexName: "Uniswap V2",
+        router: "0x1f7d7550B1b028f7571E69A784071F0205FD2EfA" as Address,
+        factory: "0x89e5DB8B5aA49aA85AC63f691524311AEB649eba" as Address,
+      },
+    ],
+    // explorer.arc.io/api/v2 is Cloudflare-gated (403). Hosted api.blockscout.com/5042/api/v2
+    // serves chain 5042 when BLOCKSCOUT_API_KEYS is configured; otherwise skips cleanly to Alchemy.
+    blockscoutRestBaseUrl: customBlockscoutUrl || "https://api.blockscout.com/5042/api/v2",
+    blockscoutRequiresKey: !customBlockscoutUrl,
+  };
+}
+
 const CHAIN_CONFIGS: Record<number, () => SweepChainConfig> = {
   [BASE_CHAIN_ID]: () => BASE_CONFIG,
   [ETHEREUM_CHAIN_ID]: () => withResolvedRouters(ethereumConfig()),
@@ -697,6 +813,7 @@ const CHAIN_CONFIGS: Record<number, () => SweepChainConfig> = {
   [ROBINHOOD_CHAIN_ID]: () => withResolvedRouters(robinhoodConfig()),
   [ARBITRUM_CHAIN_ID]: () => withResolvedRouters(arbitrumConfig()),
   [OPTIMISM_CHAIN_ID]: () => optimismConfig(),
+  [ARC_CHAIN_ID]: () => arcConfig(),
 };
 
 /** Chains DustSweep will serve. Default: Base only. Flip DUST_SWEEP_ENABLED_CHAIN_IDS to open ETH. */

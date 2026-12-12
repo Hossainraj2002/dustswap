@@ -1,0 +1,187 @@
+{
+  "chainId": 5042,
+  "source": "remix/DustSwapSweepRouter_Arc_Remix.sol",
+  "contract": "DustSwapSweepRouterArc",
+  "compiler": "0.8.24+commit.e11b9ed9",
+  "evmVersion": "cancun",
+  "optimizerRuns": 200,
+  "viaIR": false,
+  "owner": "0xF113b1dBd848F44684f8543CcDf63C90f9535F57",
+  "feeCollector": "0xE09495e955794708D4bC28045C46891cAf643733",
+  "feeBps": 200,
+  "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+  "weth": "0x8bcEaA40B9AcdfAedF85AdF4FF01F5Ad6517937f",
+  "sourceHash": "0x997ad53e6c87f64b9ff85f595f53b76b6aa5f593435372e00a560dbf26a0ff61",
+  "creationBytecodeHash": "0x6400b5ad748aba8e740fda5d4d23c9c9fa694f60591288cdadef8fbdd78ea019",
+  "transactions": [
+    {
+      "label": "deploy",
+      "hash": "0xfb68b5f7c5f0b1683f13ecc04942325880ad2212228b7379351f507ca6b1211e",
+      "nonce": 0,
+      "status": "success",
+      "gasLimit": "3788281",
+      "blockNumber": "35989179",
+      "gasUsed": "3130885",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "UniswapV3 target",
+      "hash": "0xe1b07bba71acbf1f377e84015a0f358771ad06518a2ea2c710c2f59f42e160ad",
+      "nonce": 1,
+      "status": "success",
+      "gasLimit": "48270",
+      "blockNumber": "35989267",
+      "gasUsed": "47884",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "UniswapV3 spender",
+      "hash": "0x43f959108aed5d5b95a5e1682a4a8a841c50ecafc707e24137fd0011820bd3db",
+      "nonce": 2,
+      "status": "success",
+      "gasLimit": "48258",
+      "blockNumber": "35989271",
+      "gasUsed": "47872",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "UniswapV4 target",
+      "hash": "0x615682d4e001ac27afeeb9eb3d5772e7728fa8cb19e78eb0250c91bcb90a2959",
+      "nonce": 3,
+      "status": "success",
+      "gasLimit": "48270",
+      "blockNumber": "35989282",
+      "gasUsed": "47884",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "UniswapV4 spender",
+      "hash": "0x695a2aa7b27b52f9a73be8f3c97f033139dc27e22eb27248b6ab767bdb862481",
+      "nonce": 4,
+      "status": "success",
+      "gasLimit": "48198",
+      "blockNumber": "35989286",
+      "gasUsed": "47812",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "UniswapV2 target",
+      "hash": "0xf89540b3ab75e0f21393bc4de6f485d8b8e79b0b641ba86c11d6c1ac75bffe3b",
+      "nonce": 5,
+      "status": "success",
+      "gasLimit": "48270",
+      "blockNumber": "35989290",
+      "gasUsed": "47884",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "UniswapV2 spender",
+      "hash": "0xd1bda6ccbadecf611432a88c69438300122e2a7b17c19502ad8aed666b8fb67e",
+      "nonce": 6,
+      "status": "success",
+      "gasLimit": "48258",
+      "blockNumber": "35989294",
+      "gasUsed": "47872",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "Kyber target",
+      "hash": "0xceb99e91fd0f1a4876ada0e91285af167afa2604e30b73390376a477191c0e68",
+      "nonce": 7,
+      "status": "success",
+      "gasLimit": "48270",
+      "blockNumber": "35989298",
+      "gasUsed": "47884",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "Kyber spender",
+      "hash": "0x12167f0bd51c371ac894107643d02e95d24a2a225f9a2d232107a91043792cc4",
+      "nonce": 8,
+      "status": "success",
+      "gasLimit": "48258",
+      "blockNumber": "35989302",
+      "gasUsed": "47872",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "LiFi target",
+      "hash": "0x38455e6b75b668807bae607e7849e4c6d43154454b8e73b53f252cb5ace8913e",
+      "nonce": 9,
+      "status": "success",
+      "gasLimit": "48270",
+      "blockNumber": "35989306",
+      "gasUsed": "47884",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "LiFi spender",
+      "hash": "0x97a2b54ec8146116735b4aab18f926b45f8751904f9508b4ef0c9f6d5bb3ab6a",
+      "nonce": 10,
+      "status": "success",
+      "gasLimit": "48258",
+      "blockNumber": "35989309",
+      "gasUsed": "47872",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "OpenOcean target",
+      "hash": "0x71a0f16b990f2dd6b36f182712ae7a5a175fbeb54c80edb65276f6362057540e",
+      "nonce": 11,
+      "status": "success",
+      "gasLimit": "48270",
+      "blockNumber": "35989313",
+      "gasUsed": "47884",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "OpenOcean spender",
+      "hash": "0xa61866fad73904e037af1d303f47b31c853f9a2e6cf73d764ac09b5d144be3dc",
+      "nonce": 12,
+      "status": "success",
+      "gasLimit": "48258",
+      "blockNumber": "35989316",
+      "gasUsed": "47872",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "ZeroX target",
+      "hash": "0x9df808351148a39ac76ae2517d2c830234ba0c82fe5f4bf868e22d7868cb6ff5",
+      "nonce": 13,
+      "status": "success",
+      "gasLimit": "48198",
+      "blockNumber": "35989320",
+      "gasUsed": "47812",
+      "effectiveGasPrice": "25000000000"
+    },
+    {
+      "label": "ZeroX spender",
+      "hash": "0x0bcb632d96a9b54ef72f86a58478923d86be23e9da9e6b86f70191dd6c8b6abb",
+      "nonce": 14,
+      "status": "success",
+      "gasLimit": "48186",
+      "blockNumber": "35989324",
+      "gasUsed": "47800",
+      "effectiveGasPrice": "25000000000"
+    }
+  ],
+  "updatedAt": "2026-12-12T14:33:57.762Z",
+  "address": "0x54c177426033d50686ba7d36b690d1a2d7e34625",
+  "runtimeCodeHash": "0x71aa7b286ba79faaf70fec2481c8823ad908a447b2c9af4b64f06421e8c30432",
+  "runtimeArtifactMatch": true,
+  "configurationCompletedAt": "2026-12-12T14:33:50.659Z",
+  "configurationVerified": true,
+  "explorers": {
+    "blockscout": {
+      "verified": true,
+      "url": "https://explorer.arc.io/address/0x54c177426033d50686ba7d36b690d1a2d7e34625?tab=contract",
+      "checkedAt": "2026-12-12T14:35:12.693Z"
+    }
+  },
+  "totalDeploymentAndConfigurationCostUsdc": "0.095024325",
+  "remainingOwnerBalanceUsdc": "0.954975675",
+  "databaseMigrationApplied": true,
+  "databaseMigrationAppliedAt": "2026-12-12T14:43:35.938Z",
+  "liveApiSmokePassed": true,
+  "liveApiSmokeCasesPassed": 4
+}
