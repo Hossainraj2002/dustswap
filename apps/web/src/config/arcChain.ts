@@ -9,6 +9,9 @@ import type { Chain } from "wagmi/chains";
  *
  * NEXT_PUBLIC bundle rule: this default RPC is the PUBLIC endpoint. Paid Alchemy keys stay
  * server-side (ALCHEMY_ARC_RPC_KEYS on Railway) — never NEXT_PUBLIC_*.
+ *
+ * Deployed DustSwapSweepRouterArc (verified on Arc Explorer, block 35989179):
+ * 0x54c177426033d50686ba7d36b690d1a2d7e34625
  */
 export const arc: Chain = defineChain({
   id: 5042,
