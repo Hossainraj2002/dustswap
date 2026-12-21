@@ -185,7 +185,16 @@ test("Revoke & Studio reject malformed inputs cleanly with 400", async () => {
     "/revoke.png?wallet=0xF113b1dBd848F44684f8543CcDf63C90f9535F57&grade=A%2B&score=100&revoked=0&protectedUsd=0&chain=Robinhood",
   );
   assert.equal(cleanRevoke.status, 200);
-  assertValidPng1200x630(Buffer.from(await cleanRevoke.arrayBuffer()), "clean vault revoke.png");
+  const cleanBuf = Buffer.from(await cleanRevoke.arrayBuffer());
+  assertValidPng1200x630(cleanBuf, "clean vault revoke.png");
+
+  // Cloudflare/OpenNext rewrite may turn grade=A%2B into grade=A+ (parsed as "A ") — must still render green A+!
+  const plusDecodedRevoke = await ogRoutes.request(
+    "/revoke.png?wallet=0xF113b1dBd848F44684f8543CcDf63C90f9535F57&grade=A+&score=100&revoked=0&protectedUsd=0&chain=Robinhood",
+  );
+  assert.equal(plusDecodedRevoke.status, 200);
+  const plusDecodedBuf = Buffer.from(await plusDecodedRevoke.arrayBuffer());
+  assert.equal(plusDecodedBuf.equals(cleanBuf), true, "grade=A+ decoded as space must render identically to grade=A%2B");
 
   // Invalid history address rejected with 400
   const badHist = await revokeRoutes.request("/history?address=invalid");

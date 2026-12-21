@@ -142,8 +142,18 @@ function gridPatternDefs(stroke: string): string {
   `;
 }
 
+function normalizeGrade(raw: string | undefined, fallback = "A+"): string {
+  const val = String(raw ?? "");
+  if (!val) return fallback;
+  // OpenNext/Cloudflare rewrites can decode %2B -> literal '+' which URL query parsers decode as ' ' ("A ")
+  if (/^a\s*\+?$/i.test(val) && (val.includes("+") || val.includes(" "))) return "A+";
+  if (val.trim().toUpperCase() === "APLUS") return "A+";
+  const cleaned = val.trim().toUpperCase().slice(0, 3);
+  return cleaned || fallback;
+}
+
 function gradeColors(grade: string): { accent: string; soft: string; badgeText: string } {
-  const g = grade.toUpperCase();
+  const g = normalizeGrade(grade, "A+");
   if (g === "A+" || g === "A") return { accent: "#157347", soft: "#DFF2E8", badgeText: "#157347" };
   if (g === "B") return { accent: "#1B4BFF", soft: "#E8EEFF", badgeText: "#1B4BFF" };
   if (g === "C") return { accent: "#9A6700", soft: "#FBF3DC", badgeText: "#8A5A00" };
@@ -446,8 +456,8 @@ function buildStudioSvg(params: {
 }
 
 ogRoutes.get("/revoke.png", (c) => {
-  const grade = (c.req.query("grade") || "A+").slice(0, 3);
-  const before = (c.req.query("before") || c.req.query("beforeGrade") || "").slice(0, 3);
+  const grade = normalizeGrade(c.req.query("grade"), "A+");
+  const before = normalizeGrade(c.req.query("before") || c.req.query("beforeGrade"), "");
   const score = Number(c.req.query("score") ?? "98");
   const revoked = Math.max(0, Math.min(999, Number.parseInt(c.req.query("revoked") || "0", 10) || 0));
   const rawActive = c.req.query("active");
