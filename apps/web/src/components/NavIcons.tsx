@@ -146,3 +146,33 @@ export function HistoryIcon(props: IconProps) {
     </IconFrame>
   );
 }
+
+export function ShieldIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <path d="M12 3.5 18.75 6.25V11.5c0 4.35-2.85 7.55-6.75 9-3.9-1.45-6.75-4.65-6.75-9V6.25L12 3.5Z" />
+      <path d="m9.25 12 1.85 1.85 3.65-3.85" />
+    </IconFrame>
+  );
+}
+
+export function StudioIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <rect x="4" y="4" width="6.75" height="6.75" rx="1.5" />
+      <rect x="13.25" y="4" width="6.75" height="6.75" rx="1.5" />
+      <rect x="4" y="13.25" width="6.75" height="6.75" rx="1.5" />
+      <path d="M16.6 13.5v6.25M13.5 16.6h6.25" />
+    </IconFrame>
+  );
+}
+
+export function MoreIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <circle cx="6.25" cy="12" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="17.75" cy="12" r="1.4" fill="currentColor" stroke="none" />
+    </IconFrame>
+  );
+}

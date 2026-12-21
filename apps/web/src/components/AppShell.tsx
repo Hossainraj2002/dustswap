@@ -17,8 +17,11 @@ import { useAccount } from 'wagmi';
 import {
   ClaimIcon,
   DustSweepIcon,
+  MoreIcon,
   ProfileIcon,
+  ShieldIcon,
   SpinIcon,
+  StudioIcon,
   SwapIcon,
 } from '@/components/NavIcons';
 import { BaseAppPinPrompt } from '@/components/notifications/BaseAppPinPrompt';
@@ -31,7 +34,9 @@ import { clearPointsSummaryCache, fetchPointsSummary } from '@/lib/points';
 import {
   getPendingReferralCode,
   isReferralOnboardingDismissed,
+  normalizeReferralCode,
   setReferralOnboardingDismissed,
+  storePendingReferralCode,
 } from '@/lib/referrals';
 
 interface AppShellProps {
@@ -42,6 +47,7 @@ interface NavItem {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   label: string;
   route: string;
+  description?: string;
   external?: boolean;
   brand?: boolean;
 }
@@ -59,14 +65,26 @@ function MemeFunIcon() {
   );
 }
 
-// Primary navigation order puts Dust Sweep first to anchor the Swiss editorial top pill bar.
-const NAV_ITEMS: NavItem[] = [
+// Primary navigation order puts Dust Sweep first, followed by Wallet Shield & Onchain Studio.
+const PRIMARY_NAV_ITEMS: NavItem[] = [
   { icon: DustSweepIcon, label: 'Dust Sweep', route: '/dustsweep', brand: true },
-  { icon: ProfileIcon, label: 'Profile', route: '/profile' },
-  { icon: SpinIcon, label: 'Spin', route: '/spin' },
+  { icon: ShieldIcon, label: 'Shield', route: '/revoke' },
+  { icon: StudioIcon, label: 'Studio', route: '/studio' },
   { icon: SwapIcon, label: 'Swap', route: '/swap' },
-  { icon: ClaimIcon, label: 'Claim', route: '/claim' },
-  { icon: MemeFunIcon, label: 'MemeFun', route: 'https://memefun.dustswap.wtf/', external: true },
+  { icon: SpinIcon, label: 'Spin', route: '/spin' },
+  { icon: ProfileIcon, label: 'Profile', route: '/profile' },
+];
+
+// Secondary links tucked cleanly under the expandable "More" nav menu (both Desktop & Mobile, Light & Dark).
+const MORE_NAV_ITEMS: NavItem[] = [
+  { icon: ClaimIcon, label: 'Claim', route: '/claim', description: 'Rewards & drops' },
+  {
+    icon: MemeFunIcon,
+    label: 'MemeFun',
+    route: 'https://memefun.dustswap.wtf/',
+    description: 'Token launchpad',
+    external: true,
+  },
 ];
 
 function isActiveRoute(pathname: string, route: string) {
@@ -133,9 +151,12 @@ function ThemeQuickToggle() {
 }
 
 function MobileEditorialHeader({ pathname }: { pathname: string }) {
-  const walletList = isActiveRoute(pathname, '/dustsweep')
-    ? DUST_SWEEP_PRIVY_WALLET_LIST
-    : undefined;
+  const walletList =
+    isActiveRoute(pathname, '/dustsweep') ||
+    isActiveRoute(pathname, '/revoke') ||
+    isActiveRoute(pathname, '/studio')
+      ? DUST_SWEEP_PRIVY_WALLET_LIST
+      : undefined;
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--ds-border-soft)] bg-[#F4EFE6]/95 backdrop-blur-md dark:bg-[#12110F]/95 lg:hidden">
@@ -168,13 +189,42 @@ function MobileEditorialHeader({ pathname }: { pathname: string }) {
 }
 
 function DesktopEditorialHeader({ pathname }: { pathname: string }) {
-  const walletList = isActiveRoute(pathname, '/dustsweep')
-    ? DUST_SWEEP_PRIVY_WALLET_LIST
-    : undefined;
+  const walletList =
+    isActiveRoute(pathname, '/dustsweep') ||
+    isActiveRoute(pathname, '/revoke') ||
+    isActiveRoute(pathname, '/studio')
+      ? DUST_SWEEP_PRIVY_WALLET_LIST
+      : undefined;
+
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const moreActive = MORE_NAV_ITEMS.some((item) => !item.external && isActiveRoute(pathname, item.route));
+
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!moreRef.current?.contains(event.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [moreOpen]);
 
   return (
     <header className="sticky top-0 z-50 hidden border-b border-[var(--ds-border-soft)] bg-[#F4EFE6]/95 backdrop-blur-md dark:bg-[#12110F]/95 lg:block">
-      <div className="mx-auto flex h-[var(--ds-desktop-header-height)] w-full max-w-[1200px] items-center justify-between gap-4 px-6">
+      <div className="mx-auto flex h-[var(--ds-desktop-header-height)] w-full max-w-[1200px] items-center justify-between gap-2 px-4 xl:gap-4 xl:px-6">
         <Link
           href="/dustsweep"
           className="inline-flex shrink-0 items-center transition-opacity hover:opacity-85"
@@ -184,7 +234,7 @@ function DesktopEditorialHeader({ pathname }: { pathname: string }) {
             alt="DustSwap"
             width={154}
             height={38}
-            className="h-auto w-[132px]"
+            className="h-auto w-[114px] xl:w-[132px]"
             priority
           />
         </Link>
@@ -192,9 +242,9 @@ function DesktopEditorialHeader({ pathname }: { pathname: string }) {
         {/* Centered Warm Stone Segmented Pill Navigation */}
         <nav
           aria-label="Primary navigation"
-          className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--ds-border-soft)] bg-[var(--ds-bg-muted)] p-1"
+          className="flex shrink-0 items-center gap-0.5 rounded-full border border-[var(--ds-border-soft)] bg-[var(--ds-bg-muted)] p-1 xl:gap-1"
         >
-          {NAV_ITEMS.map((item) => {
+          {PRIMARY_NAV_ITEMS.map((item) => {
             const active = isActiveRoute(pathname, item.route);
             return (
               <Link
@@ -203,7 +253,7 @@ function DesktopEditorialHeader({ pathname }: { pathname: string }) {
                 target={item.external ? '_blank' : undefined}
                 rel={item.external ? 'noopener noreferrer' : undefined}
                 prefetch={item.external ? false : undefined}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-medium transition-all duration-150 ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-medium transition-all duration-150 xl:px-3.5 xl:text-[13px] ${
                   active
                     ? 'bg-[var(--ds-bg-elevated)] font-semibold text-[var(--ds-text-primary)] shadow-[0_1px_2px_rgba(22,21,19,0.08)] ring-1 ring-[var(--ds-border-soft)]'
                     : 'text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)]'
@@ -216,14 +266,115 @@ function DesktopEditorialHeader({ pathname }: { pathname: string }) {
                   />
                 )}
                 <span>{item.label}</span>
-                {item.external && (
-                  <svg viewBox="0 0 16 16" className="h-3 w-3 opacity-60" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M6 4h6v6M12 4 5 11" />
-                  </svg>
-                )}
               </Link>
             );
           })}
+
+          {/* Expandable More menu (Claim + MemeFun) */}
+          <div ref={moreRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setMoreOpen((open) => !open)}
+              aria-expanded={moreOpen}
+              aria-haspopup="menu"
+              aria-controls="desktop-more-nav-menu"
+              className={`inline-flex min-h-0 min-w-0 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-medium transition-all duration-150 xl:px-3.5 xl:text-[13px] ${
+                moreActive || moreOpen
+                  ? 'bg-[var(--ds-bg-elevated)] font-semibold text-[var(--ds-text-primary)] shadow-[0_1px_2px_rgba(22,21,19,0.08)] ring-1 ring-[var(--ds-border-soft)]'
+                  : 'text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)]'
+              }`}
+            >
+              {moreActive && (
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-[var(--ds-accent)]"
+                />
+              )}
+              <span>More</span>
+              <svg
+                viewBox="0 0 16 16"
+                className={`h-3.5 w-3.5 opacity-75 transition-transform duration-150 ${moreOpen ? 'rotate-180' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m4 6 4 4 4-4" />
+              </svg>
+            </button>
+
+            {moreOpen && (
+              <div
+                id="desktop-more-nav-menu"
+                role="menu"
+                aria-label="More navigation"
+                className="ds-menu-drop absolute right-0 top-[calc(100%+10px)] z-50 w-[224px] origin-top-right overflow-hidden rounded-[20px] border border-[var(--ds-border-strong)] bg-[var(--ds-bg-elevated)] p-1.5 shadow-[0_4px_0_var(--ds-border-soft),0_18px_40px_rgba(22,21,19,0.16)] dark:shadow-[0_4px_0_#0A0908,0_20px_44px_rgba(0,0,0,0.52)]"
+              >
+                {MORE_NAV_ITEMS.map((item) => {
+                  const active = !item.external && isActiveRoute(pathname, item.route);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.route}
+                      role="menuitem"
+                      href={item.route}
+                      target={item.external ? '_blank' : undefined}
+                      rel={item.external ? 'noopener noreferrer' : undefined}
+                      prefetch={item.external ? false : undefined}
+                      onClick={() => setMoreOpen(false)}
+                      className={`group flex items-center gap-3 rounded-[14px] px-2.5 py-2 transition-colors ${
+                        active
+                          ? 'bg-[var(--ds-bg-soft)] text-[var(--ds-text-primary)]'
+                          : 'text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-muted)]'
+                      }`}
+                    >
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                          active
+                            ? 'border-[#1B4BFF] bg-[#1B4BFF] text-white dark:border-[#4F7BFF] dark:bg-[#4F7BFF]'
+                            : 'border-[var(--ds-border-soft)] bg-[var(--ds-bg-app)] text-[var(--ds-text-secondary)] group-hover:border-[var(--ds-border-strong)] group-hover:text-[var(--ds-text-primary)]'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-1.5 text-[13px] font-semibold leading-tight text-[var(--ds-text-primary)]">
+                          <span>{item.label}</span>
+                          {item.external && (
+                            <svg
+                              viewBox="0 0 16 16"
+                              className="h-3 w-3 opacity-60"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.75"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M6 4h6v6M12 4 5 11" />
+                            </svg>
+                          )}
+                        </span>
+                        {item.description && (
+                          <span className="mt-0.5 block text-[11px] leading-tight text-[var(--ds-text-muted)]">
+                            {item.description}
+                          </span>
+                        )}
+                      </span>
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="h-2 w-2 shrink-0 rounded-full bg-[var(--ds-accent)]"
+                        />
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </nav>
 
         {/* Right Controls: Theme Toggle + Crisp Charcoal Wallet Pill */}
@@ -238,18 +389,112 @@ function DesktopEditorialHeader({ pathname }: { pathname: string }) {
 
 function MobileShellNav({ pathname }: { pathname: string }) {
   const navStyle: CSSProperties = { paddingBottom: 'var(--safe-area-bottom)' };
-  const navRowStyle: CSSProperties = {
-    gridTemplateColumns: `repeat(${NAV_ITEMS.length}, minmax(0, 1fr))`,
-  };
+  const [moreOpen, setMoreOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const moreActive = MORE_NAV_ITEMS.some((item) => !item.external && isActiveRoute(pathname, item.route));
+
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!navRef.current?.contains(event.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [moreOpen]);
 
   return (
     <nav
+      ref={navRef}
       className="fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--ds-border-soft)] bg-[#FCFBF8]/95 backdrop-blur-md dark:bg-[#1A1815]/95 lg:hidden"
       style={navStyle}
       aria-label="Primary navigation"
     >
-      <div className="grid h-[70px] w-full items-start gap-0.5 px-1.5 pt-[7px]" style={navRowStyle}>
-        {NAV_ITEMS.map((item) => {
+      {/* Expandable More tray floating cleanly above the mobile bottom bar */}
+      {moreOpen && (
+        <div
+          id="mobile-more-nav-menu"
+          role="menu"
+          aria-label="More navigation"
+          className="ds-card-rise absolute bottom-[calc(100%+10px)] right-3 z-50 w-[230px] overflow-hidden rounded-[20px] border border-[var(--ds-border-strong)] bg-[var(--ds-bg-elevated)] p-1.5 shadow-[0_4px_0_var(--ds-border-soft),0_18px_40px_rgba(22,21,19,0.22)] dark:shadow-[0_4px_0_#0A0908,0_20px_44px_rgba(0,0,0,0.58)]"
+        >
+          {MORE_NAV_ITEMS.map((item) => {
+            const active = !item.external && isActiveRoute(pathname, item.route);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.route}
+                role="menuitem"
+                href={item.route}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+                prefetch={item.external ? false : undefined}
+                onClick={() => setMoreOpen(false)}
+                className={`group flex items-center gap-3 rounded-[14px] px-2.5 py-2.5 transition-colors ${
+                  active
+                    ? 'bg-[var(--ds-bg-soft)] text-[var(--ds-text-primary)]'
+                    : 'text-[var(--ds-text-primary)] active:bg-[var(--ds-bg-muted)]'
+                }`}
+              >
+                <span
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                    active
+                      ? 'border-[#1B4BFF] bg-[#1B4BFF] text-white dark:border-[#4F7BFF] dark:bg-[#4F7BFF]'
+                      : 'border-[var(--ds-border-soft)] bg-[var(--ds-bg-app)] text-[var(--ds-text-secondary)]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5 text-[13px] font-semibold leading-tight text-[var(--ds-text-primary)]">
+                    <span>{item.label}</span>
+                    {item.external && (
+                      <svg
+                        viewBox="0 0 16 16"
+                        className="h-3 w-3 opacity-60"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 4h6v6M12 4 5 11" />
+                      </svg>
+                    )}
+                  </span>
+                  {item.description && (
+                    <span className="mt-0.5 block text-[11px] leading-tight text-[var(--ds-text-muted)]">
+                      {item.description}
+                    </span>
+                  )}
+                </span>
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full bg-[var(--ds-accent)]"
+                  />
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="flex h-[70px] w-full items-start gap-0.5 overflow-x-auto px-1.5 pt-[7px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {PRIMARY_NAV_ITEMS.map((item) => {
           const active = isActiveRoute(pathname, item.route);
           const Icon = item.icon;
 
@@ -260,7 +505,7 @@ function MobileShellNav({ pathname }: { pathname: string }) {
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noopener noreferrer' : undefined}
               prefetch={item.external ? false : undefined}
-              className="group flex min-w-0 flex-col items-center justify-start gap-1 transition-transform active:scale-95"
+              className="group flex min-w-[50px] flex-1 flex-col items-center justify-start gap-1 transition-transform active:scale-95"
             >
               <AppShellIcon Icon={Icon} active={active} brand={item.brand} />
               <span
@@ -275,6 +520,26 @@ function MobileShellNav({ pathname }: { pathname: string }) {
             </Link>
           );
         })}
+
+        <button
+          type="button"
+          onClick={() => setMoreOpen((open) => !open)}
+          aria-expanded={moreOpen}
+          aria-haspopup="menu"
+          aria-controls="mobile-more-nav-menu"
+          className="group flex min-h-0 min-w-[50px] flex-1 flex-col items-center justify-start gap-1 transition-transform active:scale-95"
+        >
+          <AppShellIcon Icon={MoreIcon} active={moreActive || moreOpen} />
+          <span
+            className={`min-w-0 truncate text-center text-[10px] leading-[1.1] tracking-[-0.01em] ${
+              moreActive || moreOpen
+                ? 'font-semibold text-[var(--ds-accent)]'
+                : 'font-medium text-[var(--ds-text-muted)]'
+            }`}
+          >
+            More
+          </span>
+        </button>
       </div>
     </nav>
   );
@@ -282,6 +547,14 @@ function MobileShellNav({ pathname }: { pathname: string }) {
 
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const refParam = new URLSearchParams(window.location.search).get('ref');
+    if (refParam && refParam.trim().length >= 3 && refParam.trim().length <= 32) {
+      storePendingReferralCode(normalizeReferralCode(refParam));
+    }
+  }, [pathname]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {

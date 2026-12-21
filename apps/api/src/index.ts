@@ -33,6 +33,9 @@ import { swapownRoutes } from "./routes/swapown";
 import { dustsweepRoutes } from "./routes/dustsweep";
 import { sweepCampaignRoutes } from "./routes/sweepCampaign";
 import { walletLinkRoutes } from "./routes/walletLink";
+import { ogRoutes } from "./routes/og";
+import { revokeRoutes } from "./routes/revoke";
+import { studioRoutes } from "./routes/studio";
 import { pointsEngine } from "./services/pointsEngine";
 import { sweepCampaignService } from "./services/sweepCampaign";
 import { repostQuestRewardScheduler } from "./services/repostQuestRewards";
@@ -102,6 +105,7 @@ const RATE_LIMITED_READ_PREFIXES = [
   "/api/partner/",
   "/api/wallet-link/",
   "/api/dustsweep/campaign/",
+  "/api/revoke/",
 ];
 
 app.use("/api/*", async (c, next) => {
@@ -144,6 +148,9 @@ app.route("/api/dustsweep/campaign", sweepCampaignRoutes);
 app.route("/api/dustsweep", dustsweepRoutes);
 app.route("/api/wallet-link", walletLinkRoutes);
 app.route("/api/notifications", notificationsRoutes);
+app.route("/api/og", ogRoutes);
+app.route("/api/revoke", revokeRoutes);
+app.route("/api/studio", studioRoutes);
 
 pointsEngine.startReferralLeaderboardSnapshotScheduler();
 repostQuestRewardScheduler.start();

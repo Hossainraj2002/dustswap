@@ -1560,3 +1560,123 @@
     transform: translate3d(0, 0, 0);
   }
 }
+
+/* ===== WALLET SHIELD & ONCHAIN STUDIO EDITORIAL MOTION ===== */
+@keyframes ds-card-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ds-shield-scan {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ds-shield-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 0.16;
+  }
+}
+
+@keyframes ds-badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ds-shimmer-paper {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.ds-card-rise {
+  animation: ds-card-rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ds-shield-scan {
+  animation: ds-shield-scan 3.2s linear infinite;
+}
+
+.ds-shield-pulse {
+  animation: ds-shield-pulse 2.6s ease-in-out infinite;
+}
+
+.ds-badge-pop {
+  animation: ds-badge-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ds-editorial-grid {
+  background-image:
+    linear-gradient(to right, var(--ds-border-soft) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ds-border-soft) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.ds-shimmer-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+.ds-shimmer-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(27, 75, 255, 0.12), transparent);
+  animation: ds-shimmer-paper 1.5s ease-in-out infinite;
+}
+
+@keyframes ds-menu-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ds-menu-drop {
+  animation: ds-menu-drop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-card-rise,
+  .ds-menu-drop,
+  .ds-shield-scan,
+  .ds-shield-pulse,
+  .ds-badge-pop,
+  .ds-shimmer-bar::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

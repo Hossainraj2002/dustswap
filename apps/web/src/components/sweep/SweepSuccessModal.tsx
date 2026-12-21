@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { formatUnits } from "viem";
 import { TokenLogo } from "@/components/sweep/TokenLogo";
 import { SweepModal } from "@/components/sweep/SweepModal";
@@ -306,6 +307,23 @@ export function SweepSuccessModal({
           >
             Done
           </button>
+
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <Link
+              href="/revoke"
+              onClick={onClose}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-[12px] border border-[#DDD5C7] bg-[#F4EFE6] px-2.5 text-xs font-semibold text-[#161513] transition hover:border-[#1B4BFF] hover:text-[#1B4BFF] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#F4EFE6]"
+            >
+              Audit Wallet Shield →
+            </Link>
+            <Link
+              href="/studio"
+              onClick={onClose}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-[12px] border border-[#DDD5C7] bg-[#F4EFE6] px-2.5 text-xs font-semibold text-[#161513] transition hover:border-[#1B4BFF] hover:text-[#1B4BFF] dark:border-[#2E2A24] dark:bg-[#23201B] dark:text-[#F4EFE6]"
+            >
+              Open Onchain Studio →
+            </Link>
+          </div>
         </div>
       </div>
     </SweepModal>
