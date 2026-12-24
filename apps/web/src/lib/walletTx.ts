@@ -7,7 +7,7 @@ import {
 } from "viem";
 import { getSweepChain } from "@/config/sweepChainConfig";
 import { getWagmiTransports } from "@/config/web3";
-import { appendBuilderCodeToData } from "@/lib/builderCode";
+import { appendBuilderCodeToData, type BuilderCodeMode } from "@/lib/builderCode";
 import { type WalletRpcRequest } from "@/lib/dustsweep-wallet-rpc";
 
 export type PublicClientLike = {
@@ -70,12 +70,26 @@ export async function sendAttributedTxAndWait(args: {
   walletClient?: WalletClient;
   walletRequest?: WalletRpcRequest | null;
   publicClient?: PublicClientLike;
+  builderCode?: string | null;
+  builderCodeMode?: BuilderCodeMode;
   onSubmitted?: (txHash: Hex) => void;
 }): Promise<{ txHash: Hex; contractAddress: Address | null }> {
-  const { chainId, account, to, data, value = 0n, walletClient, walletRequest, publicClient, onSubmitted } = args;
+  const {
+    chainId,
+    account,
+    to,
+    data,
+    value = 0n,
+    walletClient,
+    walletRequest,
+    publicClient,
+    builderCode,
+    builderCodeMode = "platform",
+    onSubmitted,
+  } = args;
   const sweepChain = getSweepChain(chainId);
   const checksumAccount = getAddress(account);
-  const attributedData = appendBuilderCodeToData(data) as Hex;
+  const attributedData = appendBuilderCodeToData(data, builderCode, builderCodeMode) as Hex;
 
   let txHash: Hex | null = null;
 

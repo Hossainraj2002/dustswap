@@ -187,8 +187,8 @@ function buildRevokeSvg(params: {
       : `Live ERC-20 & Permit2 exposure audit on ${params.chain}.`;
 
   const footerText = params.ref
-    ? `REF ${esc(params.ref, 14)} · ${esc(params.builder, 16)}`
-    : `BASE BUILDER · ${esc(params.builder, 16)}`;
+    ? `REF ${esc(params.ref, 14)} · DUSTSWAP`
+    : `WALLET SHIELD · ${esc(params.chain.toUpperCase(), 12)}`;
   const footerFontSize = footerText.length > 30 ? 12 : 14;
   const isCleanAudit = params.revoked === 0;
   const hasActiveExposure = isCleanAudit && ((params.active !== null && params.active > 0) || clampedScore < 95);
@@ -401,8 +401,8 @@ function buildStudioSvg(params: {
   const stat2FontSize = visualWidthUnits(displayStat2) > 15 ? 21 : 26;
 
   const footerText = params.ref
-    ? `REF ${esc(params.ref, 14)} · ${esc(params.builder, 16)}`
-    : `DUSTSWAP STUDIO · ${esc(params.builder, 16)}`;
+    ? `REF ${esc(params.ref, 14)} · DUSTSWAP`
+    : `DUSTSWAP ONCHAIN STUDIO`;
   const footerFontSize = footerText.length > 30 ? 12 : 14;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">

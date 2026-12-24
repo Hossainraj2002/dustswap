@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BUILDER_CODE } from "@/lib/builderCode";
 
 const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://app.dustswap.wtf").replace(/\/+$/, "");
 
@@ -52,7 +51,6 @@ function buildOgQuery(sp: ShareSearchParams) {
   if (sp.protectedUsd || sp.protected) qs.set("protectedUsd", (sp.protectedUsd || sp.protected)!.slice(0, 16));
   qs.set("chain", safe.chain);
   if (sp.ref) qs.set("ref", sp.ref.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 20));
-  qs.set("builder", BUILDER_CODE);
   return qs.toString();
 }
 

@@ -12,7 +12,7 @@ import {
   type WalletClient,
 } from "viem";
 import { CREATE2_DEPLOYER_ADDRESS, STUDIO_ARTIFACTS } from "@/lib/studio/artifacts";
-import { DATA_SUFFIX } from "@/lib/builderCode";
+import { appendBuilderCodeToData, DATA_SUFFIX, type BuilderCodeMode } from "@/lib/builderCode";
 import {
   buildWalletSendCallsPayload,
   requestWalletSendCalls,
@@ -456,13 +456,18 @@ export async function deployStudioContract(args: {
     salt,
     bytecodeHash: keccak256(initCode),
   });
-  // Some wallets attach ERC-8021 dataSuffix directly to inner call.data -> Create2Deployer deploys at this deterministic address
   const create2AddrWithSuffix = getCreate2Address({
     from: CREATE2_DEPLOYER_ADDRESS,
     salt,
     bytecodeHash: keccak256(concat([initCode, DATA_SUFFIX])),
   });
+  const create2AddrWithDoubleSuffix = getCreate2Address({
+    from: CREATE2_DEPLOYER_ADDRESS,
+    salt,
+    bytecodeHash: keccak256(concat([initCode, DATA_SUFFIX, DATA_SUFFIX])),
+  });
   const create2Calldata = concat([salt, initCode]);
+  const attributedCreate2Calldata = appendBuilderCodeToData(create2Calldata) as Hex;
   const reliablePublic = getReliablePublicClient(chainId, publicClient);
 
   // Detect on-chain Smart Contract Wallets (e.g. Safe / Base Account connected via WalletConnect)
@@ -479,18 +484,20 @@ export async function deployStudioContract(args: {
 
   const pollCreate2DeployedAddress = async (): Promise<Address | null> => {
     for (let attempt = 0; attempt < 10; attempt++) {
-      const [codeClean, codeSuffixed] = await Promise.all([
-        reliablePublic.getBytecode({ address: create2Addr }).catch(() => undefined),
+      const [codeSuffixed, codeClean, codeDouble] = await Promise.all([
         reliablePublic.getBytecode({ address: create2AddrWithSuffix }).catch(() => undefined),
+        reliablePublic.getBytecode({ address: create2Addr }).catch(() => undefined),
+        reliablePublic.getBytecode({ address: create2AddrWithDoubleSuffix }).catch(() => undefined),
       ]);
-      if (codeClean && codeClean !== "0x" && codeClean.length > 4) return create2Addr;
       if (codeSuffixed && codeSuffixed !== "0x" && codeSuffixed.length > 4) return create2AddrWithSuffix;
+      if (codeClean && codeClean !== "0x" && codeClean.length > 4) return create2Addr;
+      if (codeDouble && codeDouble !== "0x" && codeDouble.length > 4) return create2AddrWithDoubleSuffix;
       await new Promise((r) => window.setTimeout(r, 1200));
     }
     return null;
   };
 
-  // Path A: Smart Wallet / Base Account (ERC-5792 wallet_sendCalls -> Create2Deployer + Base Paymaster for Coinbase/Base + bc_tpolfjho)
+  // Path A: Smart Wallet / Base Account (ERC-5792 wallet_sendCalls -> Create2Deployer + ERC-8021 attribution)
   if (shouldUseCreate2 && walletRequest) {
     let batchSubmitted = false;
     try {
@@ -502,7 +509,7 @@ export async function deployStudioContract(args: {
       const payload = buildWalletSendCallsPayload({
         account: getAddress(account),
         chainId,
-        calls: [{ to: CREATE2_DEPLOYER_ADDRESS, data: create2Calldata, value: 0n }],
+        calls: [{ to: CREATE2_DEPLOYER_ADDRESS, data: attributedCreate2Calldata, value: 0n }],
         atomicRequired: false,
         capabilities,
       });
@@ -603,6 +610,8 @@ export async function sendBuilderAttributedCall(args: {
   walletClient: WalletClient | undefined;
   walletRequest?: WalletRpcRequest | null;
   publicClient: StudioPublicClientLike | undefined;
+  builderCode?: string | null;
+  builderCodeMode?: BuilderCodeMode;
 }): Promise<Hex> {
   const { txHash } = await sendAttributedTxAndWait({
     chainId: args.chainId,
@@ -613,6 +622,8 @@ export async function sendBuilderAttributedCall(args: {
     walletClient: args.walletClient,
     walletRequest: args.walletRequest,
     publicClient: args.publicClient,
+    builderCode: args.builderCode,
+    builderCodeMode: args.builderCodeMode,
   });
   return txHash;
 }

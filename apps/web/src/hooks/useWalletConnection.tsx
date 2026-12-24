@@ -19,7 +19,7 @@ import {
   useWallets,
 } from "@privy-io/react-auth";
 import { useSetActiveWallet } from "@privy-io/wagmi";
-import { useAccount, useDisconnect } from "wagmi";
+import { useAccount, useConnect, useDisconnect, type Connector } from "wagmi";
 import {
   ensureOkxEip6963Shim,
   hasAnyInjectedEthereumProvider,
@@ -586,6 +586,153 @@ function PrivyWalletConnectionProvider({ children }: { children: ReactNode }) {
   );
 }
 
+function DirectWagmiWalletConnectionProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const { address, connector } = useAccount();
+  const { connectors, connectAsync, isPending } = useConnect();
+  const { disconnectAsync } = useDisconnect();
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [connectError, setConnectError] = useState<string | null>(null);
+  const [pendingConnectorId, setPendingConnectorId] = useState<string | null>(null);
+
+  const visibleConnectors = useMemo(() => {
+    const seen = new Set<string>();
+    const deduped: Connector[] = [];
+    for (const c of connectors) {
+      const key = `${c.id}:${c.name}`.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      deduped.push(c);
+    }
+    const hasSpecificInjected = deduped.some(
+      (c) => c.type === "injected" && c.id !== "injected"
+    );
+    return deduped.filter((c) => !(hasSpecificInjected && c.id === "injected"));
+  }, [connectors]);
+
+  const openWalletModal = useCallback(async () => {
+    ensureOkxEip6963Shim();
+    setConnectError(null);
+    setPickerOpen(true);
+  }, []);
+
+  const disconnectWallet = useCallback(async () => {
+    await disconnectAsync().catch(() => {});
+  }, [disconnectAsync]);
+
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPickerOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [pickerOpen]);
+
+  const handleSelectConnector = async (selected: Connector) => {
+    setConnectError(null);
+    setPendingConnectorId(selected.uid);
+    try {
+      await connectAsync({ connector: selected });
+      setPickerOpen(false);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Could not connect wallet.";
+      setConnectError(msg.length > 140 ? `${msg.slice(0, 140)}…` : msg);
+    } finally {
+      setPendingConnectorId(null);
+    }
+  };
+
+  const connectorIdLower = `${connector?.id || ""} ${connector?.name || ""}`.toLowerCase();
+  const isBaseAccountConnector =
+    connectorIdLower.includes("baseaccount") ||
+    connectorIdLower.includes("base account") ||
+    connectorIdLower.includes("coinbase");
+
+  const value = useMemo<WalletConnectionContextValue>(
+    () => ({
+      activeWallet: address
+        ? {
+            address,
+            connectorType: connector?.type,
+            meta: connector ? { id: connector.id, name: connector.name } : undefined,
+            walletClientType: isBaseAccountConnector ? "base_account" : connector?.id,
+          }
+        : null,
+      disconnectWallet,
+      isAvailable: true,
+      openWalletModal,
+      supportsBaseAccountFeatures: isBaseAccountConnector,
+    }),
+    [address, connector, disconnectWallet, isBaseAccountConnector, openWalletModal]
+  );
+
+  return (
+    <WalletConnectionContext.Provider value={value}>
+      {children}
+      {pickerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Connect wallet"
+          onClick={() => setPickerOpen(false)}
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[380px] rounded-[24px] border border-[var(--ds-border-soft)] bg-[var(--ds-bg-elevated)] p-5 text-[var(--ds-text-primary)] shadow-[var(--ds-shadow-soft)]"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="editorial-heading text-[22px] font-semibold text-[var(--ds-text-primary)]">
+                Connect wallet
+              </h2>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setPickerOpen(false)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--ds-border-soft)] bg-[var(--ds-bg-app)] text-[14px] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)]"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-2">
+              {visibleConnectors.map((item) => {
+                const busy = isPending && pendingConnectorId === item.uid;
+                return (
+                  <button
+                    key={item.uid}
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => void handleSelectConnector(item)}
+                    className="flex min-h-[46px] w-full items-center justify-between gap-3 rounded-[14px] border border-[var(--ds-border-soft)] bg-[var(--ds-bg-app)] px-4 py-2.5 text-left text-[13.5px] font-semibold text-[var(--ds-text-primary)] transition-colors hover:border-[var(--ds-accent)] hover:bg-[var(--ds-bg-soft)] disabled:opacity-60"
+                  >
+                    <span className="truncate">
+                      {item.id === "injected" ? "Browser Wallet" : item.name}
+                    </span>
+                    <span className="shrink-0 font-mono text-[11px] text-[var(--ds-text-muted)]">
+                      {busy ? "Connecting…" : "Connect →"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {connectError && (
+              <p className="mt-3 rounded-[12px] border border-[#F5C2C7] bg-[#FDF2F2] px-3 py-2 text-[12px] font-medium text-[#B42318] dark:border-[#5C2328] dark:bg-[#2A1517] dark:text-[#FCA5A5]">
+                {connectError}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+    </WalletConnectionContext.Provider>
+  );
+}
+
 export function WalletConnectionProvider({
   children,
   enabled,
@@ -595,9 +742,9 @@ export function WalletConnectionProvider({
 }) {
   if (!enabled) {
     return (
-      <WalletConnectionContext.Provider value={FALLBACK_WALLET_CONNECTION}>
+      <DirectWagmiWalletConnectionProvider>
         {children}
-      </WalletConnectionContext.Provider>
+      </DirectWagmiWalletConnectionProvider>
     );
   }
 

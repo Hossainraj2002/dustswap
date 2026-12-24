@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useAccount } from "wagmi";
 import { fetchPointsSummary } from "@/lib/points";
-import { BUILDER_CODE } from "@/lib/builderCode";
 
 export interface ShareXCardModalProps {
   open: boolean;
@@ -32,11 +31,8 @@ function appendRefParam(urlStr: string, refCode: string | null): string {
 
 function appendOgMetaParams(ogPath: string, refCode: string | null): string {
   let out = ogPath;
-  if (!out.includes("builder=")) {
-    out += `${out.includes("?") ? "&" : "?"}builder=${encodeURIComponent(BUILDER_CODE)}`;
-  }
   if (refCode && !out.includes("ref=")) {
-    out += `&ref=${encodeURIComponent(refCode)}`;
+    out += `${out.includes("?") ? "&" : "?"}ref=${encodeURIComponent(refCode)}`;
   }
   return out;
 }
@@ -239,7 +235,7 @@ export function ShareXCardModal({
                 Post caption for X
               </label>
               <span className="font-mono text-[11px] text-[var(--ds-text-muted)]">
-                {refCode ? `Referral attached: ${refCode}` : `Base Builder · ${BUILDER_CODE}`}
+                {refCode ? `Referral attached: ${refCode}` : "app.dustswap.wtf"}
               </span>
             </div>
             <textarea

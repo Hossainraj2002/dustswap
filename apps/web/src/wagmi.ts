@@ -4,6 +4,7 @@ import {
   createConfig as createWagmiConfig,
   createStorage,
 } from "wagmi";
+import { baseAccount, injected } from "wagmi/connectors";
 import { INITIAL_WAGMI_CHAINS, getWagmiTransports } from "@/config/web3";
 
 const wagmiConfigParameters = {
@@ -14,7 +15,14 @@ const wagmiConfigParameters = {
 } as const;
 
 export const wagmiConfig = createPrivyConfig(wagmiConfigParameters);
-export const fallbackWagmiConfig = createWagmiConfig(wagmiConfigParameters);
+export const fallbackWagmiConfig = createWagmiConfig({
+  ...wagmiConfigParameters,
+  multiInjectedProviderDiscovery: true,
+  connectors: [
+    injected({ shimDisconnect: true }),
+    baseAccount({ appName: "Base Web App" }),
+  ],
+});
 
 declare module "wagmi" {
   interface Register {

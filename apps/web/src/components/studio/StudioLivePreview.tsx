@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BUILDER_CODE } from "@/lib/builderCode";
 import {
   buildStudioDeploymentSummary,
   getNativeCurrencySymbol,
@@ -52,7 +51,6 @@ export function StudioLivePreview({
       s1l: summary.statLabel,
       s1v: summary.statValue,
       theme: form.theme,
-      builder: BUILDER_CODE,
     });
     if (retryTick > 0) qs.set("t", String(retryTick));
     const nextUrl = `/api/og/studio.png?${qs.toString()}`;
@@ -101,7 +99,7 @@ export function StudioLivePreview({
                 : { color: palette.muted }
             }
           >
-            Live Mini-App
+            Live Web App
           </button>
           <button
             type="button"

@@ -41,6 +41,7 @@ import {
 
 interface AppShellProps {
   children: ReactNode;
+  initialIsTenant?: boolean;
 }
 
 interface NavItem {
@@ -545,7 +546,7 @@ function MobileShellNav({ pathname }: { pathname: string }) {
   );
 }
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, initialIsTenant = false }: AppShellProps) {
   const pathname = usePathname();
 
   useEffect(() => {
@@ -575,7 +576,8 @@ export function AppShell({ children }: AppShellProps) {
 
   const isLandingPage = pathname === '/';
   const isMaintenancePage = pathname === '/maintenance';
-  const isShelllessPage = isMaintenancePage;
+  const isTenantMiniApp = initialIsTenant || pathname.startsWith('/m/');
+  const isShelllessPage = isMaintenancePage || isTenantMiniApp;
   const { address, isConnected } = useAccount();
   const [showReferralModal, setShowReferralModal] = useState(false);
   const checkedRef = useRef<string | null>(null);
@@ -659,7 +661,7 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <div
-      className="relative flex min-h-screen flex-col bg-[var(--ds-bg-app)] text-[var(--ds-text-primary)] transition-colors duration-200"
+      className="relative flex min-h-screen flex-col bg-[var(--ds-bg-app)] text-[var(--ds-text-primary)]"
       style={rootStyle}
       data-shell-mode="editorial-top"
     >

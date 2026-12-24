@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAddress, isAddress, type Address } from "viem";
-import { BUILDER_CODE } from "@/lib/builderCode";
 import { SWEEP_CHAINS, getSweepChain } from "@/config/sweepChainConfig";
 import {
   StudioLiveAppClient,
@@ -80,7 +79,6 @@ export async function generateMetadata({
     theme,
     s1l,
     s1v,
-    builder: BUILDER_CODE,
   });
   const ogUrl = `${siteUrl}/api/og/studio.png?${ogQs.toString()}`;
 

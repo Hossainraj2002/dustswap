@@ -17,7 +17,7 @@ import { ShareXCardModal } from "@/components/tools/ShareXCardModal";
 import { WalletConnectButton } from "@/components/wallet/WalletConnectButton";
 import { BASE_CHAIN_ID, SWEEP_CHAINS, getSweepChain } from "@/config/sweepChainConfig";
 import { useSweepChainSwitch } from "@/hooks/useSweepChainSwitch";
-import { appendBuilderCodeToData, BUILDER_CODE, DATA_SUFFIX } from "@/lib/builderCode";
+import { appendBuilderCodeToData, DATA_SUFFIX } from "@/lib/builderCode";
 import {
   buildWalletSendCallsPayload,
   requestWalletSendCalls,
@@ -665,7 +665,7 @@ export function WalletShieldClient() {
                 ERC-20 &amp; Permit2 · 7 Chains
               </span>
               <span className="inline-flex items-center rounded-full border border-[var(--ds-border-soft)] bg-[var(--ds-bg-app)] px-2.5 py-1 font-mono text-[11px] text-[var(--ds-text-muted)]">
-                {BUILDER_CODE}
+                Non-Custodial
               </span>
             </div>
 
@@ -673,7 +673,7 @@ export function WalletShieldClient() {
               Audit &amp; revoke risky approvals in one sweep.
             </h1>
             <p className="mt-2.5 max-w-[600px] text-[14px] leading-relaxed text-[var(--ds-text-secondary)] sm:text-[15px]">
-              Old unlimited DEX and Permit2 approvals leave your live balances exposed forever. Scan any wallet across Base, Arc, Optimism, Arbitrum, BSC, Ethereum, and Robinhood — then batch-revoke up to 10 spenders atomically.
+              Old unlimited DEX and Permit2 approvals leave your live balances exposed. Scan any wallet across 7 chains and batch-revoke up to 10 spenders at once.
             </p>
 
             {/* Controls: Network Selector + Inspect Any Wallet */}
@@ -1305,8 +1305,8 @@ export function WalletShieldClient() {
                     {revokeStatus
                       ? revokeStatus
                       : isInspectingOwnWallet
-                        ? `Executes via 1-tap ERC-5792 batch (or sequential EOA fallback) on ${sweepChain.label} with ${BUILDER_CODE}.`
-                        : "You are inspecting another wallet in read-only mode. Connect this wallet to revoke."}
+                        ? `Sends revocation directly from your wallet on ${sweepChain.label}.`
+                        : "Viewing another wallet in read-only mode. Connect this wallet to revoke."}
                   </div>
                 </div>
 

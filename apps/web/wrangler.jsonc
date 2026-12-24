@@ -20,6 +20,24 @@
   "images": {
     "binding": "IMAGES"
   },
+  "d1_databases": [
+    {
+      "binding": "STUDIO_DB",
+      "database_name": "dustswap-studio-apps",
+      "database_id": "8d0183a1-29d4-4b45-9764-779ae3d14746"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "STUDIO_ASSETS",
+      "bucket_name": "dustswap-studio-assets"
+    }
+  ],
+  "vars": {
+    "STUDIO_ASSETS_URL": "https://studio-assets.dustswap.wtf",
+    "STUDIO_APPS_DOMAIN": "dustswap.wtf",
+    "NEXT_PUBLIC_STUDIO_APPS_DOMAIN": "dustswap.wtf"
+  },
   "observability": {
     "enabled": false,
     "head_sampling_rate": 1,

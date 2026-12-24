@@ -50,6 +50,8 @@ const walletConnectProjectIdSource = walletConnectEnvProjectId
 
 interface ProvidersProps {
   children: ReactNode;
+  initialIsByod?: boolean;
+  initialIsTenant?: boolean;
 }
 
 function SwapCaptureBootstrap() {
@@ -57,10 +59,16 @@ function SwapCaptureBootstrap() {
   return null;
 }
 
-function AppProviders({ children }: ProvidersProps) {
+function AppProviders({
+  children,
+  initialIsByod = false,
+  initialIsTenant = false,
+}: ProvidersProps) {
   const pathname = usePathname();
   const isMaintenancePage = pathname === "/maintenance";
+  const isTenantMiniApp = initialIsTenant || pathname.startsWith("/m/");
   const { resolvedTheme } = useTheme();
+  const isByodCustomDomain = initialIsByod;
 
   // Bug #2B: confirm which WalletConnect id is live without leaking the value.
   useEffect(() => {
@@ -87,7 +95,8 @@ function AppProviders({ children }: ProvidersProps) {
       })
   );
 
-  const appContent = hasPrivyAppId ? (
+  const usePrivy = hasPrivyAppId && !isByodCustomDomain && !isTenantMiniApp;
+  const appContent = usePrivy ? (
     <PrivyProvider
       appId={privyAppId}
       config={{
@@ -122,7 +131,7 @@ function AppProviders({ children }: ProvidersProps) {
     >
       <PrivyWagmiProvider config={wagmiConfig} reconnectOnMount={false}>
         <WalletConnectionProvider enabled>
-          {!isMaintenancePage && <SwapCaptureBootstrap />}
+          {!isMaintenancePage && !isTenantMiniApp && <SwapCaptureBootstrap />}
           <WalletInterceptor />
           {children}
         </WalletConnectionProvider>
@@ -131,7 +140,7 @@ function AppProviders({ children }: ProvidersProps) {
   ) : (
     <BaseWagmiProvider config={fallbackWagmiConfig} reconnectOnMount={false}>
       <WalletConnectionProvider enabled={false}>
-        {!isMaintenancePage && <SwapCaptureBootstrap />}
+        {!isMaintenancePage && !isTenantMiniApp && <SwapCaptureBootstrap />}
         <WalletInterceptor />
         {children}
       </WalletConnectionProvider>
@@ -143,10 +152,16 @@ function AppProviders({ children }: ProvidersProps) {
   );
 }
 
-export function Providers({ children }: ProvidersProps) {
+export function Providers({
+  children,
+  initialIsByod = false,
+  initialIsTenant = false,
+}: ProvidersProps) {
   return (
     <ThemeProvider>
-      <AppProviders>{children}</AppProviders>
+      <AppProviders initialIsByod={initialIsByod} initialIsTenant={initialIsTenant}>
+        {children}
+      </AppProviders>
     </ThemeProvider>
   );
 }

@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getAddress, type Address, type Hex } from "viem";
+import { getAddress, isAddress, type Address, type Hex } from "viem";
 import { useAccount, usePublicClient, useWalletClient } from "wagmi";
 import { SweepNetworkSelect } from "@/components/sweep/SweepNetworkSelect";
 import { SweepNetworkIcon } from "@/components/sweep/SweepNetworkIcon";
 import { StudioLivePreview } from "@/components/studio/StudioLivePreview";
+import {
+  MiniAppPublisherClient,
+  type DeploySeedContract,
+} from "@/components/studio/MiniAppPublisherClient";
 import { ShareXCardModal } from "@/components/tools/ShareXCardModal";
 import { WalletConnectButton } from "@/components/wallet/WalletConnectButton";
 import { BASE_CHAIN_ID, SWEEP_CHAINS, getSweepChain } from "@/config/sweepChainConfig";
 import { useSweepChainSwitch } from "@/hooks/useSweepChainSwitch";
-import { BUILDER_CODE } from "@/lib/builderCode";
 import { type WalletRpcRequest } from "@/lib/dustsweep-wallet-rpc";
 import { getReferralBaseUrl } from "@/lib/referrals";
 import { detectWalletTraits } from "@/lib/walletTx";
@@ -111,7 +114,7 @@ function ModuleIcon({ id, className = "h-5 w-5" }: { id: StudioModuleType; class
 
 const DEPLOY_STAGES: Array<{ key: "encoding" | "signing" | "confirming" | "indexing"; label: string }> = [
   { key: "encoding", label: "Encoding bytecode" },
-  { key: "signing", label: `Signing (${BUILDER_CODE})` },
+  { key: "signing", label: "Confirm in wallet" },
   { key: "confirming", label: "Confirming onchain" },
   { key: "indexing", label: "Publishing live app" },
 ];
@@ -194,7 +197,28 @@ export function OnchainStudioClient() {
   const nativeSym = getNativeCurrencySymbol(chainId);
 
   const [activeModule, setActiveModule] = useState<StudioModuleType>("guestbook");
+  const [studioTab, setStudioTab] = useState<"contracts" | "publish">("contracts");
+  const [publishSeed, setPublishSeed] = useState<DeploySeedContract | null>(null);
   const [form, setForm] = useState<StudioFormState>(DEFAULT_STUDIO_FORM);
+
+  // Honor deep links like /studio?tab=publish&chainId=8453&address=0x...&module=guestbook
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get("tab") === "publish") {
+      setStudioTab("publish");
+      const addr = qs.get("address") || "";
+      const mod = (qs.get("module") || "guestbook") as StudioModuleType;
+      const cid = Number(qs.get("chainId") || BASE_CHAIN_ID);
+      if (addr && isAddress(addr)) {
+        setPublishSeed({
+          chainId: Number.isFinite(cid) ? cid : BASE_CHAIN_ID,
+          contractAddress: getAddress(addr),
+          moduleType: STUDIO_MODULES.some((m) => m.id === mod) ? mod : "guestbook",
+        });
+      }
+    }
+  }, []);
 
   const [deploying, setDeploying] = useState(false);
   const [deployStage, setDeployStage] = useState<"encoding" | "signing" | "confirming" | "indexing" | null>(null);
@@ -202,8 +226,9 @@ export function OnchainStudioClient() {
   const [launch, setLaunch] = useState<DeployedLaunch | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
 
-  // Community Showcase state
+  // Community Showcase state + unfiltered creator contracts for Mini App Publisher
   const [showcase, setShowcase] = useState<ShowcaseRow[]>([]);
+  const [myContracts, setMyContracts] = useState<ShowcaseRow[]>([]);
   const [showcaseLoading, setShowcaseLoading] = useState(false);
   const [showcaseFilter, setShowcaseFilter] = useState<"all" | StudioModuleType>("all");
   const [onlyMine, setOnlyMine] = useState(false);
@@ -236,6 +261,27 @@ export function OnchainStudioClient() {
   useEffect(() => {
     void loadShowcase();
   }, [loadShowcase]);
+
+  useEffect(() => {
+    if (!connectedAddress) {
+      setMyContracts([]);
+      return;
+    }
+    let cancelled = false;
+    void fetch(`/api/studio/deployments?creator=${encodeURIComponent(connectedAddress)}&limit=20`, {
+      cache: "no-store",
+    })
+      .then((r) => r.json() as Promise<{ success?: boolean; deployments?: ShowcaseRow[] }>)
+      .then((data) => {
+        if (!cancelled && data.success && Array.isArray(data.deployments)) {
+          setMyContracts(data.deployments);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [connectedAddress, launch]);
 
   const getWalletRequest = useCallback(async (): Promise<WalletRpcRequest | null> => {
     const provider = await connector?.getProvider?.().catch(() => null);
@@ -451,21 +497,57 @@ export function OnchainStudioClient() {
                 Onchain Studio
               </span>
               <span className="inline-flex items-center rounded-full border border-[var(--ds-border-soft)] bg-[var(--ds-bg-muted)] px-3 py-1 font-mono text-[11px] text-[var(--ds-text-secondary)]">
-                5 Real Mini-Apps · 7 Chains
+                5 Live Apps · 7 Chains
               </span>
               <span className="inline-flex items-center rounded-full border border-[var(--ds-border-soft)] bg-[var(--ds-bg-app)] px-2.5 py-1 font-mono text-[11px] text-[var(--ds-text-muted)]">
-                {BUILDER_CODE}
+                Audited Solidity
               </span>
             </div>
 
             <h1 className="editorial-heading mt-3 text-[34px] font-semibold leading-[1.06] tracking-tight text-[var(--ds-text-primary)] sm:text-[46px]">
-              Ship real onchain apps — not empty contracts.
+              Ship live onchain apps in one click.
             </h1>
-            <p className="mt-2.5 max-w-[650px] text-[14px] leading-relaxed text-[var(--ds-text-secondary)] sm:text-[15px]">
-              Choose from 5 audited OpenZeppelin smart-contract modules. Every deploy automatically publishes a live shareable mini-app page and a custom 1200×630 X card so your community can sign, tip, mint, or vote onchain.
+            <p className="mt-2.5 max-w-[620px] text-[14px] leading-relaxed text-[var(--ds-text-secondary)] sm:text-[15px]">
+              Deploy 5 audited smart-contract apps across 7 chains, or publish a standard Base web app with custom links, icons, and base.dev verification.
             </p>
+
+            {/* Primary Studio Workspace Switcher */}
+            <div className="mt-4 flex w-full flex-col gap-1 rounded-[18px] border border-[var(--ds-border-soft)] bg-[var(--ds-bg-muted)] p-1 sm:inline-flex sm:w-auto sm:flex-row sm:items-center sm:rounded-full">
+              <button
+                type="button"
+                onClick={() => setStudioTab("contracts")}
+                className={`inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-[14px] px-4 py-1.5 text-[12.5px] font-semibold sm:min-h-[36px] sm:w-auto sm:rounded-full ${
+                  studioTab === "contracts"
+                    ? "bg-[var(--ds-bg-elevated)] text-[var(--ds-text-primary)] shadow-sm ring-1 ring-[var(--ds-border-soft)]"
+                    : "text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)]"
+                }`}
+              >
+                <span>1. Deploy Contract</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setStudioTab("publish")}
+                className={`inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-[14px] px-4 py-1.5 text-[12.5px] font-semibold sm:min-h-[36px] sm:w-auto sm:rounded-full ${
+                  studioTab === "publish"
+                    ? "bg-[var(--ds-accent)] text-white shadow-sm"
+                    : "text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)]"
+                }`}
+              >
+                <span>2. Publish Web App</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase ${
+                    studioTab === "publish"
+                      ? "bg-white/20 text-white"
+                      : "bg-[var(--ds-bg-soft)] text-[var(--ds-accent)]"
+                  }`}
+                >
+                  Base.dev
+                </span>
+              </button>
+            </div>
           </div>
 
+          {studioTab === "contracts" && (
           <div className="flex flex-col items-start gap-2 sm:items-end">
             <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--ds-text-muted)]">
               Target Deployment Network
@@ -477,8 +559,24 @@ export function OnchainStudioClient() {
               disabled={deploying}
             />
           </div>
+          )}
         </div>
       </section>
+
+      {studioTab === "publish" ? (
+        <MiniAppPublisherClient
+          initialContract={publishSeed}
+          knownContracts={myContracts.map((row) => ({
+            chainId: row.chain_id,
+            contractAddress: row.contract_address,
+            moduleType: row.module_type,
+            title: row.title,
+            subtitle: row.subtitle,
+            theme: row.theme,
+          }))}
+        />
+      ) : (
+        <>
 
       {/* 5-Module Tactile Studio Picker */}
       <section aria-label="Choose Studio module" className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
@@ -569,8 +667,25 @@ export function OnchainStudioClient() {
                 href={shareConfig.livePath}
                 className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[var(--ds-accent)] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_2px_0_var(--ds-indigo-deep)] transition-transform hover:-translate-y-[1px]"
               >
-                Open Live Mini-App →
+                Open Live App →
               </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setPublishSeed({
+                    chainId: launch.chainId,
+                    contractAddress: launch.contractAddress,
+                    moduleType: launch.moduleType,
+                    title: launch.title,
+                    subtitle: launch.subtitle,
+                    theme: launch.theme,
+                  });
+                  setStudioTab("publish");
+                }}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] border border-[var(--ds-accent)] bg-[var(--ds-bg-soft)] px-4 py-2.5 text-[13px] font-semibold text-[var(--ds-accent)] hover:bg-[var(--ds-accent)] hover:text-white"
+              >
+                Connect Domain &amp; Base.dev →
+              </button>
               <button
                 type="button"
                 onClick={() => setShareOpen(true)}
@@ -612,10 +727,10 @@ export function OnchainStudioClient() {
             </span>
           </div>
 
-          {/* Quick 1-Click Starter Templates */}
+          {/* Quick Starter Templates */}
           <div className="mt-4">
             <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[var(--ds-text-muted)]">
-              1-Click Starter Templates
+              Templates
             </div>
             <div className="flex flex-wrap gap-2">
               {STUDIO_PRESETS[activeModule].map((preset) => (
@@ -630,9 +745,8 @@ export function OnchainStudioClient() {
                     }
                     setForm((p) => ({ ...p, ...patch }));
                   }}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--ds-border-soft)] bg-[var(--ds-bg-app)] px-3 py-1 text-[12px] font-semibold text-[var(--ds-text-secondary)] transition-colors hover:border-[var(--ds-accent)] hover:bg-[var(--ds-bg-soft)] hover:text-[var(--ds-accent)]"
+                  className="inline-flex min-h-[34px] items-center rounded-full border border-[var(--ds-border-soft)] bg-[var(--ds-bg-app)] px-3 py-1 text-[12px] font-semibold text-[var(--ds-text-secondary)] transition-colors hover:border-[var(--ds-accent)] hover:bg-[var(--ds-bg-soft)] hover:text-[var(--ds-accent)]"
                 >
-                  <span aria-hidden="true">✦</span>
                   <span>{preset.label}</span>
                 </button>
               ))}
@@ -642,7 +756,7 @@ export function OnchainStudioClient() {
           {/* Theme Palette Selector */}
           <div className="mt-4">
             <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[var(--ds-text-muted)]">
-              Editorial Aesthetic &amp; X Card Theme
+              Theme
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {(Object.keys(STUDIO_THEMES) as StudioThemeKey[]).map((key) => {
@@ -1073,8 +1187,7 @@ export function OnchainStudioClient() {
                 Deploying to {sweepChain.label} · 0% Studio Platform Fee
               </div>
               <div>
-                Direct wallet deployment · OpenZeppelin 5.x · Attributed with{" "}
-                <span className="font-mono text-[var(--ds-accent)]">{BUILDER_CODE}</span>
+                Direct wallet deployment · OpenZeppelin 5.x · 100% You-Owned
               </div>
             </div>
 
@@ -1101,7 +1214,7 @@ export function OnchainStudioClient() {
           </div>
         </form>
 
-        {/* Right Live Interactive Preview & Technical Spec (sticky on desktop!) */}
+        {/* Right Live Interactive Preview (sticky on desktop) */}
         <div className="space-y-4 lg:sticky lg:top-[92px]">
           <StudioLivePreview
             moduleType={activeModule}
@@ -1110,33 +1223,6 @@ export function OnchainStudioClient() {
             chainLabel={sweepChain.label}
             creatorAddress={connectedAddress}
           />
-
-          <div className="rounded-[20px] border border-[var(--ds-border-soft)] bg-[var(--ds-bg-elevated)] p-4 shadow-[var(--ds-shadow-card)]">
-            <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ds-text-muted)]">
-              What You Get Immediately After Deploy
-            </div>
-            <ul className="mt-2.5 space-y-2 text-[13px] text-[var(--ds-text-secondary)]">
-              <li className="flex items-start gap-2">
-                <span className="mt-0.5 text-[var(--ds-accent)]">✓</span>
-                <span>
-                  <strong className="text-[var(--ds-text-primary)]">Live Interactive App URL</strong> at{" "}
-                  <code className="font-mono text-[12px]">/studio/app/{chainId}/0x…</code>
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="mt-0.5 text-[var(--ds-accent)]">✓</span>
-                <span>
-                  <strong className="text-[var(--ds-text-primary)]">Dynamic 1200×630 X Share Card</strong> generated in real time for your launch tweet
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="mt-0.5 text-[var(--ds-accent)]">✓</span>
-                <span>
-                  <strong className="text-[var(--ds-text-primary)]">EOA &amp; Base Smart Wallet Parity</strong> — your address is explicit contract owner
-                </span>
-              </li>
-            </ul>
-          </div>
         </div>
       </section>
 
@@ -1256,6 +1342,8 @@ export function OnchainStudioClient() {
           </div>
         )}
       </section>
+      </>
+      )}
 
       {launch && shareConfig && (
         <ShareXCardModal

@@ -20,7 +20,7 @@ import { ShareXCardModal } from "@/components/tools/ShareXCardModal";
 import { WalletConnectButton } from "@/components/wallet/WalletConnectButton";
 import { getSweepChain } from "@/config/sweepChainConfig";
 import { useSweepChainSwitch } from "@/hooks/useSweepChainSwitch";
-import { BUILDER_CODE } from "@/lib/builderCode";
+import { type BuilderCodeMode } from "@/lib/builderCode";
 import { type WalletRpcRequest } from "@/lib/dustsweep-wallet-rpc";
 import { isUserRejectedRequest } from "@/lib/paymaster";
 import { getReferralBaseUrl } from "@/lib/referrals";
@@ -50,6 +50,9 @@ interface StudioLiveAppClientProps {
   chainId: number;
   contractAddress: Address;
   initialDeployment: DeploymentMeta | null;
+  creatorBuilderCode?: string | null;
+  builderCodeMode?: BuilderCodeMode;
+  standaloneMode?: boolean;
 }
 
 const ERC20_META_ABI = parseAbi([
@@ -111,6 +114,9 @@ export function StudioLiveAppClient({
   chainId,
   contractAddress,
   initialDeployment,
+  creatorBuilderCode = null,
+  builderCodeMode = "platform",
+  standaloneMode = false,
 }: StudioLiveAppClientProps) {
   const { address: connectedAddress, isConnected, connector } = useAccount();
   const { data: walletClient } = useWalletClient({ chainId });
@@ -206,19 +212,21 @@ export function StudioLiveAppClient({
     let cancelled = false;
     setDetectingModule(true);
     void (async () => {
-      try {
-        const resp = await fetch(`/api/studio/deployments/${chainId}/${contractAddress}`);
-        const d = (await resp.json()) as { success?: boolean; deployment?: DeploymentMeta | null };
-        if (!cancelled && d.success && d.deployment) {
-          setDeployment(d.deployment);
-          setModuleType(d.deployment.module_type);
-          setTheme(d.deployment.theme || "cobalt");
-          setContractNotFound(false);
-          setDetectingModule(false);
-          return;
+      if (!standaloneMode) {
+        try {
+          const resp = await fetch(`/api/studio/deployments/${chainId}/${contractAddress}`);
+          const d = (await resp.json()) as { success?: boolean; deployment?: DeploymentMeta | null };
+          if (!cancelled && d.success && d.deployment) {
+            setDeployment(d.deployment);
+            setModuleType(d.deployment.module_type);
+            setTheme(d.deployment.theme || "cobalt");
+            setContractNotFound(false);
+            setDetectingModule(false);
+            return;
+          }
+        } catch {
+          // Fall through to on-chain auto-detection.
         }
-      } catch {
-        // Fall through to on-chain auto-detection.
       }
       if (cancelled || !publicClient) {
         if (!cancelled) setDetectingModule(false);
@@ -268,7 +276,7 @@ export function StudioLiveAppClient({
     return () => {
       cancelled = true;
     };
-  }, [chainId, contractAddress, deployment, publicClient]);
+  }, [chainId, contractAddress, deployment, publicClient, standaloneMode]);
 
   const readOnchainState = useCallback(async () => {
     if (!publicClient || detectingModule || contractNotFound) return;
@@ -449,6 +457,8 @@ export function StudioLiveAppClient({
   }, [readOnchainState]);
 
   const recordInteraction = (txHash: string) => {
+    // Standalone user-hosted Mini Apps stay 100% on Cloudflare + direct RPC (0% Railway load!)
+    if (standaloneMode) return;
     void fetch("/api/studio/interactions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -497,6 +507,8 @@ export function StudioLiveAppClient({
         walletClient,
         walletRequest,
         publicClient,
+        builderCode: creatorBuilderCode,
+        builderCodeMode,
       });
       setLastTxHash(hash);
       setTxNotice(successText);
@@ -662,8 +674,9 @@ export function StudioLiveAppClient({
   }
 
   return (
-    <div className="mx-auto w-full max-w-[960px] px-4 py-6 sm:px-6 sm:py-8">
+    <div className={standaloneMode ? "w-full" : "mx-auto w-full max-w-[960px] px-4 py-6 sm:px-6 sm:py-8"}>
       {/* Top Breadcrumb + Share Bar */}
+      {!standaloneMode && (
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/studio"
@@ -696,6 +709,13 @@ export function StudioLiveAppClient({
             {copiedContract ? "✓ Copied" : "Copy CA"}
           </button>
 
+          <Link
+            href={`/studio?tab=publish&chainId=${chainId}&address=${contractAddress}&module=${moduleType}`}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[var(--ds-accent)] px-3.5 py-1.5 text-[12px] font-semibold text-white hover:opacity-95"
+          >
+            Publish Web App →
+          </Link>
+
           <button
             type="button"
             onClick={() => setShareOpen(true)}
@@ -705,6 +725,7 @@ export function StudioLiveAppClient({
           </button>
         </div>
       </div>
+      )}
 
       {/* Main Live Interactive App Card */}
       <section className="ds-card-rise overflow-hidden rounded-[26px] border border-[var(--ds-border-soft)] bg-[var(--ds-bg-elevated)] shadow-[var(--ds-shadow-soft)]">
@@ -774,9 +795,20 @@ export function StudioLiveAppClient({
                     View tx ↗
                   </a>
                 )}
-                <button type="button" onClick={() => setShareOpen(true)} className="font-semibold underline">
-                  Share on X
-                </button>
+                {standaloneMode ? (
+                  <a
+                    href={`https://x.com/intent/tweet?text=${encodeURIComponent(`Just interacted live onchain with "${liveDisplay.title}" on ${sweepChain.label}:`)}&url=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold underline"
+                  >
+                    Share on X ↗
+                  </a>
+                ) : (
+                  <button type="button" onClick={() => setShareOpen(true)} className="font-semibold underline">
+                    Share on X
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -1079,7 +1111,7 @@ export function StudioLiveAppClient({
               {(tokBurnable || (isOwner && tokMintable)) && isConnected && (
                 <div className="rounded-[20px] border border-[var(--ds-border-soft)] bg-[var(--ds-bg-app)] p-4 sm:p-5">
                   <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ds-text-muted)]">
-                    Token Actions ({BUILDER_CODE})
+                    Token Actions
                   </div>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <input
@@ -1458,17 +1490,19 @@ export function StudioLiveAppClient({
         </div>
       </section>
 
-      <ShareXCardModal
-        open={shareOpen}
-        onClose={() => setShareOpen(false)}
-        eyebrow={`${modSpec.shortLabel} Live Card`}
-        heading={`Share "${liveDisplay.title}" on X`}
-        subline="Links straight to this interactive onchain app with a crisp 1200×630 editorial card."
-        ogImagePath={`/api/og/studio.png?${ogQuery}`}
-        shareUrl={shareUrl}
-        defaultTweetText={`Interact live onchain with "${liveDisplay.title}" on ${sweepChain.label} via DustSwap Studio:`}
-        downloadFilename={`dustswap-${moduleType}-${contractAddress.slice(2, 8)}.png`}
-      />
+      {!standaloneMode && (
+        <ShareXCardModal
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+          eyebrow={`${modSpec.shortLabel} Live Card`}
+          heading={`Share "${liveDisplay.title}" on X`}
+          subline="Links straight to this interactive onchain app with a crisp 1200×630 editorial card."
+          ogImagePath={`/api/og/studio.png?${ogQuery}`}
+          shareUrl={shareUrl}
+          defaultTweetText={`Interact live onchain with "${liveDisplay.title}" on ${sweepChain.label} via DustSwap Studio:`}
+          downloadFilename={`dustswap-${moduleType}-${contractAddress.slice(2, 8)}.png`}
+        />
+      )}
     </div>
   );
 }
